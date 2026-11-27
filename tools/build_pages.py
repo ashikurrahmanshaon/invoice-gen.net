@@ -1028,6 +1028,14 @@ page("/blog/", "Invoicing Blog: Guides for Freelancers & Small Businesses | invo
 <p class="blog-more">More guides: <a href="/how-to-make-an-invoice/">How to make an invoice</a> · <a href="/payment-terms/">Payment terms</a> · <a href="/payment-reminder/">Payment reminders</a> · <a href="/invoice-number/">Invoice numbers</a> · <a href="/guides/">All guides</a></p></div></section>''',
      "", [{"@context": "https://schema.org", "@type": "Blog", "name": "invoice-gen.net blog", "url": SITE + "/blog/",
            "blogPost": [{"@type": "BlogPosting", "headline": b["h1"], "url": SITE + "/blog/" + b["slug"] + "/", "datePublished": b["date"]} for b in BLOG.POSTS]}])
+# .htaccess: serve the real blog posts instead of the old-URL redirects below them
+import re as _re_ht
+_ht = os.path.join(ROOT, ".htaccess")
+_slugs = "|".join(_re_ht.escape(b["slug"]) for b in BLOG.POSTS)
+_hts = open(_ht, encoding="utf-8").read()
+_hts = _re_ht.sub(r"(  # BLOG-POSTS \(written by tools/build_pages.py\)\n).*?(  # /BLOG-POSTS)",
+                  lambda m: m.group(1) + "  RewriteRule ^blog/(index\\.html)?$ - [L]\n  RewriteRule ^blog/(" + _slugs + ")(/|/index\\.html)?$ - [L]\n" + m.group(2), _hts, flags=_re_ht.S)
+open(_ht, "w", encoding="utf-8").write(_hts)
 # RSS feed for the blog
 from email.utils import format_datetime as _fdt
 with open(os.path.join(ROOT, "rss.xml"), "w", encoding="utf-8") as f:

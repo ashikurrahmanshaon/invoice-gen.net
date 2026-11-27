@@ -21,9 +21,10 @@ ErrorDocument 404 /404.html
   RewriteCond %{THE_REQUEST} \s/+app/[^\s?]+ [NC]
   RewriteRule ^app/.+$ /dashboard/ [L,R=301,NC]
   # blog: real articles are served as they are (these addresses already rank on Google)
-  RewriteCond %{REQUEST_FILENAME} -d [OR]
-  RewriteCond %{REQUEST_FILENAME} -f
-  RewriteRule ^blog/ - [L]
+  # BLOG-POSTS (written by tools/build_pages.py)
+  RewriteRule ^blog/(index\.html)?$ - [L]
+  RewriteRule ^blog/(how\-to\-invoice\-for\-mileage\-reimbursement|invoice\-due\-date|when\-to\-send\-invoice|how\-to\-invoice\-for\-subcontractors|credit\-note\-vs\-invoice|catering\-and\-event\-invoice\-guide|essential\-fields\-to\-include\-on\-invoice|recurring\-billing\-best\-practices|writing\-an\-invoice\-under\-a\-retainer|how\-to\-request\-milestone\-payments|medical\-service\-invoice\-guide|vat\-invoice\-guide|tax\-invoice|invoice\-vs\-bill|commercial\-invoice|getting\-paid\-faster)(/|/index\.html)?$ - [L]
+  # /BLOG-POSTS
   # old blog posts merged into a page that covers the same thing
   RewriteRule ^blog/what-is-a-credit-note[^/]*/?$ /blog/credit-note-vs-invoice/ [L,R=301,NC]
   RewriteRule ^blog/recurring-invoic[^/]*/?$ /blog/recurring-billing-best-practices/ [L,R=301,NC]
