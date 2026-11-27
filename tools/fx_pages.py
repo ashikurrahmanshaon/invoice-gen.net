@@ -59,3 +59,25 @@ def faq_pairs(a, b):
 
 def faq_html(pairs):
     return "\n".join(f'<details class="qa"><summary>{q}</summary><div class="qa-body"><p>{x}</p></div></details>' for q, x in pairs)
+
+# Short facts that make each pair page useful on its own (and different from the next one)
+FACTS = {
+    "USD": ("US dollar", "$", "the Federal Reserve", "the United States", "The US dollar is the world's main reserve currency and the most used currency in international trade and invoicing."),
+    "EUR": ("euro", "€", "the European Central Bank", "the euro area", "The euro is the currency of most European Union countries. Amounts are often written with a comma for decimals, like 1.250,00 €."),
+    "GBP": ("pound sterling", "£", "the Bank of England", "the United Kingdom", "The pound sterling floats freely; its value against other currencies moves every trading day."),
+    "INR": ("Indian rupee", "₹", "the Reserve Bank of India", "India", "Indian amounts are usually grouped in lakhs and crores, like ₹1,00,000 for one lakh."),
+    "BDT": ("Bangladeshi taka", "৳", "Bangladesh Bank", "Bangladesh", "The taka's exchange rate is managed by Bangladesh Bank, and bank and money-transfer rates can differ from the reference rate."),
+    "CAD": ("Canadian dollar", "C$", "the Bank of Canada", "Canada", "The Canadian dollar floats freely and often moves with oil prices."),
+    "AUD": ("Australian dollar", "A$", "the Reserve Bank of Australia", "Australia", "The Australian dollar floats freely and is one of the most traded currencies in the world."),
+    "AED": ("UAE dirham", "AED", "the Central Bank of the UAE", "the United Arab Emirates (Dubai, Abu Dhabi and the other emirates)", "The dirham is pegged to the US dollar at 1 USD = 3.6725 AED, so the AED to USD rate barely moves: 1 AED is about 0.2723 USD."),
+    "PKR": ("Pakistani rupee", "Rs", "the State Bank of Pakistan", "Pakistan", "The Pakistani rupee floats against other currencies, and open-market rates can differ from interbank rates."),
+    "SAR": ("Saudi riyal", "SAR", "the Saudi Central Bank", "Saudi Arabia", "The riyal is pegged to the US dollar at 1 USD = 3.75 SAR, so the riyal moves against other currencies in line with the dollar."),
+}
+
+def about(a, b):
+    out = []
+    for c in (a, b):
+        f = FACTS.get(c)
+        if f:
+            out.append(f'<p><b>{c} ({f[0]}, {f[1]})</b> is the currency of {f[3]}, issued by {f[2]}. {f[4]}</p>')
+    return '<h2>About these currencies</h2>' + "".join(out) if out else ""

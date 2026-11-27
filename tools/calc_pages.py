@@ -45,9 +45,9 @@ CALCS = [
               ("Is the result rounded?", "Yes, to 2 decimal places, the way amounts appear on an invoice.")],
          cta="Make a VAT invoice", cta_href="/uk-invoice-template/"),
     dict(key="gst", path="/gst-calculator/", name="GST calculator", card="GST inclusive or exclusive, with CGST and SGST.",
-         title="GST Calculator: Add or Remove GST (Australia, NZ, India) | invoice-gen.net",
+         title="GST Calculator Australia: Add or Remove 10% GST (NZ, India too)",
          desc="Free GST calculator for Australia (10%), New Zealand (15%), India (5%, 18%, 40%) and more. Add or remove GST and see the CGST and SGST split.",
-         h1="GST calculator", lead="Add GST to a price or work out the GST inside a GST-inclusive price. For India, it also splits the tax into CGST and SGST.",
+         h1="GST calculator (Australia 10%, NZ, India)", lead="Add 10% GST to a price, or find the GST inside a GST-inclusive (incl. GST) price: in Australia that is one eleventh of the total. New Zealand 15% and India rates too, with the CGST and SGST split.",
          form=seg("gMode", "What do you want to do?", [("add", "Add GST"), ("remove", "Remove GST")]) +
               num("gAmount", "Amount", "1000") + sel("gRate", "GST rate", GST_RATES) + num("gCustom", "Your rate", "10", suffix="%", attrs=" hidden"),
          results=out([("gNet", "Price before GST"), ("gTax", "GST"), ("gHalf", "CGST + SGST (half each)"), ("gGross", "Price with GST")], ("gMain", "Total with GST")),

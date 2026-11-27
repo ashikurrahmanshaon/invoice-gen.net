@@ -47,6 +47,11 @@ PAGES = {
 import sys as _s; _s.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fx_pages as _FX
 import calc_pages as _CALC
+import blog_pages as _BLOG
+PAGES["/blog/"] = ("Free guides", "Invoicing blog", "Practical guides to invoicing and getting paid for freelancers and small businesses.", "Invoice", "$1,250.00", "Paid on time")
+for _p in _BLOG.POSTS:
+    _h = _p["h1"][0].upper() + _p["h1"][1:]
+    PAGES["/blog/" + _p["slug"] + "/"] = ("Guide", _h if len(_h) <= 40 else _h.split(":")[0][:40], _p["desc"][:95].rsplit(" ", 1)[0] + "…", "Invoice", "$1,250.00", "Guide")
 for _c in _CALC.CALCS:
     PAGES[_c["path"]] = ("Free calculator", _c["name"][0].upper() + _c["name"][1:], _c["card"], "Invoice", "$1,200.00", "Worked out")
 PAGES["/currency-converter/"] = ("Today's rates", "Currency converter", "Convert 160+ currencies, then make an invoice in your client's currency.", "Invoice", "€1,000.00", "Daily rate")

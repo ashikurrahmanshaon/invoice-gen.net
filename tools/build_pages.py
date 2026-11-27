@@ -52,6 +52,7 @@ TOOLS = [
 ]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seo_pages
+import blog_pages as BLOG
 import calc_pages as CALC
 CALC_ICON = '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h8"/>'
 COUNTRY = [(x[0], x[1], x[2]) for x in seo_pages.COUNTRY_PAGES]
@@ -101,7 +102,7 @@ open(os.path.join(ROOT, "assets/css/style.min.css"), "w", encoding="utf-8").writ
 def head(title, desc, path, extra_ld=None, noindex=False):
     url = SITE + path
     ld = [{
-        "@context": "https://schema.org", "@type": "WebSite", "name": "invoice-gen.net", "alternateName": ["invoice-gen", "Invoice Gen"], "url": SITE + "/",
+        "@context": "https://schema.org", "@type": "WebSite", "name": "invoice-gen.net", "alternateName": ["InvoiceGen", "invoice-gen", "Invoice Gen", "Invoice Generator"], "url": SITE + "/",
         "inLanguage": "en", "publisher": {"@id": SITE + "/#org"},
     }, dict({
         "@context": "https://schema.org", "@type": "Organization", "@id": SITE + "/#org", "name": "invoice-gen.net", "url": SITE + "/",
@@ -122,6 +123,7 @@ def head(title, desc, path, extra_ld=None, noindex=False):
 <meta name="description" content="{desc}">
 {robots}
 <link rel="canonical" href="{url}">
+<link rel="alternate" type="application/rss+xml" title="invoice-gen.net blog" href="{SITE}/rss.xml">
 {SPEC_JS}
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="{'article' if extra_ld and any(x.get("@type") == "Article" for x in extra_ld) else 'website'}">
@@ -223,7 +225,7 @@ FOOT = '''<footer class="site-footer">
     </div>
     <div>
       <h2>Guides</h2>
-      <ul>''' + "".join(f'<li><a href="{u}">{n}</a></li>' for u, n in GUIDES) + '''</ul>
+      <ul>''' + "".join(f'<li><a href="{u}">{n}</a></li>' for u, n in GUIDES[:6]) + '''<li><a href="/blog/">Blog</a></li></ul>
     </div>
     <div>
       <h2>Company</h2>
@@ -298,7 +300,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import home_section
 HOME = home_section.build(FAQ, ICON_DL, ICON_SEND)
 
-page("/", "Free Invoice Generator: Create & Download PDF Invoices Online",
+page("/", "Free Invoice Generator (InvoiceGen): Make PDF Invoices Online",
      "Make a professional invoice in minutes. Free online invoice generator with PDF download, email sending, 28 currencies, tax, discounts and saved clients.",
      HOME, f'<script src="/assets/js/invoice.js?v={V}" defer></script>\n<script src="/assets/js/pdf.js?v={V}" defer></script>\n<script src="/assets/js/app.js?v={V}" defer></script>\n',
      [app_ld, faq_ld, howto_ld])
@@ -398,7 +400,7 @@ tool_page("/receipt-generator/", "Receipt",
      ("Can I email a receipt?", "Yes. With a free account, press Send by email and your customer receives the receipt as a PDF attachment.")])
 
 tool_page("/proforma-invoice/", "Proforma Invoice",
-    "Free Proforma Invoice Generator: Create a Proforma PDF Online",
+    "Proforma Invoice Generator: Create a Proforma Invoice Online (Free PDF)",
     "Create a proforma invoice online for free. Ideal for advance payments, customs and international orders. Add items, tax and shipping, then download the PDF or email it.",
     "Free Proforma Invoice Generator",
     "Send a preliminary bill before the goods ship or the work begins. Fill in the proforma invoice, then download the PDF or email it to your buyer.",
@@ -506,10 +508,10 @@ tool_page("/photography-invoice/", "Invoice",
      ("Is it free?", "Yes. No watermark and no sign-up needed.")])
 
 tool_page("/self-employed-invoice/", "Invoice",
-    "Free Self-Employed Invoice Template: Simple PDF Invoices | invoice-gen.net",
-    "A simple invoice template for self-employed people and sole traders. Add your name, your client, what you did and the price, then download the PDF. Free, no sign-up.",
-    "Free Self-Employed Invoice Template",
-    "You don't need a company to send a proper invoice. Use your own name, add your client and the work, and download a clean PDF in a minute.",
+    "Self-Employed Invoice Template: Free, Blank & Printable (PDF)",
+    "Free self-employed invoice template for sole traders and freelancers in the UK, US and worldwide. Blank, simple and printable: fill it in online and download the PDF. No sign-up.",
+    "Self-Employed Invoice Template",
+    "A blank, simple invoice template for self-employed people and sole traders. Fill it in online with your own name, your client and the work, then download or print a clean PDF in a minute. No company or sign-up needed.",
     ("Invoicing when you are self-employed", "A sole trader invoice needs the same basics as any business invoice.", [
         ("Your name", "Your own name or trading name, with your address and email."),
         ("Unique number", "Number every invoice in order, like INV-0001, INV-0002."),
@@ -761,6 +763,8 @@ article("/guides/", "Invoicing Guides: Templates, Payment Terms and Reminders | 
         "Invoicing guides", "Guides", '''  <p>Short, practical guides to invoicing and getting paid. Each one links to a free generator so you can put it into practice straight away.</p>
   <h2>Getting paid</h2>
   <ul>''' + "".join(f'<li><a href="{u}">{n}</a></li>' for u, n in GUIDES) + '''</ul>
+  <h2>From the blog</h2>
+  <ul>''' + "".join(f'<li><a href="/blog/{b["slug"]}/">{b["h1"]}</a></li>' for b in BLOG.POSTS) + '''</ul>
   <h2>Invoice templates by business</h2>
   <ul>''' + "".join(f'<li><a href="{u}">{n}</a></li>' for u, n in INDUSTRY) + '''<li><a href="/timesheet-invoice/">Timesheet invoice for restaurant and hourly staff</a></li></ul>
   <h2>Invoice templates by country</h2>
@@ -936,11 +940,12 @@ fx_page("/currency-converter/", "Currency Converter: Live Exchange Rates for 160
      ("Is it free?", "Yes. The converter and the invoice generator are free, with no sign-up.")])
 for _a, _b in FX.PAIRS:
     _na, _nb = FX.NAMES[_a], FX.NAMES[_b]
-    fx_page(FX.pair_path(_a, _b), f"{_a} to {_b}: Convert {_na} to {_nb} Today | invoice-gen.net",
+    _t = {"AED": "UAE Dirham (Dubai)", "SAR": "Saudi Riyal"}
+    fx_page(FX.pair_path(_a, _b), f"{_a} to {_b}: Convert {_t.get(_a, _na)} to {_t.get(_b, _nb)}s Today" if _b in ("USD",) else f"{_a} to {_b}: Convert {_t.get(_a, _na)} to {_t.get(_b, _nb)} Today | invoice-gen.net",
         f"Convert {_na} to {_nb} ({_a} to {_b}) with today's exchange rate. Quick conversion table, the reverse rate, and a free invoice generator in {_b}.",
         f"{_a} to {_b}: {_na} to {_nb}", f"Today's {_na} to {_nb} exchange rate, with a quick table for common amounts and the reverse rate from {_b} to {_a}.",
         _a, _b, f"{_a} to {_b}", FX.faq_pairs(_a, _b),
-        f'<p>Billing a client who pays in {_b}? Check the rate here, then <a href="/?new=1&amp;currency={_b}#create">make an invoice in {_b}</a>. Going the other way? See <a href="{FX.pair_path(_b, _a)}">{_b} to {_a}</a>.</p>')
+        f'<p>Billing a client who pays in {_b}? Check the rate here, then <a href="/?new=1&amp;currency={_b}#create">make an invoice in {_b}</a>. Going the other way? See <a href="{FX.pair_path(_b, _a)}">{_b} to {_a}</a>.</p>' + FX.about(_a, _b))
 
 # ---------------------------------------------------------------- calculators (tools/calc_pages.py, assets/js/calc.js)
 def calc_page(c):
@@ -978,6 +983,57 @@ def calc_page(c):
 for _c in CALC.CALCS:
     calc_page(_c)
 
+# ---------------------------------------------------------------- blog (tools/blog_pages.py), at the old site's addresses
+import datetime as _dt
+import html as _html
+def _pretty(d):
+    return _dt.date.fromisoformat(d).strftime("%-d %B %Y")
+def blog_post(b):
+    path = "/blog/" + b["slug"] + "/"
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": x}} for q, x in b["faq"]]}
+    art = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": b["h1"], "description": b["desc"],
+           "mainEntityOfPage": SITE + path, "datePublished": b["date"], "dateModified": TODAY, "image": og_image(path),
+           "author": {"@type": "Organization", "name": "invoice-gen.net", "url": SITE + "/"},
+           "publisher": {"@type": "Organization", "name": "invoice-gen.net", "logo": {"@type": "ImageObject", "url": SITE + "/assets/img/icon-512.png"}}}
+    crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": SITE + "/blog/"},
+        {"@type": "ListItem", "position": 3, "name": b["h1"], "item": SITE + path}]}
+    rel = "".join(f'<li><a href="{u}"><b>{t}</b></a></li>' for u, t in b["related"])
+    main = f'''<section class="page-head">
+  <div class="wrap">
+    <p class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / {b["h1"]}</p>
+    <h1>{b["h1"]}</h1>
+    <p class="post-meta">invoice-gen.net team · Updated <time datetime="{TODAY}">{_pretty(TODAY)}</time></p>
+  </div>
+</section>
+<article class="article">
+{b["body"]}
+<h2>Questions</h2>
+{FX.faq_html(b["faq"])}
+<h2>Related</h2>
+<ul class="chips-links">{rel}<li><a href="/blog/"><b>All articles</b></a></li></ul>
+{share_bar(path, b["h1"])}
+</article>'''
+    page(path, b["title"], b["desc"], main, "", [art, faq_ld, crumb])
+for _b in BLOG.POSTS:
+    blog_post(_b)
+_cards = "".join(f'<li class="blog-card"><a href="/blog/{b["slug"]}/"><h2>{b["h1"]}</h2><p>{b["desc"]}</p><span>Read article →</span></a></li>' for b in BLOG.POSTS)
+page("/blog/", "Invoicing Blog: Guides for Freelancers & Small Businesses | invoice-gen.net",
+     "Practical invoicing guides: mileage, credit notes, due dates, retainers, milestone payments, VAT and tax invoices, commercial invoices and getting paid faster.",
+     f'''<section class="page-head"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Blog</p><h1>Invoicing blog</h1>
+<p class="lede">Short, practical guides to invoicing and getting paid, written for freelancers and small businesses.</p></div></section>
+<section class="band"><div class="wrap"><ul class="blog-grid">{_cards}</ul>
+<p class="blog-more">More guides: <a href="/how-to-make-an-invoice/">How to make an invoice</a> · <a href="/payment-terms/">Payment terms</a> · <a href="/payment-reminder/">Payment reminders</a> · <a href="/invoice-number/">Invoice numbers</a> · <a href="/guides/">All guides</a></p></div></section>''',
+     "", [{"@context": "https://schema.org", "@type": "Blog", "name": "invoice-gen.net blog", "url": SITE + "/blog/",
+           "blogPost": [{"@type": "BlogPosting", "headline": b["h1"], "url": SITE + "/blog/" + b["slug"] + "/", "datePublished": b["date"]} for b in BLOG.POSTS]}])
+# RSS feed for the blog
+from email.utils import format_datetime as _fdt
+with open(os.path.join(ROOT, "rss.xml"), "w", encoding="utf-8") as f:
+    items = "".join(f"<item><title>{_html.escape(b['h1'])}</title><link>{SITE}/blog/{b['slug']}/</link><guid>{SITE}/blog/{b['slug']}/</guid><pubDate>{_fdt(_dt.datetime.fromisoformat(b['date'] + 'T09:00:00+00:00'))}</pubDate><description>{_html.escape(b['desc'])}</description></item>" for b in sorted(BLOG.POSTS, key=lambda x: x["date"], reverse=True))
+    f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>invoice-gen.net blog</title><link>{SITE}/blog/</link><description>Invoicing guides for freelancers and small businesses</description><language>en</language>{items}</channel></rss>\n')
+
 page("/404.html", "Page not found | invoice-gen.net", "This page doesn't exist.",
      '''<section class="article notfound"><p class="nf-code">404</p><h1>That page doesn't exist</h1><p>The link may be old or mistyped. Everything you need starts on the invoice generator.</p><p class="nf-actions"><a class="btn btn-primary" href="/">Make an invoice</a><a class="btn btn-ghost" href="/invoice-tools/">See all tools</a></p></section>
 <section class="band nf-popular" aria-labelledby="nf-pop"><div class="wrap"><h2 id="nf-pop">Popular pages</h2><ul class="tool-grid tool-grid-sm">''' + "".join(_card(u, n, d, TOOL_ICONS.get(u, "")) for u, n, d in TOOLS) + _card("/invoice-template/", "Invoice templates", "Fill in online and download a PDF.") + _card("/guides/", "Guides", "Payment terms, reminders and more.") + _card("/login/", "Log in", "Your saved invoices and clients.") + '''</ul></div></section>''',
@@ -992,7 +1048,8 @@ SITEMAP = [("/", "weekly", "1.0")] + [(u, "monthly", "0.9") for u, n, d in TOOLS
     ("/guides/", "monthly", "0.7"), ("/invoice-vs-receipt/", "monthly", "0.7"), ("/payment-terms/", "monthly", "0.7"), ("/payment-reminder/", "monthly", "0.7"), ("/about/", "yearly", "0.4"), ("/contact/", "yearly", "0.4"),
     ("/privacy/", "yearly", "0.2"), ("/terms/", "yearly", "0.2")] + [
     (x[0], "monthly", "0.8") for x in seo_pages.COUNTRY_PAGES] + [(x[0], "monthly", "0.7") for x in seo_pages.GUIDE_PAGES] + [
-    ("/currency-converter/", "daily", "0.8")] + [(x["path"], "monthly", "0.8") for x in CALC.CALCS] + [(FX.pair_path(a, b), "daily", "0.7") for a, b in FX.PAIRS]
+    ("/currency-converter/", "daily", "0.8")] + [(x["path"], "monthly", "0.8") for x in CALC.CALCS] + [
+    ("/blog/", "weekly", "0.7")] + [("/blog/" + b["slug"] + "/", "monthly", "0.7") for b in BLOG.POSTS] + [(FX.pair_path(a, b), "daily", "0.7") for a, b in FX.PAIRS]
 with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n')
     for u, c, pr in SITEMAP:
@@ -1014,6 +1071,7 @@ _groups = [("Free generators", [u for u, n, d in TOOLS] + ["/invoice-tools/", "/
            ("Invoices by business", [u for u, n in INDUSTRY]),
            ("Invoices by country", [x[0] for x in seo_pages.COUNTRY_PAGES]),
            ("Calculators", [x["path"] for x in CALC.CALCS]),
+           ("Blog", ["/blog/"] + ["/blog/" + b["slug"] + "/" for b in BLOG.POSTS]),
            ("Currency converter", ["/currency-converter/"] + [FX.pair_path(a, b) for a, b in FX.PAIRS]),
            ("Guides", ["/how-to-make-an-invoice/", "/invoice-vs-receipt/", "/payment-terms/", "/payment-reminder/", "/guides/"] + [x[0] for x in seo_pages.GUIDE_PAGES]),
            ("About", ["/about/", "/contact/", "/privacy/", "/terms/"])]

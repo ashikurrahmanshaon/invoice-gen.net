@@ -4,9 +4,9 @@
 
 COUNTRY_PAGES = [
     ("/uk-invoice-template/", "UK VAT invoice", "HMRC rules, VAT number, tax point, pounds.", "Invoice",
-     "UK Invoice Template: Free VAT Invoice Generator (HMRC Rules)",
+     "Invoice Generator UK: Free UK Invoice Template with VAT (PDF)",
      "Make a UK invoice that meets HMRC rules: VAT registration number, tax point, VAT at 20%, 5% or 0%, A4 and pounds. Free VAT invoice generator, download the PDF.",
-     "UK Invoice Template with VAT",
+     "UK Invoice Generator & Template",
      "Set up for the UK: pounds, A4 paper, UK dates, your VAT registration number and the tax point. Set VAT to 0% if you are not VAT registered.",
      ("What HMRC expects on a VAT invoice", "A full VAT invoice has to show these details. The generator has a box for each one.", [
          ("Number and dates", "A unique invoice number, the invoice date and the tax point (time of supply) if it is different."),
@@ -22,9 +22,9 @@ COUNTRY_PAGES = [
       ("Is it free?", "Yes. Make, download and print as many UK invoices as you need, with no watermark and no sign-up.")],
      "standard", "", "uk"),
     ("/gst-invoice/", "Australia GST tax invoice", "ABN, GST at 10%, 'Tax Invoice' title.", "Invoice",
-     "GST Tax Invoice Template (Australia & NZ): Free ABN Invoice Generator",
+     "Tax Invoice Generator Australia: Free GST & ABN Tax Invoice",
      "Create an Australian tax invoice with your ABN, GST at 10% and the words Tax Invoice, as the ATO requires. Works for New Zealand GST too. Free PDF, no sign-up.",
-     "GST Tax Invoice Template",
+     "Tax Invoice Generator (Australia, GST & ABN)",
      "Set up for Australia: the title Tax Invoice, your ABN, GST at 10%, Australian dollars and A4. The invoice can also show 'Total price includes GST'.",
      ("What the ATO requires on a tax invoice", "For sales of $82.50 or more including GST, your customer needs a tax invoice to claim GST credits. It must show:", [
          ("The words Tax invoice", "The title is set to Tax Invoice for you. Keep it if you are registered for GST."),
@@ -162,9 +162,9 @@ TRADE_PAGES = [
       ("Is it free?", "Yes. Unlimited invoices, no watermark, no sign-up.")],
      "standard", "", ""),
     ("/landscaping-invoice/", "Landscaping invoice", "Visits, mowing, materials, monthly plans.", "Invoice",
-     "Landscaping & Lawn Care Invoice Template (Free PDF)",
+     "Lawn Mowing & Landscaping Invoice Template (Free PDF)",
      "Invoice lawn care and landscaping jobs in minutes: visits, mowing, planting, materials and disposal fees. Free landscaping invoice template, download or email the PDF.",
-     "Landscaping and Lawn Care Invoice Template",
+     "Lawn Mowing & Landscaping Invoice Template",
      "List each visit or job, add plants, mulch and green waste, and send a clean invoice from your phone right after the job.",
      ("What a landscaping invoice should show", "Regular customers want to see which visits and materials they are paying for.", [
          ("Visits", "One line per visit or a monthly line, like Lawn mowing, 4 visits in May."),
@@ -237,9 +237,9 @@ GUIDE_PAGES = [
 <h2>Let the generator do it</h2>
 <p>invoice-gen.net numbers each new invoice for you, one higher than the last, with separate counts for quotes, estimates, receipts and proformas. You can type your own number at any time.</p>"""),
     ("/how-to-write-a-quote/", "How to write a quote", "What to include so clients say yes.",
-     "How to Write a Quote That Wins the Job (with Free Template)",
+     "How to Write a Quote for a Job (Free Template + Example)",
      "How to write a quote clients accept: what to include, how to price it, validity dates, deposits and acceptance. Free quote template to fill in and download as PDF.",
-     "How to Write a Quote That Wins the Job",
+     "How to Write a Quote for a Job",
      """<p class="lede">A quote tells the client exactly what they get, what it costs and how long the price holds. A clear one wins the job and saves arguments later.</p>
 <h2>1. Start with the basics</h2>
 <p>Your business name and contact details, the client's name, a quote number (like QUO-0001), the date and a <b>valid until</b> date. 30 days is common; use less when material prices move fast.</p>
