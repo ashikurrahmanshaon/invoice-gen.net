@@ -113,6 +113,18 @@ open(os.path.join(ROOT, "assets/css/style.min.css"), "w", encoding="utf-8").writ
 
 def head(title, desc, path, extra_ld=None, noindex=False):
     url = SITE + path
+    # Bing flags titles over 70 characters and Google cuts them near 60: drop the brand suffix on long ones
+    if title.endswith(" | invoice-gen.net") and len(title) > 65:
+        title = title[: -len(" | invoice-gen.net")]
+    # Keep meta descriptions within 160 characters (Bing flags longer ones): drop trailing sentences first
+    if len(desc) > 160:
+        _parts = _re.split(r'(?<=[.!?])\s+', desc)
+        while len(_parts) > 1 and len(" ".join(_parts)) > 160:
+            _parts.pop()
+        _d = " ".join(_parts)
+        if len(_d) > 160 or len(_d) < 70:
+            _d = desc[:157].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+        desc = _d
     ld = [{
         "@context": "https://schema.org", "@type": "WebSite", "name": "invoice-gen.net", "alternateName": ["InvoiceGen", "invoice-gen", "Invoice Gen", "Invoice Generator"], "url": SITE + "/",
         "inLanguage": "en", "publisher": {"@id": SITE + "/#org"},
@@ -415,7 +427,7 @@ tool_page("/receipt-generator/", "Receipt",
      ("Can I email a receipt?", "Yes. With a free account, press Send by email and your customer receives the receipt as a PDF attachment.")])
 
 tool_page("/proforma-invoice/", "Proforma Invoice",
-    "Proforma Invoice Generator: Create a Proforma Invoice Online (Free PDF)",
+    "Proforma Invoice Generator: Free Proforma Invoice PDF",
     "Create a proforma invoice online for free. Ideal for advance payments, customs and international orders. Add items, tax and shipping, then download the PDF or email it.",
     "Free Proforma Invoice Generator",
     "Send a preliminary bill before the goods ship or the work begins. Fill in the proforma invoice, then download the PDF or email it to your buyer.",

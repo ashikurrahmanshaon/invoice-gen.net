@@ -145,7 +145,7 @@ TRADE_PAGES = [
       ("Is it free?", "Yes, free with no watermark and no sign-up.")],
      "standard", "", ""),
     ("/construction-invoice/", "Construction invoice", "Stages, labour, materials, retention.", "Invoice",
-     "Construction Invoice Template: Free Builder Invoice with Labour & Materials",
+     "Construction Invoice Template: Labour & Materials (Free)",
      "Create a construction invoice with job stages, labour, materials, variations and deposits. Free builder invoice template for contractors and trades. Download the PDF.",
      "Construction Invoice Template",
      "Invoice a building job by stage: labour and materials on separate lines, approved variations, deposits taken off and a clear balance due.",
@@ -256,7 +256,7 @@ GUIDE_PAGES = [
 <p>If you hear nothing in a week, send a short, friendly follow-up. When the client accepts, turn the quote into an invoice with the same lines.</p>
 <p><a class="btn btn-primary" href="/quote-generator/">Open the free quote generator</a></p>"""),
     ("/deposit-invoice/", "Deposit invoices", "Ask for money up front, then show it paid.",
-     "Deposit Invoice: How to Ask for a Deposit and Show It on the Final Invoice",
+     "Deposit Invoice: How to Ask for a Deposit (with Template)",
      "How to invoice a deposit: how much to ask for, what to write, and how to show the deposit as paid on the final invoice. With a free invoice and quote generator.",
      "How to Invoice a Deposit",
      """<p class="lede">A deposit protects you before you buy materials or block time for a client. Here is how to ask for one and how to show it on the final invoice.</p>
