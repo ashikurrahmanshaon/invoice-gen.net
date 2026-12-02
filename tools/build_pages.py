@@ -38,6 +38,18 @@ def _asset_version(root):
 V = _asset_version(sys.argv[1] if len(sys.argv) > 1 else ".")  # changes whenever a stylesheet or script changes
 SESSION_JS = '<script>(function(d){d.classList.add("js");try{for(var i=0;i<localStorage.length;i++){if(/^sb-.+-auth-token$/.test(localStorage.key(i))){d.classList.add("has-session");break;}}}catch(e){}})(document.documentElement);</script>'
 
+# Google Tag Manager (container GTM-KG3ZMS55 holds the GA4 tag G-H0N8B0ZCWV).
+# Consent Mode v2: analytics on by default, off in the EEA/UK/Switzerland until the visitor agrees
+# (assets/js/consent.js shows the choice there). Advertising storage stays off everywhere.
+GTM_ID = "GTM-KG3ZMS55"
+_EEA = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]
+GTM_JS = ('<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
+          'gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"granted"});'
+          'gtag("consent","default",{analytics_storage:"denied",region:' + json.dumps(_EEA).replace(" ", "") + '});'
+          'try{var c=localStorage.getItem("ig-consent");if(c==="granted"||c==="denied")gtag("consent","update",{analytics_storage:c});}catch(e){}'
+          '(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","' + GTM_ID + '");</script>')
+GTM_NOSCRIPT = f'<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_ID}" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>'
+
 SPEC_JS = '<script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/login/*","/dashboard/*","/*\\\\?*"]}}]},"eagerness":"moderate"}]}</script>'
 
 LOGO_SVG = '<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#059669"/><g transform="translate(32 32) scale(1.24) translate(-32 -32)"><path d="M23 15h18a3 3 0 0 1 3 3v31l-3-2.4-3 2.4-3-2.4-3 2.4-3-2.4-3 2.4-3-2.4-3 2.4V18a3 3 0 0 1 3-3z" fill="#fff"/><path d="m26.2 31.8 4.2 4.2 8.2-8.6" fill="none" stroke="#059669" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
@@ -119,6 +131,7 @@ def head(title, desc, path, extra_ld=None, noindex=False):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{GTM_JS}
 <title>{title}</title>
 <meta name="description" content="{desc}">
 {robots}
@@ -156,9 +169,11 @@ def head(title, desc, path, extra_ld=None, noindex=False):
 <link rel="preload" href="/assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/style.min.css?v={V}">
 {SESSION_JS}
+<script src="/assets/js/consent.js?v={V}" defer></script>
 {ld_html}
 </head>
 <body>
+{GTM_NOSCRIPT}
 <a class="sr-only" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
@@ -798,7 +813,7 @@ article("/contact/", "Contact invoice-gen.net", "Contact the invoice-gen.net tea
   <p>Most questions are answered in the <a href="/#faq">FAQ</a> and the <a href="/how-to-make-an-invoice/">invoice guide</a>.</p>''')
 
 article("/privacy/", "Privacy Policy | invoice-gen.net", "How invoice-gen.net collects, uses and protects your information, including invoices, client details and account data.",
-        "Privacy policy", "Privacy policy", '''  <p><em>Last updated: 8 October 2026</em></p>
+        "Privacy policy", "Privacy policy", '''  <p><em>Last updated: 2 December 2026</em></p>
   <h2>Without an account</h2>
   <p>Invoices you make without an account stay in your browser tab and are cleared when you close it. They are not sent to our servers. PDFs are created in your browser.</p>
   <h2>With an account</h2>
@@ -806,13 +821,15 @@ article("/privacy/", "Privacy Policy | invoice-gen.net", "How invoice-gen.net co
   <h2>Emailing invoices</h2>
   <p>When you send an invoice by email, we pass the recipient's address, your message and the PDF to our email provider (Resend) to deliver it. We keep a record of the send (time and recipient) to prevent abuse.</p>
   <h2>Cookies and analytics</h2>
-  <p>We use browser storage to keep you logged in and to keep your draft. If we add analytics or advertising, this page will be updated and, where required, we will ask for your consent.</p>
+  <p>We use browser storage to keep you logged in and to keep your draft.</p>
+  <p>We use Google Analytics (through Google Tag Manager) to count visits and see which pages are useful. It sets cookies and sends Google your approximate location, device and the pages you open. It never sees what you type into an invoice. Visitors in the EEA, the UK and Switzerland are asked first, and analytics stays off unless they accept. We do not run ads, and advertising cookies are off for everyone.</p>
+  <p><a href="#" data-cookie-settings>Change your cookie choice</a>. You can also block analytics with the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google Analytics opt-out add-on</a>.</p>
   <h2>Your choices</h2>
   <p>You can edit or delete any invoice or client in your dashboard. To delete your account entirely, email <a href="mailto:support@invoice-gen.net">support@invoice-gen.net</a>.</p>
   <p class="hint">This policy is a starting point. Have it reviewed for the laws that apply to your business.</p>''')
 
 article("/terms/", "Terms of Use | invoice-gen.net", "The terms for using invoice-gen.net, the free online invoice generator, including accounts, acceptable use and liability.",
-        "Terms of use", "Terms of use", '''  <p><em>Last updated: 8 October 2026</em></p>
+        "Terms of use", "Terms of use", '''  <p><em>Last updated: 2 December 2026</em></p>
   <p>By using invoice-gen.net you agree to these terms.</p>
   <h2>Using the service</h2>
   <ul>
