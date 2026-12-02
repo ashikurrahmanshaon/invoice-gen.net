@@ -147,7 +147,7 @@ def head(title, desc, path, extra_ld=None, noindex=False):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 {robots}
-<link rel="canonical" href="{url}">
+{'' if path == "/404.html" else f'<link rel="canonical" href="{url}">'}
 <link rel="alternate" type="application/rss+xml" title="invoice-gen.net blog" href="{SITE}/rss.xml">
 {SPEC_JS}
 <meta name="theme-color" content="#ffffff">
