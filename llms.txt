@@ -43,9 +43,11 @@
 - [GST Calculator Australia: Add or Remove 10% GST (NZ, India too)](https://invoice-gen.net/gst-calculator/): Free GST calculator for Australia (10%), New Zealand (15%), India (5%, 18%, 40%) and more. Add or remove GST and see the CGST and SGST split.
 - [Sales Tax Calculator: Add Sales Tax or Find the Pre-Tax Price](https://invoice-gen.net/sales-tax-calculator/): Free sales tax calculator for US states. Add sales tax to a price or find the price before tax from a total. Enter your combined state and local rate.
 - [Late Payment Fee & Interest Calculator for Overdue Invoices](https://invoice-gen.net/late-fee-calculator/): Work out the late fee or interest on an overdue invoice: yearly interest rate, monthly percentage or flat fee, by the number of days late. Free calculator.
-- [Invoice Due Date Calculator: Net 15, Net 30, Net 60, EOM](https://invoice-gen.net/due-date-calculator/): Find the due date of an invoice from its date and payment terms: Net 7, 15, 30, 45, 60, 90, end of month, or business days. Free due date calculator.
+- [Net 30 Calculator: Invoice Due Date for Net 15, Net 60, Net 10th, EOM](https://invoice-gen.net/due-date-calculator/): Free Net 30 calculator: find an invoice due date from its date and payment terms, including Net 15, Net 60, Net 90, Net 10th, end of month and business days.
 - [Freelance Hourly Rate Calculator: What Should I Charge?](https://invoice-gen.net/hourly-rate-calculator/): Work out your freelance hourly and day rate from the income you want, your business costs, time off and how many hours you can really bill. Free calculator.
 - [Profit Margin & Markup Calculator: Find Your Selling Price](https://invoice-gen.net/profit-margin-calculator/): Free profit margin calculator. Enter cost and price to get margin and markup, or enter cost and target margin to get the selling price.
+- [Invoice Email Template Generator: Send, Remind, Overdue (Free)](https://invoice-gen.net/invoice-email-template/): Free invoice email templates you can fill in and copy: send a new invoice, a friendly payment reminder, an overdue notice, a final notice or a thank-you for…
+- [Invoice Number Generator: Free Invoice Numbering Formats](https://invoice-gen.net/invoice-number-generator/): Free invoice number generator: pick a format such as INV-0001, INV-2026-0001 or a client code, set the starting number and get the next invoice numbers in…
 
 ## Blog
 
@@ -101,7 +103,7 @@
 
 - [How to Make an Invoice: Step-by-Step Guide with Checklist](https://invoice-gen.net/how-to-make-an-invoice/): Learn how to make an invoice that gets paid on time: what to include, how to number invoices, payment terms, and a free checklist.
 - [Invoice vs Receipt: The Difference and When to Send Each](https://invoice-gen.net/invoice-vs-receipt/): An invoice asks for payment; a receipt confirms it. Learn the difference, what each must include, and when to send an invoice, a receipt or both.
-- [Invoice Payment Terms Explained: Net 30, Due on Receipt and More](https://invoice-gen.net/payment-terms/): What Net 7, Net 30, due on receipt and 2/10 Net 30 mean, which payment terms to choose, and example wording you can copy onto your invoices.
+- [Net Payment Terms Explained: Net 30, Net 60, Net 10th, EOM](https://invoice-gen.net/payment-terms/): What net payment terms mean on an invoice: Net 0, Net 10, Net 10th, Net 30, Net 60, net monthly, EOM and 2/10 Net 30, with due date examples and wording to…
 - [Payment Reminder Email Templates for Unpaid Invoices](https://invoice-gen.net/payment-reminder/): Polite and firm payment reminder emails you can copy for unpaid and overdue invoices, with tips on when to send each one.
 - [Invoicing Guides: Templates, Payment Terms and Reminders](https://invoice-gen.net/guides/): Free guides for freelancers and small businesses: how to make an invoice, payment terms, reminders, receipts, and invoice templates for your type of work.
 - [Invoice Number Format: How to Number Your Invoices (with Examples)](https://invoice-gen.net/invoice-number/): How to number invoices: simple sequential formats, year and client prefixes, what tax offices expect, and how to fix a mistake. With examples you can copy.

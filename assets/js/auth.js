@@ -103,6 +103,7 @@
       if (mode === "login") {
         const { error } = await IG.cloud.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        IG.track("login", { method: "email" });
         window.location.href = nextUrl();
       } else {
         const { data, error } = await IG.cloud.auth.signUp({
@@ -110,6 +111,7 @@
           options: { emailRedirectTo: window.location.origin + "/login/?next=" + encodeURIComponent(nextUrl()) }
         });
         if (error) throw error;
+        IG.track("sign_up", { method: "email" });
         if (data.session) window.location.href = nextUrl();
         else if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0)
           msg("That email already has an account. Log in, or press Continue with Google if you signed up with Google.");
@@ -166,6 +168,7 @@
     busy(btn, true, "Opening Google…");
     if (!(await ready())) return busy(btn, false);
     setTimeout(() => busy(btn, false), 8000);
+    IG.track("login", { method: "google" });
     const { error } = await IG.cloud.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: window.location.origin + "/login/?next=" + encodeURIComponent(nextUrl()) }

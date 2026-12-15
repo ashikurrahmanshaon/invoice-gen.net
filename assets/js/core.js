@@ -10,6 +10,10 @@
   IG.cfgReady = !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
   IG.cloudReady = false;
   IG.cloud = null;
+  /* Analytics events (Google tag through Tag Manager); does nothing if blocked or declined */
+  IG.track = function (name, params) {
+    try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) { /* ignore */ }
+  };
   IG.hasSession = function () { return document.documentElement.classList.contains("has-session"); };
   IG.loadCloud = function () {
     if (IG._cloudP) return IG._cloudP;

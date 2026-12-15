@@ -2141,3 +2141,17 @@ main > .band { content-visibility: auto; contain-intrinsic-size: auto 720px; }
 .ph-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 18px 0 0; }
 .ph-cta span { color: var(--muted, #5d6b7a); font-size: .92rem; }
 @media (max-width: 560px) { .ph-cta .btn { width: 100%; justify-content: center; } }
+
+/* invoice email and invoice number tools */
+.em-out { display: grid; gap: 10px; margin-bottom: 12px; }
+.em-l { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.em-out textarea { resize: vertical; min-height: 220px; font: inherit; font-size: .92rem; line-height: 1.5; color: var(--ink); }
+.em-out input { font-weight: 600; color: var(--ink); }
+.em-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.num-list { list-style: none; margin: 6px 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; max-height: 240px; overflow: auto; }
+.num-list li { padding: 7px 10px; border: 1px solid var(--rule); border-radius: 10px; font: 600 .9rem ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--paper); }
+/* five email types: wrap into rows on phones instead of squeezing */
+@media (max-width: 560px) {
+  #eType { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; border-radius: 14px; height: auto; max-height: none; overflow: visible; flex-wrap: wrap; }
+  #eType button { white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+}

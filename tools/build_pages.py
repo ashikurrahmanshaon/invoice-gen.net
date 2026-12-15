@@ -737,22 +737,33 @@ PT_FAQ = [
     ("What payment terms should I use?", "For individuals and small clients, 7 or 14 days works well. Larger companies often pay on Net 30. For a new client or a big job, ask for a deposit upfront."),
     ("Can I charge a late fee?", "In many countries you can, if it was agreed in advance. State it in your terms, for example: a late fee of 2% per month applies after the due date. Check the rules where you work."),
 ]
-article("/payment-terms/", "Invoice Payment Terms Explained: Net 30, Due on Receipt and More",
-        "What Net 7, Net 30, due on receipt and 2/10 Net 30 mean, which payment terms to choose, and example wording you can copy onto your invoices.",
-        "Invoice payment terms explained", "Payment terms", '''  <p>Payment terms tell your client <strong>when</strong> and <strong>how</strong> to pay. Clear terms are one of the simplest ways to get paid on time.</p>
-  <h2>Common payment terms</h2>
+article("/payment-terms/", "Net Payment Terms Explained: Net 30, Net 60, Net 10th, EOM",
+        "What net payment terms mean on an invoice: Net 0, Net 10, Net 10th, Net 30, Net 60, net monthly, EOM and 2/10 Net 30, with due date examples and wording to copy.",
+        "Net payment terms explained", "Payment terms", '''  <p>Payment terms tell your client <strong>when</strong> and <strong>how</strong> to pay. "Net" terms are the most common: <strong>Net 30</strong> means the full amount is due 30 days after the invoice date. Clear terms are one of the simplest ways to get paid on time.</p>
+  <h2>What does "net" mean on an invoice?</h2>
+  <p>"Net" means the full amount of the invoice, with no early-payment discount taken off. The number after it is how many calendar days the client has to pay, counted from the invoice date. So an invoice dated 1 March on <strong>Net 30</strong> is due on 31 March. Use the <a href="/due-date-calculator/">due date calculator</a> to get the exact date for any terms.</p>
+  <h2>Net payment terms at a glance</h2>
   <table>
-    <thead><tr><th>Term</th><th>What it means</th></tr></thead>
+    <thead><tr><th>Term</th><th>What it means</th><th>Invoice dated 1 March is due</th></tr></thead>
     <tbody>
-      <tr><td>Due on receipt</td><td>Pay as soon as the invoice arrives.</td></tr>
-      <tr><td>Net 7 / Net 14</td><td>Pay within 7 or 14 days of the invoice date.</td></tr>
-      <tr><td>Net 30</td><td>Pay within 30 days. Common with larger companies.</td></tr>
-      <tr><td>EOM</td><td>Pay by the end of the month the invoice was issued.</td></tr>
-      <tr><td>2/10 Net 30</td><td>2% discount if paid within 10 days, otherwise the full amount within 30 days.</td></tr>
-      <tr><td>50% upfront</td><td>Half before the work starts, the rest on delivery.</td></tr>
+      <tr><td>Due on receipt / Net 0</td><td>Pay as soon as the invoice arrives.</td><td>1 March</td></tr>
+      <tr><td>Net 7</td><td>Pay within 7 days of the invoice date.</td><td>8 March</td></tr>
+      <tr><td>Net 10</td><td>Pay within 10 days.</td><td>11 March</td></tr>
+      <tr><td>Net 10th</td><td>Pay by the 10th of the month after the invoice. Not the same as Net 10.</td><td>10 April</td></tr>
+      <tr><td>Net 15</td><td>Pay within 15 days. Popular with freelancers.</td><td>16 March</td></tr>
+      <tr><td>Net 30</td><td>Pay within 30 days. The most common term for businesses.</td><td>31 March</td></tr>
+      <tr><td>Net 45</td><td>Pay within 45 days.</td><td>15 April</td></tr>
+      <tr><td>Net 60</td><td>Pay within 60 days. Common with large companies and retailers.</td><td>30 April</td></tr>
+      <tr><td>Net 90</td><td>Pay within 90 days. Usually only for big corporate buyers.</td><td>30 May</td></tr>
+      <tr><td>Net monthly / EOM</td><td>Pay by the end of the month the invoice was issued.</td><td>31 March</td></tr>
+      <tr><td>30 days EOM</td><td>Pay 30 days after the end of the invoice month.</td><td>30 April</td></tr>
+      <tr><td>2/10 Net 30</td><td>Take 2% off if you pay within 10 days; otherwise pay the full amount within 30 days.</td><td>11 March with discount, 31 March in full</td></tr>
+      <tr><td>50% upfront</td><td>Half before the work starts, the rest on delivery.</td><td>Deposit before work starts</td></tr>
     </tbody>
   </table>
-  <h2>Which terms to choose</h2>
+  <h2>Net 30 vs Net 60</h2>
+  <p>Net 60 gives the client twice as long, which ties up your money for two months. Agree to it only with clients who pay reliably, and consider a small discount for paying early (for example 2/10 Net 60). For new clients, Net 15 or Net 30 is safer.</p>
+''' + '''  <h2>Which terms to choose</h2>
   <ul>
     <li><strong>New client or large job:</strong> ask for a deposit, then Net 7 on the final invoice.</li>
     <li><strong>Regular small clients:</strong> Net 7 or Net 14.</li>

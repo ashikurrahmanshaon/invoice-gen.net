@@ -679,6 +679,7 @@
     try {
       const r = IG.savePdf(inv);
       IG.bumpNumber(inv.number);
+      IG.track("pdf_download", { document_type: IG.docKind(inv.title || "Invoice"), currency: inv.currency, logged_in: !!user });
       const b = e && e.currentTarget;
       if (b && !reduce()) { b.classList.remove("done-pop"); void b.offsetWidth; b.classList.add("done-pop"); }
       if (r.direct) IG.toast("Downloaded " + r.name, "ok");
@@ -799,6 +800,7 @@
     if (!(await pdfLibReady())) return;
     let r;
     try { r = IG.savePdf(inv); } catch (e) { return sendError(e.message); }
+    IG.track("invoice_email", { method: "email_app" });
     const href = "mailto:" + encodeURIComponent($("#sendTo").value.trim()) + "?subject=" + encodeURIComponent($("#sendSubject").value) +
       "&body=" + encodeURIComponent($("#sendMsg").value + "\n\n(The " + docWord() + " PDF is attached.)");
     closeSend();

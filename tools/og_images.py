@@ -54,6 +54,8 @@ for _p in _BLOG.POSTS:
     PAGES["/blog/" + _p["slug"] + "/"] = ("Guide", _h if len(_h) <= 40 else _h.split(":")[0][:40], _p["desc"][:95].rsplit(" ", 1)[0] + "…", "Invoice", "$1,250.00", "Guide")
 for _c in _CALC.CALCS:
     PAGES[_c["path"]] = ("Free calculator", _c["name"][0].upper() + _c["name"][1:], _c["card"], "Invoice", "$1,200.00", "Worked out")
+PAGES["/invoice-email-template/"] = ("Free tool", "Invoice email templates", "Emails to send an invoice, remind a client, chase an overdue bill or say thanks.", "Invoice", "$1,250.00", "Reminder sent")
+PAGES["/invoice-number-generator/"] = ("Free tool", "Invoice number generator", "Your next invoice numbers in the format you choose.", "Invoice", "INV-2026-0042", "Next: INV-2026-0043")
 PAGES["/currency-converter/"] = ("Today's rates", "Currency converter", "Convert 160+ currencies, then make an invoice in your client's currency.", "Invoice", "€1,000.00", "Daily rate")
 for _a, _b in _FX.PAIRS:
     PAGES[_FX.pair_path(_a, _b)] = ("Today's rate", f"{_a} to {_b}", f"Convert {_FX.NAMES[_a]} to {_FX.NAMES[_b]} with today's exchange rate.", "Invoice", _b + " 1,000.00", "Daily rate")

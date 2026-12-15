@@ -1,4 +1,4 @@
-/* invoice-gen.net — calculators: VAT, GST, sales tax, late fee, due date, hourly rate, margin */
+/* invoice-gen.net — calculators: VAT, GST, sales tax, late fee, due date, hourly rate, margin, invoice emails, invoice numbers */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -61,6 +61,7 @@
       show("dCustom", t === "custom");
       let d = new Date(start);
       if (t === "eom" || t === "eom30") { d = new Date(start.getFullYear(), start.getMonth() + 1, 0); if (t === "eom30") d.setDate(d.getDate() + 30); }
+      else if (t === "10th") d = new Date(start.getFullYear(), start.getMonth() + 1, 10);
       else {
         let k = t === "custom" ? Math.round(n("dCustom")) : parseInt(t, 10) || 0;
         if (biz) { while (k > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) k--; } }
@@ -69,6 +70,38 @@
       const left = Math.round((d - day()) / 864e5);
       set("dMain", pretty(d)); set("dWeek", d.toLocaleDateString("en", { weekday: "long" }));
       set("dLeft", left === 0 ? "Due today" : left > 0 ? left + " days to go" : -left + " days overdue");
+    },
+    email() {
+      const t = segVal("eType") || "new", v = (id) => ($(id) && $(id).value.trim()) || "";
+      const you = v("eYou") || "[Your name]", client = v("eClient") || "there", no = v("eNum") || "[invoice number]";
+      // until the visitor picks a date, the due date suits the email: upcoming for new invoices, past for overdue ones
+      if (!$("eDue").dataset.touched) { const d = new Date(); d.setDate(d.getDate() + ({ new: 14, remind: 3, overdue: -7, final: -30, thanks: -2 })[t]); $("eDue").value = iso(d); }
+      const amt = v("eAmount") || "[amount]", pay = v("ePay"), dueV = $("eDue").value;
+      const due = dueV ? pretty(day(dueV)) : "[due date]";
+      const how = pay ? "You can pay by " + pay + "." : "Payment details are on the invoice.";
+      const T = {
+        new: ["Invoice " + no + " from " + you, "Please find attached invoice " + no + " for " + amt + ", due on " + due + ".\n\n" + how + "\n\nLet me know if you have any questions."],
+        remind: ["Reminder: invoice " + no + " is due on " + due, "Just a friendly reminder that invoice " + no + " for " + amt + " is due on " + due + ". I've attached it again for convenience.\n\n" + how + " If you've already paid, please ignore this note."],
+        overdue: ["Overdue: invoice " + no + " (" + amt + ")", "Invoice " + no + " for " + amt + " was due on " + due + " and I haven't received payment yet. Could you let me know when it will be paid?\n\n" + how + " I've attached the invoice again."],
+        final: ["Final notice: invoice " + no + " is overdue", "This is a final reminder that invoice " + no + " for " + amt + ", due on " + due + ", is still unpaid after earlier reminders.\n\nPlease pay within 7 days. If payment isn't received, late fees may be added as set out in my payment terms. " + how + "\n\nIf there is a problem with the invoice, please reply so we can sort it out."],
+        thanks: ["Payment received for invoice " + no + ", thank you", "Thank you for your payment of " + amt + " for invoice " + no + ". It has been received in full.\n\nIt's a pleasure working with you, and I look forward to the next project."]
+      }[t];
+      const body = "Hi " + client + ",\n\n" + T[1] + "\n\n" + (t === "thanks" ? "Best regards" : "Thank you") + ",\n" + you;
+      $("eSubj").value = T[0]; $("eBody").value = body;
+      $("eMail").href = "mailto:?subject=" + encodeURIComponent(T[0]) + "&body=" + encodeURIComponent(body);
+    },
+    num() {
+      const v = (id) => ($(id) && $(id).value.trim()) || "";
+      const fmt = $("nFmt").value; show("nClient", fmt === "client");
+      const pre = v("nPrefix").replace(/\s+/g, "-"), pad = parseInt($("nPad").value, 10) || 4;
+      const start = Math.max(0, Math.round(n("nStart"))), count = Math.min(100, Math.max(1, Math.round(n("nCount")) || 1));
+      const d = new Date(), yy = String(d.getFullYear()), ym = yy.slice(2) + String(d.getMonth() + 1).padStart(2, "0");
+      const mid = fmt === "year" ? yy : fmt === "ym" ? ym : fmt === "client" ? (v("nClient") || "CLIENT").toUpperCase().replace(/\s+/g, "") : "";
+      const one = (k) => [pre, mid, String(k).padStart(pad, "0")].filter(Boolean).join("-");
+      const list = []; for (let i = 0; i < count; i++) list.push(one(start + i));
+      set("nMain", list[0]);
+      $("nList").innerHTML = list.map((x) => "<li>" + x.replace(/[<>&"]/g, "") + "</li>").join("");
+      $("nList").dataset.all = list.join("\n");
     },
     rate() {
       const weeks = Math.max(1, 52 - n("rWeeks")), hours = n("rHours") * weeks;
@@ -96,6 +129,14 @@
   if ($("lPaid") && !$("lPaid").value) $("lPaid").value = today;
   if ($("lDue") && !$("lDue").value) { const d = new Date(); d.setDate(d.getDate() - 30); $("lDue").value = iso(d); }
 
+  if ($("eDue")) $("eDue").addEventListener("input", () => { $("eDue").dataset.touched = "1"; });
+  // copy buttons for the email and number tools
+  const copyText = async (text, btn) => {
+    try { await navigator.clipboard.writeText(text); } catch (e) { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (x) { /* ignore */ } t.remove(); }
+    const old = btn.textContent; btn.textContent = "Copied"; setTimeout(() => { btn.textContent = old; }, 1500);
+  };
+  if ($("eCopy")) $("eCopy").addEventListener("click", (e) => copyText("Subject: " + $("eSubj").value + "\n\n" + $("eBody").value, e.currentTarget));
+  if ($("nCopy")) $("nCopy").addEventListener("click", (e) => copyText($("nList").dataset.all || "", e.currentTarget));
   const run = () => { try { RUN[kind](); } catch (e) { /* keep the page usable */ } };
   box.addEventListener("input", run);
   box.addEventListener("change", run);
