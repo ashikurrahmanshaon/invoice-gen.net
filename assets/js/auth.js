@@ -196,6 +196,10 @@
     // the form works from the first click: each action waits for the sign-in library if it is still loading
     document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
     if (new URLSearchParams(window.location.search).get("signup") === "1") setMode("signup");
+    // came from Save on the invoice page: say why we are here and that nothing is lost
+    if (new URLSearchParams(window.location.search).get("why") === "save") {
+      $("#authSub").textContent = "Saving needs a free account. Your invoice is kept and opens again after you sign up or log in.";
+    }
     $("#authForm").addEventListener("submit", submit);
     $("#magic").addEventListener("click", magicLink);
     $("#forgot").addEventListener("click", forgot);

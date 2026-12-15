@@ -440,7 +440,7 @@
     IG.toast(msg, "err");
   }
   function checkReady() {
-    if (!inv.from.name.trim()) { flag($('[data-f="from.name"]'), "Add your business name at the top of the invoice."); return false; }
+    if (!inv.from.name.trim()) { flag($('[data-f="from.name"]'), "Add your business name under From."); return false; }
     if (!inv.to.name.trim()) { flag($('[data-f="to.name"]'), "Add who the invoice is for under Bill to."); return false; }
     if (isTs() && !(Number(inv.hourRate) > 0)) { flag($("#f-hourRate"), "Add your rate per hour."); return false; }
     if (isTs() && !(IG.totalHours(inv) > 0)) { flag($('[data-s="0"][data-sk="start"]'), "Add at least one shift with a start and end time."); return false; }
@@ -559,7 +559,7 @@
 
   async function saveCloud(quiet) {
     if (!IG.cloud || !user) {
-      if (!quiet) { IG.draft.set(inv); window.location.href = "/login/?next=" + encodeURIComponent("/app/"); }
+      if (!quiet) { IG.draft.set(inv); window.location.href = "/login/?signup=1&why=save&next=" + encodeURIComponent("/app/"); }
       return false;
     }
     if (cloudSaving) return false;

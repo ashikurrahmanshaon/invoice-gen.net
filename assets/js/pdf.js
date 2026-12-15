@@ -128,10 +128,7 @@
       doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.setTextColor(...(onBand ? [255, 255, 255] : ink));
       const nm = doc.splitTextToSize(clean(inv.from.name.trim()), (R - L) * 0.48);
       doc.text(nm.slice(0, 2), L, y + 7);
-      if (inv.from.email) {
-        doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...(onBand ? mix(accent, 0.7) : soft));
-        doc.text(clean(inv.from.email), L, y + 7 + Math.min(nm.length, 2) * 6.2);
-      }
+      // contact details are printed once, under From
     }
 
     // title + meta (right)
@@ -249,25 +246,26 @@
     const needed = rows.length * 6 + 30;
     if (y + needed > H - BOTTOM - 2) { doc.addPage(); y = 20; }
     const TX = R - 78;
+    const RA = R - 3; // amounts line up with the table's Amount column; the balance box stays inside the margin
     doc.setFontSize(9.5);
     rows.forEach(([k, v]) => {
       doc.setFont("helvetica", "normal"); doc.setTextColor(...soft); doc.text(k, TX, y);
-      doc.setTextColor(...ink); doc.text(v, R, y, { align: "right" });
+      doc.setTextColor(...ink); doc.text(v, RA, y, { align: "right" });
       y += 6;
     });
     doc.setDrawColor(...(T === "minimal" ? [219, 226, 234] : ink)); doc.setLineWidth(T === "minimal" ? 0.3 : 0.6); doc.line(TX, y - 2, R, y - 2);
     y += 5;
     doc.setFont("helvetica", "bold"); doc.setFontSize(13);
-    doc.text("Total", TX, y); doc.text(M(t.total), R, y, { align: "right" });
+    doc.text("Total", TX, y); doc.text(M(t.total), RA, y, { align: "right" });
     y += 7;
     if (t.paid && DK.paidRow) {
       doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(...soft);
-      doc.text(DK.paid || "Amount paid", TX, y); doc.setTextColor(...ink); doc.text("-" + M(t.paid), R, y, { align: "right" });
+      doc.text(DK.paid || "Amount paid", TX, y); doc.setTextColor(...ink); doc.text("-" + M(t.paid), RA, y, { align: "right" });
       y += 6;
     }
     if (T === "modern") {
       doc.setFillColor(...accent);
-      doc.roundedRect(TX - 3, y - 4.5, R - TX + 6, 9, 1.5, 1.5, "F");
+      doc.roundedRect(TX - 3, y - 4.5, R - TX + 3, 9, 1.5, 1.5, "F");
       doc.setTextColor(255, 255, 255);
     } else if (T === "minimal") {
       doc.setDrawColor(...accent); doc.setLineWidth(0.7);
@@ -275,11 +273,11 @@
       doc.setTextColor(...accent);
     } else {
       doc.setFillColor(...mix(accent, 0.9));
-      doc.roundedRect(TX - 3, y - 4.5, R - TX + 6, 9, 1.5, 1.5, "F");
+      doc.roundedRect(TX - 3, y - 4.5, R - TX + 3, 9, 1.5, 1.5, "F");
       doc.setTextColor(...accent);
     }
     doc.setFont("helvetica", "bold"); doc.setFontSize(10.5);
-    doc.text(IG.docLabels(inv.title).bal, TX, y + 1.5); doc.text(M(t.balance), R, y + 1.5, { align: "right" });
+    doc.text(IG.docLabels(inv.title).bal, TX, y + 1.5); doc.text(M(t.balance), RA, y + 1.5, { align: "right" });
     const balanceY = y;
     const balancePage = doc.getCurrentPageInfo().pageNumber;
     y += 10;
@@ -287,7 +285,7 @@
     if (t.deposit > 0) {
       doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(...ink);
       const dl = (DK.accept ? "Deposit due on acceptance" : "Deposit to confirm the order") + " (" + t.depositRate + "%)";
-      doc.text(dl, TX, y); doc.text(M(t.deposit), R, y, { align: "right" });
+      doc.text(dl, TX, y); doc.text(M(t.deposit), RA, y, { align: "right" });
       y += 7;
     }
     // regional lines under the totals

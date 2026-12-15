@@ -2,6 +2,7 @@
 """Generates the static HTML pages for invoice-gen.net.
 Run from the repo root:  python3 tools/build_pages.py .
 """
+import re
 import json, os, sys
 
 ROOT = sys.argv[1]
@@ -576,6 +577,13 @@ page("/app/", "Invoice editor | invoice-gen.net", "Create and edit invoices in y
 # ---------------------------------------------------------------- articles
 import datetime
 TODAY = datetime.date.today().isoformat()
+def _head_cta(body):
+    """Pages that end with a call to action also get it under the heading, so visitors from search can start at once."""
+    m = re.search(r'<div class="cta-box">.*?<a class="btn btn-primary" href="([^"]+)">(.*?)</a>', body, re.S)
+    if not m:
+        return ""
+    return f'\n    <p class="ph-cta"><a class="btn btn-primary" href="{m.group(1)}">{m.group(2)}</a><span>Free, no sign-up. PDF in one click.</span></p>'
+
 def article(path, title, desc, h1, crumbs_name, body, ld=None):
     crumb_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
@@ -583,7 +591,7 @@ def article(path, title, desc, h1, crumbs_name, body, ld=None):
     main = f'''<section class="page-head">
   <div class="wrap">
     <p class="crumbs"><a href="/">Home</a> / {crumbs_name}</p>
-    <h1>{h1}</h1>
+    <h1>{h1}</h1>{_head_cta(body)}
   </div>
 </section>
 <article class="article">
