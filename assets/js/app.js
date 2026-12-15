@@ -743,8 +743,18 @@
       " for " + IG.money(t.balance, inv.currency) + (inv.dueDate ? ", due on " + IG.prettyDate(inv.dueDate) : "") + ".\n\nThank you,\n" + inv.from.name;
     $("#sendTitle").textContent = "Email this " + docWord();
     $("#sendNow").lastChild.textContent = " Send " + docWord();
-    $("#sendLoginNote").hidden = !!user;
+    // direct sending needs the email service; without it the visitor's own email app does the job
+    const direct = (window.IG_CONFIG || {}).EMAIL_SENDING !== false;
+    $("#sendLoginNote").hidden = !!user || !direct;
     $("#sendNow").disabled = !user;
+    $("#sendNow").hidden = !direct;
+    const ma = $("#sendMailApp");
+    ma.classList.toggle("btn-primary", !direct); ma.classList.toggle("btn-white", direct);
+    ma.textContent = direct ? "Use my email app" : "Download PDF and open my email";
+    const copy = $("#sendCopy").closest("label"), hint = copy && copy.nextElementSibling;
+    if (copy) copy.hidden = !direct;
+    if (hint) hint.textContent = direct ? "The invoice is attached as a PDF. When your client replies, it goes to your email."
+      : "The PDF downloads and your email app opens with this message. Attach the PDF and press send.";
     $("#sendErr").hidden = true;
     const dlg = $("#sendModal");
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");

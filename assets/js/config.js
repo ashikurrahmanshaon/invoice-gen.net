@@ -17,5 +17,8 @@ window.IG_CONFIG = {
   SITE_URL: "https://invoice-gen.net",
   SITE_NAME: "invoice-gen.net",
   SUPPORT_EMAIL: "support@invoice-gen.net",
+  // true once the send-invoice Edge Function and its Resend key are set up in Supabase;
+  // until then "Send" downloads the PDF and opens the visitor's own email app
+  EMAIL_SENDING: false,
   DAILY_EMAIL_LIMIT: 20   // keep the same number as in the send-invoice function
 };
