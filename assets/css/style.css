@@ -2214,3 +2214,5 @@ main > .band { content-visibility: auto; contain-intrinsic-size: auto 720px; }
 .article .toc-h { font-size: .78rem; }
 .article .toc li { font-size: .95rem; }
 @media (max-width: 640px) { .art-meta { gap: 4px 14px; font-size: .85rem; } .art-meta span + span::before { content: none; } .art-meta span + span { position: relative; padding-left: 14px; } .art-meta span + span::after { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 4px; border-radius: 50%; background: #b6c2cc; transform: translateY(-50%); } .art-meta span:nth-child(2) { padding-left: 0; } .art-meta span:nth-child(2)::after { content: none; } }
+.t-adj .t-in .fi { width: 64px; } .t-adj .seg-xs button { padding-inline: 7px; }
+.t-adj { gap: 6px; } .t-adj .t-in .fi { width: 58px; }

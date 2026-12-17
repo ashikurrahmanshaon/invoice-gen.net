@@ -12,6 +12,17 @@
     ["MYR", "Malaysian Ringgit"], ["PKR", "Pakistani Rupee"], ["SEK", "Swedish Krona"], ["BRL", "Brazilian Real"],
     ["MXN", "Mexican Peso"], ["TRY", "Turkish Lira"], ["QAR", "Qatari Riyal"], ["KWD", "Kuwaiti Dinar"]
   ];
+  IG.POPULAR_COUNT = IG.CURRENCIES.length;
+  /* Every other currency the browser knows (160+), by name, after the popular ones */
+  try {
+    const known = new Set(IG.CURRENCIES.map((c) => c[0]));
+    const names = new Intl.DisplayNames(["en"], { type: "currency" });
+    const OLD = new Set(["VEF", "ZWL", "HRK", "SLL", "MRO", "STD", "BYR", "LTL", "LVL", "EEK", "CUC", "XXX", "XTS", "XAU", "XAG", "XPT", "XPD", "XDR", "XSU", "XUA", "XBA", "XBB", "XBC", "XBD"]);
+    const more = Intl.supportedValuesOf("currency").filter((c) => !known.has(c) && !OLD.has(c))
+      .map((c) => [c, names.of(c)]).filter((c) => c[1] && c[1] !== c[0])
+      .sort((a, b) => a[1].localeCompare(b[1]));
+    IG.CURRENCIES = IG.CURRENCIES.concat(more);
+  } catch (e) { /* older browsers keep the main list */ }
 
   // Labels that change with the document type typed at the top (Invoice, Quote, Receipt...)
   IG.DOC_TITLES = ["Invoice", "Quotation", "Quote", "Receipt", "Proforma Invoice", "Estimate", "Tax Invoice", "Bill"];

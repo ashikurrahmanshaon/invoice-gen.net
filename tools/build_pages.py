@@ -216,7 +216,7 @@ TRUST = [
     ('<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>', "Private by default", "Nothing you type leaves your browser unless you save it to an account."),
     ('<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>', "Secure sign-in", "HTTPS everywhere, passwords stored encrypted, and only you can open your invoices."),
     ('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/>', "Free, no watermark", "Every PDF is clean and yours. No trial, no card, no limit on invoices."),
-    ('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>', "Made for anywhere", "28 currencies, A4 or US Letter, and local date and number formats."),
+    ('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>', "Made for anywhere", "150+ currencies, A4 or US Letter, and local date and number formats."),
 ]
 TRUST_HTML = "".join(f'<li><span class="ft-ico">{_svg(i)}</span><span><b>{t}</b><small>{d}</small></span></li>' for i, t, d in TRUST)
 FOOT_CTA = '''  <div class="wrap">
@@ -310,7 +310,7 @@ FAQ = [
     ("Is invoice-gen.net really free?", "Yes. Making invoices, downloading them as PDF and printing are free with no limit. A free account adds saved invoices, saved clients and sending invoices by email."),
     ("Do I need an account to make an invoice?", "No. Fill in the invoice and press Download PDF. Your draft stays in your browser so you can come back to it. Create an account only when you want to save invoices or email them."),
     ("How do I send an invoice by email?", "Log in, fill in the invoice and press Send by email. Add your client's email address and a short message. Your client receives the invoice as a PDF attachment, and their reply goes straight to your email."),
-    ("Which currencies can I use?", "28 currencies including US Dollar, Euro, British Pound, Canadian Dollar, Australian Dollar, Swiss Franc, Japanese Yen and Indian Rupee. Amounts are formatted correctly for the currency you pick."),
+    ("Which currencies can I use?", "150+ currencies including US Dollar, Euro, British Pound, Canadian Dollar, Australian Dollar, Swiss Franc, Japanese Yen and Indian Rupee. Amounts are formatted correctly for the currency you pick."),
     ("Can I add my logo, tax and discounts?", "Yes. Add your logo, a tax or VAT rate, a percentage or fixed discount, shipping, and any amount already paid. The balance due updates as you type."),
     ("Is my invoice data private?", "Without an account, your invoice never leaves your browser. With an account, invoices are stored in a secured database where only you can read them. We don't sell or share your data."),
 ]
@@ -330,7 +330,7 @@ import home_section
 HOME = home_section.build(FAQ, ICON_DL, ICON_SEND)
 
 page("/", "Free Invoice Generator (InvoiceGen): Make PDF Invoices Online",
-     "Make a professional invoice in minutes. Free online invoice generator with PDF download, email sending, 28 currencies, tax, discounts and saved clients.",
+     "Make a professional invoice in minutes. Free online invoice generator with PDF download, email sending, 150+ currencies, tax, discounts and saved clients.",
      HOME, f'<script src="/assets/js/invoice.js?v={V}" defer></script>\n<script src="/assets/js/pdf.js?v={V}" defer></script>\n<script src="/assets/js/app.js?v={V}" defer></script>\n',
      [app_ld, faq_ld, howto_ld])
 
@@ -503,7 +503,7 @@ tool_page("/cleaning-invoice/", "Invoice",
 
 tool_page("/consulting-invoice/", "Invoice",
     "Consulting Invoice Template: Hourly and Retainer Billing (Free)",
-    "Create a consulting invoice for hourly work, day rates or retainers. Free template with tax, 28 currencies and PDF download. Email it to your client in one click.",
+    "Create a consulting invoice for hourly work, day rates or retainers. Free template with tax, 150+ currencies and PDF download. Email it to your client in one click.",
     "Free Consulting Invoice Template",
     "Bill hours, days or a monthly retainer. Describe the work clearly, set your rate and currency, then download a polished PDF or email it to your client.",
     ("How consultants usually bill", "Pick the model you agreed with the client and keep it the same on every invoice.", [
@@ -515,7 +515,7 @@ tool_page("/consulting-invoice/", "Invoice",
         ("Currency", "Invoice in your client's currency to make paying easy.")]),
     [("How do I write a consulting invoice?", "Add your details and your client's, give the invoice a number and due date, then list your hours, days or retainer with the rate. Add tax if you are registered and put your payment details in the notes."),
      ("What payment terms do consultants use?", "Net 14 or Net 30 is common. Companies often pay on a 30-day cycle, so agree the terms before you start."),
-     ("Can I bill in another currency?", "Yes. Choose from 28 currencies in the options panel. Amounts are formatted the way your client expects."),
+     ("Can I bill in another currency?", "Yes. Choose from 150+ currencies in the options panel. Amounts are formatted the way your client expects."),
      ("Is it free?", "Yes, with no limit and no watermark.")],
     unit="hours")
 
@@ -708,7 +708,7 @@ article("/invoice-template/", "Free Invoice Template: Fill In Online and Downloa
     <li>Notes for payment details and a terms section</li>
   </ul>
   <h2>Make it yours</h2>
-  <p>Pick one of six colours for the header and table, choose from 28 currencies, and add your logo. Mark an invoice as paid to add a Paid stamp to the PDF, which works as a simple receipt.</p>
+  <p>Pick one of six colours for the header and table, choose from 150+ currencies, and add your logo. Mark an invoice as paid to add a Paid stamp to the PDF, which works as a simple receipt.</p>
   <h2>Template ideas by business type</h2>
   <table>
     <thead><tr><th>Business</th><th>How to fill in the lines</th></tr></thead>
@@ -966,7 +966,7 @@ TOOLS_MAIN = f"""<section class="page-head tools-head">
 <section class="band band-line tools-band" aria-labelledby="t-fx">
   <div class="wrap">
     <h2 id="t-fx">Calculators and currency</h2>
-    <ul class="tool-grid tool-grid-sm">{_card("/currency-converter/", "Currency converter", "Today's rates for 160+ currencies.", '<circle cx="12" cy="12" r="9"/><path d="M8 10h7l-2-2M16 14H9l2 2"/>')}{_card("/eur-to-usd/", "EUR to USD", "Euro to US dollar today.")}{_card("/usd-to-gbp/", "USD to GBP", "US dollar to British pound today.")}{"".join(_card(x["path"], x["name"], x["card"], CALC_ICON) for x in CALC.CALCS)}</ul>
+    <ul class="tool-grid tool-grid-sm">{_card("/currency-converter/", "Currency converter", "Today's rates for 150+ currencies.", '<circle cx="12" cy="12" r="9"/><path d="M8 10h7l-2-2M16 14H9l2 2"/>')}{_card("/eur-to-usd/", "EUR to USD", "Euro to US dollar today.")}{_card("/usd-to-gbp/", "USD to GBP", "US dollar to British pound today.")}{"".join(_card(x["path"], x["name"], x["card"], CALC_ICON) for x in CALC.CALCS)}</ul>
   </div>
 </section>
 <section class="band band-line tools-band" aria-labelledby="t-guides">
@@ -1018,8 +1018,8 @@ def fx_page(path, title, desc, h1, lead, a, b, crumb, faq, extra_html=""):
     page(path, title, desc, main, FX_JS, [ld_app, ld_faq, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs}])
 
 fx_page("/currency-converter/", "Currency Converter: Live Exchange Rates for 160+ Currencies | invoice-gen.net",
-    "Free currency converter with today's exchange rates for 160+ currencies: dollar, euro, pound, rupee, taka, dirham and more. Convert amounts and make an invoice in any currency.",
-    "Currency converter", "Convert between 160+ currencies with today's exchange rates. Then make an invoice in your client's currency in one click.",
+    "Free currency converter with today's exchange rates for 150+ currencies: dollar, euro, pound, rupee, taka, dirham and more. Convert amounts and make an invoice in any currency.",
+    "Currency converter", "Convert between 150+ currencies with today's exchange rates. Then make an invoice in your client's currency in one click.",
     "USD", "EUR", "Currency converter",
     [("Which currencies can I convert?", "More than 160, including the US dollar, euro, British pound, Indian rupee, Bangladeshi taka, UAE dirham, Saudi riyal, Canadian and Australian dollars, yen and yuan."),
      ("Where do the rates come from?", "From ExchangeRate-API, which collects rates from central banks and market sources and updates them every day. If it can't be reached, the page uses European Central Bank rates through Frankfurter."),
@@ -1183,7 +1183,7 @@ _groups = [("Free generators", [u for u, n, d in TOOLS] + ["/invoice-tools/", "/
            ("Guides", ["/how-to-make-an-invoice/", "/invoice-vs-receipt/", "/payment-terms/", "/payment-reminder/", "/guides/"] + [x[0] for x in seo_pages.GUIDE_PAGES]),
            ("About", ["/about/", "/contact/", "/privacy/", "/terms/"])]
 with open(os.path.join(ROOT, "llms.txt"), "w", encoding="utf-8") as f:
-    f.write("# invoice-gen.net\n\n> Free online invoice generator. Make invoices, quotes, receipts, estimates and proforma invoices in the browser and download a PDF, with no sign-up and no watermark. 28 currencies, tax and VAT, discounts, logos, and invoice styles for the US, UK, EU, Canada, Australia, Japan, Asia, the Middle East and more. A free account adds saved invoices, saved clients, a payments dashboard and emailing invoices.\n\n")
+    f.write("# invoice-gen.net\n\n> Free online invoice generator. Make invoices, quotes, receipts, estimates and proforma invoices in the browser and download a PDF, with no sign-up and no watermark. 150+ currencies, tax and VAT, discounts, logos, and invoice styles for the US, UK, EU, Canada, Australia, Japan, Asia, the Middle East and more. A free account adds saved invoices, saved clients, a payments dashboard and emailing invoices.\n\n")
     seen = set()
     for g, urls in _groups:
         f.write(f"## {g}\n\n")

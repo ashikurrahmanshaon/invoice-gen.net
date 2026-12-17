@@ -960,7 +960,7 @@
 
     // side panel
     const cur = $("#currency");
-    cur.innerHTML = IG.CURRENCIES.map(([c, n]) => '<option value="' + c + '">' + c + " — " + n + "</option>").join("");
+    cur.innerHTML = (function () { const o = ([c, n]) => '<option value="' + c + '">' + c + " — " + n + "</option>"; const k = IG.POPULAR_COUNT || IG.CURRENCIES.length; return k < IG.CURRENCIES.length ? '<optgroup label="Popular">' + IG.CURRENCIES.slice(0, k).map(o).join("") + '</optgroup><optgroup label="All currencies">' + IG.CURRENCIES.slice(k).map(o).join("") + "</optgroup>" : IG.CURRENCIES.map(o).join(""); })();
     cur.addEventListener("change", () => { inv.currency = cur.value; regionHint(); update(); changed(); });
     $("#dueIn").addEventListener("change", (e) => {
       if (e.target.value === "") return $('[data-f="dueDate"]').focus();

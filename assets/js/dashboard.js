@@ -464,7 +464,7 @@
     });
 
     const cur = $("#setCurrency");
-    cur.innerHTML = IG.CURRENCIES.map(([c, n]) => '<option value="' + c + '">' + c + " — " + n + "</option>").join("");
+    cur.innerHTML = (function () { const o = ([c, n]) => '<option value="' + c + '">' + c + " — " + n + "</option>"; const k = IG.POPULAR_COUNT || IG.CURRENCIES.length; return k < IG.CURRENCIES.length ? '<optgroup label="Popular">' + IG.CURRENCIES.slice(0, k).map(o).join("") + '</optgroup><optgroup label="All currencies">' + IG.CURRENCIES.slice(k).map(o).join("") + "</optgroup>" : IG.CURRENCIES.map(o).join(""); })();
     $("#profileForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target;

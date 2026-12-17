@@ -42,7 +42,7 @@ def chips(skip=None):
 INVOICE_TIPS = '''<h2>Invoicing a client in another currency</h2>
 <p>When you bill a client abroad, agree the currency before you start. Most clients prefer to pay in their own currency; you take the exchange risk. If you bill in your own currency, they take it.</p>
 <ul>
-<li><b>Pick the currency on the invoice.</b> The <a href="/">invoice generator</a> has 28 currencies and formats the amounts the way that country writes them.</li>
+<li><b>Pick the currency on the invoice.</b> The <a href="/">invoice generator</a> has 150+ currencies and formats the amounts the way that country writes them.</li>
 <li><b>Use today's rate when you quote.</b> Rates move every day. Say in your terms how long the price holds, for example "valid for 14 days".</li>
 <li><b>Mention who pays bank fees.</b> International transfers can cost both sides. Wise, Payoneer or PayPal are often cheaper than a bank wire.</li>
 <li><b>Keep records in your own currency too.</b> For tax, most countries want income recorded in the local currency at the rate on the day you were paid.</li>
