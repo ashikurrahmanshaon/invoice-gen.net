@@ -25,7 +25,7 @@
   } catch (e) { /* older browsers keep the main list */ }
 
   // Labels that change with the document type typed at the top (Invoice, Quote, Receipt...)
-  IG.DOC_TITLES = ["Invoice", "Quotation", "Quote", "Receipt", "Proforma Invoice", "Estimate", "Tax Invoice", "Bill"];
+  IG.DOC_TITLES = ["Invoice", "Quotation", "Quote", "Receipt", "Proforma Invoice", "Estimate", "Tax Invoice", "Bill", "Credit Note", "Purchase Order", "Commercial Invoice"];
   /* Each document type has its own wording, defaults and rules */
   /* Each document type follows its own conventions:
      to: client heading · ref: reference field · issue: date label · deposit: deposit row · ship: delivery address
@@ -47,11 +47,25 @@
       to: "Bill to", ref: "Order / PO no.", issue: "Issue date",
       fields: ["Incoterms", "Country of origin", "Shipping date"],
       note: "This is a proforma invoice, not a tax invoice. A final invoice will be issued when the goods or services are delivered.",
-      terms: "Payment in advance confirms the order. Prices are valid until the date shown above." }
+      terms: "Payment in advance confirms the order. Prices are valid until the date shown above." },
+    credit: { no: "Credit note no.", due: "Refund by", bal: "Total credit", dueDays: 14, paidRow: false,
+      to: "Credit to", ref: "Original invoice", issue: "Credit date",
+      terms: "This credit note reduces the amount owed on the original invoice shown above. The credit will be refunded or taken off your next invoice." },
+    po: { no: "PO no.", due: "Delivery by", bal: "Order total", dueDays: 14, paidRow: false, ship: true,
+      to: "Vendor", ref: "Quote ref.", issue: "Order date",
+      fields: ["Payment terms", "Delivery method"],
+      terms: "Please confirm this order and deliver to the address shown by the date above. Put the PO number on your invoice and delivery note." },
+    commercial: { no: "Invoice no.", due: "Due date", bal: "Total value", dueDays: 30, paidRow: true, ship: true,
+      to: "Buyer / consignee", ref: "Order / PO no.", issue: "Invoice date",
+      fields: ["Incoterms", "Country of origin", "HS code", "Shipping date"],
+      terms: "I declare that the information on this invoice is true and correct, and that the goods are of the origin shown." }
   };
   IG.docKind = function (title) {
     const t = String(title || "").toLowerCase();
     if (t.indexOf("proforma") >= 0 || t.indexOf("pro forma") >= 0) return "proforma";
+    if (t.indexOf("credit") >= 0) return "credit";
+    if (t.indexOf("purchase order") >= 0 || t === "po") return "po";
+    if (t.indexOf("commercial") >= 0) return "commercial";
     if (t.indexOf("quot") >= 0) return "quote";
     if (t.indexOf("estimate") >= 0) return "estimate";
     if (t.indexOf("receipt") >= 0) return "receipt";
@@ -87,18 +101,18 @@
 
   /* every document type has its own number sequence: INV-0001, QUO-0001, REC-0001…
      (invoices keep the original counter so existing numbering carries on) */
-  IG.PREFIX = { invoice: "INV", quote: "QUO", estimate: "EST", receipt: "REC", proforma: "PRO" };
+  IG.PREFIX = { invoice: "INV", quote: "QUO", estimate: "EST", receipt: "REC", proforma: "PRO", credit: "CN", po: "PO", commercial: "CI" };
   const counterKey = (pre) => (pre === "INV" ? "ig_counter" : "ig_counter_" + pre);
   IG.docPrefix = function (title) { return IG.PREFIX[IG.docKind(title || "Invoice")]; };
   IG.nextNumber = function (title) {
     const pre = IG.docPrefix(title);
     return pre + "-" + String(IG.store.get(counterKey(pre), 0) + 1).padStart(4, "0");
   };
-  IG.isAutoNumber = function (num) { return /^(INV|QUO|EST|REC|PRO)-\d{4,}$/.test(String(num || "")); };
+  IG.isAutoNumber = function (num) { return /^(INV|QUO|EST|REC|PRO|CN|PO|CI)-\d{4,}$/.test(String(num || "")); };
   IG.bumpNumber = function (num) {
     const m = /(\d+)\s*$/.exec(num || "");
     if (!m) return;
-    const p = /^(QUO|EST|REC|PRO)/i.exec(num || "");
+    const p = /^(QUO|EST|REC|PRO|CN|PO|CI)-/i.exec(num || "");
     const key = counterKey(p ? p[1].toUpperCase() : "INV");
     const n = parseInt(m[1], 10);
     if (n > IG.store.get(key, 0)) IG.store.set(key, n);

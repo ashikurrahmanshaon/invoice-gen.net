@@ -24,11 +24,11 @@
   function kindOf(r) {
     const t = r.title || (r.data && r.data.title);
     if (t) return IG.docKind(t);
-    const m = /^(QUO|EST|REC|PRO)/i.exec(r.number || "");
-    return m ? { QUO: "quote", EST: "estimate", REC: "receipt", PRO: "proforma" }[m[1].toUpperCase()] : "invoice";
+    const m = /^(QUO|EST|REC|PRO|CN|PO|CI)-/i.exec(r.number || "");
+    return m ? { QUO: "quote", EST: "estimate", REC: "receipt", PRO: "proforma", CN: "credit", PO: "po", CI: "commercial" }[m[1].toUpperCase()] : "invoice";
   }
-  const billable = (r) => kindOf(r) === "invoice";
-  const KIND_NAME = { quote: "Quote", estimate: "Estimate", receipt: "Receipt", proforma: "Proforma" };
+  const billable = (r) => kindOf(r) === "invoice" || kindOf(r) === "commercial";
+  const KIND_NAME = { quote: "Quote", estimate: "Estimate", receipt: "Receipt", proforma: "Proforma", credit: "Credit note", po: "Purchase order", commercial: "Commercial invoice" };
   function eff(r) {
     if (!billable(r)) return r.status;
     if (r.status === "sent" && r.due_date && r.due_date < today && Number(r.balance) > 0) return "overdue";

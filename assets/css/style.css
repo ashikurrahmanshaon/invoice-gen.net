@@ -2318,3 +2318,26 @@ main > .band { content-visibility: auto; contain-intrinsic-size: auto 720px; }
   .mm[data-mm]:last-of-type:hover .mm-panel, .mm[data-mm]:last-of-type:focus-within .mm-panel, .mm[data-mm]:last-of-type.open .mm-panel { transform: translate(-50%, 0); }
   .mm-panel::before { top: -18px; height: 18px; }
 }
+
+/* ===== Editorial finish: calmer surfaces, fewer boxes, less decoration ===== */
+.gen { background: linear-gradient(180deg, #f6f8f7 0%, #fbfcfb 60%, #fff 100%); border-bottom: 1px solid #edf0ee; }
+.page-head { background: #fafbfa; border-bottom: 1px solid #eceeed; }
+.gen-pill { background: #fff; border: 1px solid #e3e7e5; box-shadow: none; }
+.gen-pill b { background: #ecfdf5; color: #047857; box-shadow: none; }
+/* How it works: three steps on one rule, no cards */
+.how { gap: 0; border-top: 1px solid #dfe4e1; }
+.how li, .how li + li { background: none; box-shadow: none; border-radius: 0; padding: 26px 28px 6px 0; border: 0; }
+.how li + li { padding-left: 28px; border-left: 1px solid #eceeed; }
+.how li::before { content: "Step " counter(how); width: auto; height: auto; display: block; background: none; color: #047857; font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; box-shadow: none; border-radius: 0; margin-bottom: 14px; }
+.how-art { width: 56px; height: 56px; background: none !important; padding: 0 !important; }
+.how b { font-size: 1.12rem; }
+/* What's included: a clean list, not a wall of cards */
+.feat { gap: 0 40px; grid-template-columns: repeat(3, 1fr); }
+.feat div { background: none; box-shadow: none; border-radius: 0; padding: 20px 0 18px; border-top: 1px solid #e6eae8; }
+.feat dd { font-size: .94rem; line-height: 1.55; }
+@media (max-width: 900px) { .feat { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .feat { grid-template-columns: 1fr; } .how { grid-template-columns: 1fr; } .how li + li { padding-left: 0; border-left: 0; border-top: 1px solid #eceeed; } }
+/* Cards: quieter */
+.tool-grid a, .tool-card, .blog-card a { box-shadow: none; }
+.tool-grid a:hover, .blog-card a:hover { box-shadow: 0 8px 24px -14px rgba(15,23,42,.25); }
+.feat-wrap .feat > div, .feat > div { background: none !important; box-shadow: none !important; border: 0 !important; border-top: 1px solid #e6eae8 !important; border-radius: 0 !important; padding: 20px 0 18px !important; }

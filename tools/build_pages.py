@@ -62,6 +62,9 @@ TOOLS = [
     ("/proforma-invoice/", "Proforma invoice", "Send a preliminary bill"),
     ("/estimate-maker/", "Estimate maker", "Give a rough cost upfront"),
     ("/timesheet-invoice/", "Timesheet invoice", "Bill shifts and hours worked"),
+    ("/credit-note-generator/", "Credit note generator", "Refund or correct an invoice"),
+    ("/purchase-order-generator/", "Purchase order generator", "Order goods from a supplier"),
+    ("/commercial-invoice-generator/", "Commercial invoice generator", "Ship goods abroad, clear customs"),
 ]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seo_pages
@@ -86,7 +89,7 @@ GUIDES = [
     ("/payment-reminder/", "Payment reminder emails"),
 ] + [(x[0], x[1]) for x in seo_pages.GUIDE_PAGES]
 TOOL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'
-TOOL_PATHS = {x[0] for x in seo_pages.COUNTRY_PAGES + seo_pages.TRADE_PAGES} | {"/quote-generator/", "/receipt-generator/", "/proforma-invoice/", "/estimate-maker/", "/timesheet-invoice/", "/contractor-invoice/", "/cleaning-invoice/", "/consulting-invoice/", "/photography-invoice/", "/self-employed-invoice/", "/invoice-template/", "/freelance-invoice/"}
+TOOL_PATHS = {x[0] for x in seo_pages.COUNTRY_PAGES + seo_pages.TRADE_PAGES} | {"/quote-generator/", "/receipt-generator/", "/proforma-invoice/", "/estimate-maker/", "/timesheet-invoice/", "/contractor-invoice/", "/cleaning-invoice/", "/consulting-invoice/", "/photography-invoice/", "/self-employed-invoice/", "/invoice-template/", "/freelance-invoice/", "/credit-note-generator/", "/purchase-order-generator/", "/commercial-invoice-generator/"}
 def _svg(path):
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>'
 TOOL_ICONS = {
@@ -96,6 +99,9 @@ TOOL_ICONS = {
     "/proforma-invoice/": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 15h.01M12 15h.01M15 15h.01"/>',
     "/estimate-maker/": '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18.5h6"/>',
     "/timesheet-invoice/": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    "/credit-note-generator/": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6"/>',
+    "/purchase-order-generator/": '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="17" cy="20" r="1"/>',
+    "/commercial-invoice-generator/": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
 }
 TOOLS_MENU = ('<div class="np-col"><span class="np-h">Documents</span>' +
     "".join(f'<a href="{u}"><span class="np-ico">{_svg(TOOL_ICONS.get(u, ""))}</span><span><b>{n}</b><small>{d}</small></span></a>' for u, n, d in TOOLS) +
@@ -125,7 +131,10 @@ MENUS = {
      _mi("/receipt-generator/", "Receipt generator", "Confirm a payment you received", "doc"),
      _mi("/proforma-invoice/", "Proforma invoice", "For customs or payment in advance", "doc"),
      _mi("/estimate-maker/", "Estimate maker", "An approximate price for a job", "doc"),
-     _mi("/timesheet-invoice/", "Timesheet invoice", "Bill hours and shifts", "doc")]) +
+     _mi("/timesheet-invoice/", "Timesheet invoice", "Bill hours and shifts", "doc"),
+     _mi("/credit-note-generator/", "Credit note", "Refund or correct an invoice", "doc"),
+     _mi("/purchase-order-generator/", "Purchase order", "Order from a supplier", "doc"),
+     _mi("/commercial-invoice-generator/", "Commercial invoice", "For export and customs", "doc")]) +
      '</div><div class="mm-col"><span class="mm-h">Calculators</span>' + _ml([
      ("/vat-calculator/", "VAT calculator"), ("/gst-calculator/", "GST calculator"), ("/sales-tax-calculator/", "Sales tax calculator"),
      ("/due-date-calculator/", "Net 30 / due date calculator"), ("/late-fee-calculator/", "Late fee calculator"),
@@ -575,6 +584,57 @@ tool_page("/cleaning-invoice/", "Invoice",
      ("How often should I invoice regular clients?", "Weekly or monthly is common. Add all visits in the period to one invoice so your client pays once."),
      ("Is it free?", "Yes. Cleaning invoices are free to make and download, with no watermark.")],
     mode="timesheet")
+
+tool_page("/credit-note-generator/", "Credit Note",
+    "Credit Note Generator: Free Credit Note Template (PDF)",
+    "Free credit note generator. Refund or reduce an invoice the right way: link the original invoice, list what you are crediting and download a PDF credit note.",
+    "Free Credit Note Generator",
+    "Refund part of an invoice, correct a mistake or give a discount after the fact. Link the original invoice, list what you are crediting, and download a clean PDF credit note.",
+    ("When to send a credit note", "Never delete or edit an invoice you already sent. Issue a credit note against it instead.", [
+        ("Refunds", "The client returned goods or you are refunding part of the price."),
+        ("Mistakes", "The invoice charged too much, or the wrong tax. Credit it, then send a correct invoice."),
+        ("Discounts", "You agreed a discount after the invoice went out."),
+        ("Cancelled work", "Part of the job was cancelled after you invoiced it."),
+        ("Original invoice", "Put the invoice number in Original invoice so both sides can match them."),
+        ("Numbering", "Credit notes get their own sequence: CN-0001, CN-0002.")]),
+    [("What is a credit note?", "A document that reduces or cancels the amount on an invoice you already sent. It shows the original invoice number, what is being credited and the total credit."),
+     ("Is a credit note the same as a refund?", "Not quite. A credit note records that the client owes less. You can then refund the money or take it off their next invoice."),
+     ("Do I need to show VAT on a credit note?", "If the original invoice had VAT, show the VAT being credited too, at the same rate."),
+     ("Is it free?", "Yes. Make and download credit notes for free, with no sign-up and no watermark.")])
+
+tool_page("/purchase-order-generator/", "Purchase Order",
+    "Purchase Order Generator: Free PO Template (PDF)",
+    "Free purchase order generator. Create a PO with your order lines, delivery address, delivery date and payment terms, then download the PDF or email it to your supplier.",
+    "Free Purchase Order Generator",
+    "Order from a supplier the professional way. List what you are buying, where and when to deliver it, and your payment terms, then download a PDF purchase order.",
+    ("What a purchase order includes", "A PO is the buyer's document. When the supplier accepts it, it becomes the agreement for the order.", [
+        ("PO number", "Your own reference, such as PO-0001. The supplier puts it on their invoice."),
+        ("Vendor", "The supplier you are ordering from."),
+        ("Order lines", "Each item with quantity and agreed price."),
+        ("Delivery", "Ship-to address and the date you need it by."),
+        ("Payment terms", "For example Net 30, so the supplier knows when they will be paid."),
+        ("Quote reference", "If the supplier quoted first, add their quote number.")]),
+    [("What is a purchase order?", "A document a buyer sends to a supplier to order goods or services. It lists the items, prices, delivery details and payment terms."),
+     ("What is the difference between a purchase order and an invoice?", "The buyer sends a purchase order to place an order. The supplier sends an invoice to ask for payment, usually quoting the PO number."),
+     ("Do small businesses need purchase orders?", "They are optional, but they help you track what you ordered and check supplier invoices before paying."),
+     ("Is it free?", "Yes, free with no sign-up and no watermark.")])
+
+tool_page("/commercial-invoice-generator/", "Commercial Invoice",
+    "Commercial Invoice Generator: Free Template for Export (PDF)",
+    "Free commercial invoice generator for international shipping. Add Incoterms, country of origin, HS codes and the consignee, then download a PDF for customs.",
+    "Free Commercial Invoice Generator",
+    "Ship goods abroad with the document customs ask for. Add the buyer and consignee, Incoterms, country of origin and HS codes, then download a clean PDF commercial invoice.",
+    ("What customs look for", "A commercial invoice is the main document customs use to check and value a shipment.", [
+        ("Seller and buyer", "Full names and addresses, plus tax or EORI numbers if you have them."),
+        ("Goods", "A clear description of each item, quantity, unit price and total value."),
+        ("HS code", "The tariff code for the goods, such as 6109.10 for cotton T-shirts."),
+        ("Country of origin", "Where the goods were made, not where they ship from."),
+        ("Incoterms", "Who pays for shipping and insurance, such as FOB or DAP."),
+        ("Declaration", "A statement that the details are true, signed by the exporter.")]),
+    [("What is a commercial invoice?", "An invoice for goods shipped across a border. Customs use it to check what is in the shipment, its value and where it was made."),
+     ("Is a commercial invoice the same as a proforma invoice?", "No. A proforma is a quote or advance invoice sent before shipping. The commercial invoice goes with the shipment and is the final record of the sale."),
+     ("Do I need HS codes?", "Most countries expect them. They decide the duty rate. Check your country's tariff lookup if you are not sure."),
+     ("Is it free?", "Yes, free with no sign-up and no watermark.")])
 
 tool_page("/consulting-invoice/", "Invoice",
     "Consulting Invoice Template: Hourly and Retainer Billing (Free)",

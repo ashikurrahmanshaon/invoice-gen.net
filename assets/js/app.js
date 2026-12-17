@@ -162,7 +162,7 @@
     inv.fields = inv.fields.filter((f) => !(presets.indexOf(f.label) >= 0 && !String(f.value || "").trim() && (D.fields || []).indexOf(f.label) < 0));
     (D.fields || []).forEach((l) => { if (!inv.fields.some((f) => f.label === l) && inv.fields.length < 6) inv.fields.push({ label: l, value: "" }); });
     if (inv.fields.length !== before || (D.fields || []).length) renderFields();
-    if (!inv.id && IG.isAutoNumber(inv.number) && inv.number.slice(0, 3) !== IG.docPrefix(inv.title)) {
+    if (!inv.id && IG.isAutoNumber(inv.number) && inv.number.indexOf(IG.docPrefix(inv.title) + "-") !== 0) {
       inv.number = IG.nextNumber(inv.title);
       const n = $("#f-number"); if (n) n.value = inv.number;
     }
@@ -503,7 +503,17 @@
       proforma: { from: ["Sunrise Textiles Ltd", "export@sunrisetextiles.example", "House 12, Road 7, Uttara\nDhaka 1230, Bangladesh"], to: ["Green Thread GmbH", "einkauf@greenthread.example", "Lagerstraße 12\n20457 Hamburg, Germany"],
         items: [it("Organic cotton T-shirt, size M", 300, 4.8), it("Organic cotton T-shirt, size L", 200, 4.8), it("Screen printing, 2 colours", 500, 0.9)],
         shipping: 380, poNumber: "GT-PO-2291", deposit: "30", shipTo: "Green Thread GmbH, Warehouse 3, Lagerstraße 12, 20457 Hamburg, Germany",
-        fields: [{ label: "Incoterms", value: "FOB Chattogram" }, { label: "Country of origin", value: "Bangladesh" }, { label: "Shipping date", value: IG.prettyDate(day(21)) }] }
+        fields: [{ label: "Incoterms", value: "FOB Chattogram" }, { label: "Country of origin", value: "Bangladesh" }, { label: "Shipping date", value: IG.prettyDate(day(21)) }] },
+      credit: { from: ["Northline Studio", "hello@northline.example", "48 Clerkenwell Road\nLondon EC1M 5PS"], to: ["Acme Trading Ltd", "accounts@acme.example", "200 Market Street\nManchester M1 1PN"],
+        items: [it("Refund: copywriting hours not used", 2, 75), it("Discount agreed on website design", 1, 120)], poNumber: "INV-0042", notes: "Credit for invoice INV-0042, as agreed by email." },
+      po: { from: ["Bean There Cafe", "orders@beanthere.example", "5 High Street\nBrighton BN1 1AA"], to: ["Coastal Coffee Roasters", "sales@coastalcoffee.example", "Unit 9, Dockside\nShoreham BN43 5EG"],
+        items: [it("House espresso blend, 1 kg bag", 20, 18.5), it("Decaf beans, 1 kg bag", 5, 21), it("Takeaway cups, 12 oz, box of 1000", 2, 64)],
+        poNumber: "Quote Q-3318", shipTo: "Bean There Cafe, 5 High Street, Brighton BN1 1AA",
+        fields: [{ label: "Payment terms", value: "Net 30" }, { label: "Delivery method", value: "Courier, ground" }] },
+      commercial: { from: ["Sunrise Textiles Ltd", "export@sunrisetextiles.example", "House 12, Road 7, Uttara\nDhaka 1230, Bangladesh"], to: ["Green Thread GmbH", "einkauf@greenthread.example", "Lagerstraße 12\n20457 Hamburg, Germany"],
+        items: [it("Organic cotton T-shirt, size M", 300, 4.8), it("Organic cotton T-shirt, size L", 200, 4.8)],
+        shipping: 380, poNumber: "GT-PO-2291", shipTo: "Green Thread GmbH, Warehouse 3, Lagerstraße 12, 20457 Hamburg, Germany",
+        fields: [{ label: "Incoterms", value: "FOB Chattogram" }, { label: "Country of origin", value: "Bangladesh" }, { label: "HS code", value: "6109.10" }, { label: "Shipping date", value: IG.prettyDate(day(14)) }] }
     }[kind];
     const party = (a) => ({ name: a[0], email: a[1], address: a[2], phone: "", taxId: "" });
     return Object.assign(base, ex, { from: party(ex.from), to: party(ex.to) });
@@ -1123,7 +1133,7 @@
     const pageDoc = ($("#create") && $("#create").dataset.doc) || "";
     if (pageDoc && (!inv.title || IG.DOC_TITLES.indexOf(inv.title) >= 0)) {
       inv.title = pageDoc === "Invoice" ? (IG.R(inv).title || "Invoice") : pageDoc;
-      if (!inv.id && IG.isAutoNumber(inv.number) && inv.number.slice(0, 3) !== IG.docPrefix(inv.title)) inv.number = IG.nextNumber(inv.title);
+      if (!inv.id && IG.isAutoNumber(inv.number) && inv.number.indexOf(IG.docPrefix(inv.title) + "-") !== 0) inv.number = IG.nextNumber(inv.title);
     }
     const pageMode = ($("#create") && $("#create").dataset.mode) || "";
     const pageUnit = ($("#create") && $("#create").dataset.unit) || "";
