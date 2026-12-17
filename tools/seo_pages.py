@@ -217,7 +217,7 @@ TRADE_PAGES = [
 # Guides: (path, menu name, card text, title, description, h1, body html)
 GUIDE_PAGES = [
     ("/invoice-number/", "How to number invoices", "Formats that work, and what to avoid.",
-     "Invoice Number Format: How to Number Your Invoices (with Examples)",
+     "Invoice Number: What It Is and How to Number Invoices (Examples)",
      "How to number invoices: simple sequential formats, year and client prefixes, what tax offices expect, and how to fix a mistake. With examples you can copy.",
      "How to Number Your Invoices",
      """<p class="lede">Every invoice needs its own number. It lets you and your client talk about the same document, and tax offices in most countries require it. Here is how to pick a format and keep it clean.</p>
@@ -237,7 +237,7 @@ GUIDE_PAGES = [
 <h2>Let the generator do it</h2>
 <p>invoice-gen.net numbers each new invoice for you, one higher than the last, with separate counts for quotes, estimates, receipts and proformas. You can type your own number at any time.</p>"""),
     ("/how-to-write-a-quote/", "How to write a quote", "What to include so clients say yes.",
-     "How to Write a Quote for a Job (Free Template + Example)",
+     "How to Write a Quote for a Job: Example, Pricing & Free Template",
      "How to write a quote clients accept: what to include, how to price it, validity dates, deposits and acceptance. Free quote template to fill in and download as PDF.",
      "How to Write a Quote for a Job",
      """<p class="lede">A quote tells the client exactly what they get, what it costs and how long the price holds. A clear one wins the job and saves arguments later.</p>

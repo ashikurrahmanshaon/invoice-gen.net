@@ -101,13 +101,13 @@
 
 ## Guides
 
-- [How to Make an Invoice: Step-by-Step Guide with Checklist](https://invoice-gen.net/how-to-make-an-invoice/): Learn how to make an invoice that gets paid on time: what to include, how to number invoices, payment terms, and a free checklist.
+- [How to Make an Invoice: Step-by-Step Guide, Example & Free Template](https://invoice-gen.net/how-to-make-an-invoice/): How to make an invoice step by step: what to include, a finished example, rules by country, common mistakes, and a free generator to create one online.
 - [Invoice vs Receipt: The Difference and When to Send Each](https://invoice-gen.net/invoice-vs-receipt/): An invoice asks for payment; a receipt confirms it. Learn the difference, what each must include, and when to send an invoice, a receipt or both.
 - [Net Payment Terms Explained: Net 30, Net 60, Net 10th, EOM](https://invoice-gen.net/payment-terms/): What net payment terms mean on an invoice: Net 0, Net 10, Net 10th, Net 30, Net 60, net monthly, EOM and 2/10 Net 30, with due date examples and wording to…
 - [Payment Reminder Email Templates for Unpaid Invoices](https://invoice-gen.net/payment-reminder/): Polite and firm payment reminder emails you can copy for unpaid and overdue invoices, with tips on when to send each one.
 - [Invoicing Guides: Templates, Payment Terms and Reminders](https://invoice-gen.net/guides/): Free guides for freelancers and small businesses: how to make an invoice, payment terms, reminders, receipts, and invoice templates for your type of work.
-- [Invoice Number Format: How to Number Your Invoices (with Examples)](https://invoice-gen.net/invoice-number/): How to number invoices: simple sequential formats, year and client prefixes, what tax offices expect, and how to fix a mistake. With examples you can copy.
-- [How to Write a Quote for a Job (Free Template + Example)](https://invoice-gen.net/how-to-write-a-quote/): How to write a quote clients accept: what to include, how to price it, validity dates, deposits and acceptance.
+- [Invoice Number: What It Is and How to Number Invoices (Examples)](https://invoice-gen.net/invoice-number/): How to number invoices: simple sequential formats, year and client prefixes, what tax offices expect, and how to fix a mistake. With examples you can copy.
+- [How to Write a Quote for a Job: Example, Pricing & Free Template](https://invoice-gen.net/how-to-write-a-quote/): How to write a quote clients accept: what to include, how to price it, validity dates, deposits and acceptance.
 - [Deposit Invoice: How to Ask for a Deposit (with Template)](https://invoice-gen.net/deposit-invoice/): How to invoice a deposit: how much to ask for, what to write, and how to show the deposit as paid on the final invoice. With a free invoice and quote generator.
 
 ## About

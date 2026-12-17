@@ -67,6 +67,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seo_pages
 import blog_pages as BLOG
 import calc_pages as CALC
+import guide_extra as GX
 CALC_ICON = '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h8"/>'
 COUNTRY = [(x[0], x[1], x[2]) for x in seo_pages.COUNTRY_PAGES]
 INDUSTRY = [
@@ -612,8 +613,8 @@ CTA = '''  <div class="cta-box">
     <a class="btn btn-primary" href="/#create">Open the invoice generator</a>
   </div>'''
 
-article("/how-to-make-an-invoice/", "How to Make an Invoice: Step-by-Step Guide with Checklist | invoice-gen.net",
-        "Learn how to make an invoice that gets paid on time: what to include, how to number invoices, payment terms, and a free checklist.",
+article("/how-to-make-an-invoice/", "How to Make an Invoice: Step-by-Step Guide, Example & Free Template",
+        "How to make an invoice step by step: what to include, a finished example, rules by country, common mistakes, and a free generator to create one online.",
         "How to make an invoice", "How to make an invoice", '''  <p>An invoice is a request for payment. It tells your client what you did, how much it costs, and when and how to pay. A clear invoice gets paid faster and keeps your records straight for tax time.</p>
   <h2>What every invoice must include</h2>
   <ul>
@@ -654,7 +655,7 @@ article("/how-to-make-an-invoice/", "How to Make an Invoice: Step-by-Step Guide 
     <li>Send a polite reminder a few days before the due date.</li>
     <li>Mark invoices as paid so you always know who still owes you.</li>
   </ul>
-''' + CTA)
+''' + GX.extra_for("/how-to-make-an-invoice/")[0] + CTA, GX.extra_for("/how-to-make-an-invoice/")[1])
 
 article("/invoice-template/", "Free Invoice Template: Fill In Online and Download PDF | invoice-gen.net",
         "Free invoice template you can fill in online. Add your logo, choose a colour and currency, then download a PDF or email it. No Word or Excel needed.",
@@ -802,7 +803,7 @@ article("/payment-reminder/", "Payment Reminder Email Templates for Unpaid Invoi
 ''' + faq_html(PR_FAQ) + CTA, ld=[faq_ld(PR_FAQ)])
 
 for _g in seo_pages.GUIDE_PAGES:
-    article(_g[0], _g[3], _g[4], _g[5], _g[1], _g[6] + "\n" + CTA)
+    article(_g[0], _g[3], _g[4], _g[5], _g[1], _g[6] + "\n" + GX.extra_for(_g[0])[0] + "\n" + CTA, GX.extra_for(_g[0])[1])
 
 article("/guides/", "Invoicing Guides: Templates, Payment Terms and Reminders | invoice-gen.net",
         "Free guides for freelancers and small businesses: how to make an invoice, payment terms, reminders, receipts, and invoice templates for your type of work.",
