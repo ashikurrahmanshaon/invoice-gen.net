@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "net.invoicegen.app",
+    "sha256_cert_fingerprints": [
+      "9C:37:94:29:40:04:43:90:C9:AB:F1:FB:46:C2:FA:1B:05:DF:CD:65:BA:5C:1D:67:F2:15:83:FD:79:87:A8:17"
+    ]
+  }
+}]
