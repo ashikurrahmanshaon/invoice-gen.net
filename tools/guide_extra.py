@@ -124,6 +124,25 @@ EXTRA = {
 ]),
 }
 
+EXTRA["/invoice-template-word/"] = ("", [
+  ("Is there an invoice template in Word?", "Yes. Download the free .docx invoice template on this page. It opens in Microsoft Word, Google Docs and LibreOffice."),
+  ("How do I make an invoice in Word?", "Open the template, replace the text in brackets with your details and your client's, list the work with prices, add the total and payment details, then save it as a PDF."),
+  ("Can I add my logo?", "Yes. Click at the top left of the template and choose Insert, Pictures."),
+  ("Is the Word template free?", "Yes. Free to download and use as often as you like, with no sign-up."),
+])
+EXTRA["/invoice-template-excel/"] = ("", [
+  ("Does the Excel invoice template calculate totals?", "Yes. Line amounts, subtotal, tax and total due are worked out by formulas when you type the quantity and rate."),
+  ("Does it work in Google Sheets?", "Yes. Upload the .xlsx to Google Drive and open it with Google Sheets. The formulas keep working."),
+  ("How do I change the tax rate?", "Type your rate as a number in the Tax rate % cell, for example 20 for 20% VAT or 10 for 10% GST."),
+  ("Is the Excel template free?", "Yes, free with no sign-up."),
+])
+EXTRA["/blank-invoice-template/"] = ("", [
+  ("Where can I get a blank invoice to print?", "Download the free blank invoice PDF on this page and print it on A4 or US Letter paper."),
+  ("Is a handwritten invoice valid?", "In most countries, yes, as long as it shows the required details: who you are, who you bill, a unique number, the date, what you sold and the amount."),
+  ("Can I fill in the PDF on my computer?", "The PDF is made for printing. To type it, use the Word template or fill in the online invoice template, which gives you a finished PDF."),
+  ("Is it free?", "Yes. Free to download and print."),
+])
+
 
 def faq_html(faqs):
     items = "".join(f'<details class="qa"><summary>{_h.escape(q)}</summary><div class="qa-body"><p>{_h.escape(a)}</p></div></details>' for q, a in faqs)

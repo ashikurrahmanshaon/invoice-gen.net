@@ -351,8 +351,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import home_section
 HOME = home_section.build(FAQ, ICON_DL, ICON_SEND)
 
-page("/", "Free Invoice Generator (InvoiceGen): Make PDF Invoices Online",
-     "Make a professional invoice in minutes. Free online invoice generator with PDF download, email sending, 150+ currencies, tax, discounts and saved clients.",
+page("/", "Free Invoice Generator & Maker (InvoiceGen): Create PDF Invoices",
+     "Create an invoice online for free in under a minute. No sign-up, no watermark. Add your logo, tax and any of 150+ currencies, then download a PDF or email it.",
      HOME, f'<script src="/assets/js/invoice.js?v={V}" defer></script>\n<script src="/assets/js/pdf.js?v={V}" defer></script>\n<script src="/assets/js/app.js?v={V}" defer></script>\n',
      [app_ld, faq_ld, howto_ld])
 
@@ -377,6 +377,8 @@ def guide_band(h2, intro, cols):
 
 def related_band(path):
     links = [(u, n) for u, n in INDUSTRY if u != path][:5] + [(u, n) for u, n, d in TOOLS if u not in ("/", path)][:3]
+    if path in ("/invoice-template/", "/", "/self-employed-invoice/", "/freelance-invoice/"):
+        links = [("/invoice-template-word/", "Word invoice template"), ("/invoice-template-excel/", "Excel invoice template"), ("/blank-invoice-template/", "Blank printable invoice")] + links
     items = "".join(f'<li><a href="{u}"><b>{n}</b></a></li>' for u, n in links)
     return f'''<section class="band band-line" aria-label="More invoice generators">
   <div class="wrap">

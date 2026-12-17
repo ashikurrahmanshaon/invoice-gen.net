@@ -4,7 +4,7 @@
 
 ## Free generators
 
-- [Free Invoice Generator (InvoiceGen): Make PDF Invoices Online](https://invoice-gen.net/): Make a professional invoice in minutes. Free online invoice generator with PDF download, email sending, 150+ currencies, tax, discounts and saved clients.
+- [Free Invoice Generator & Maker (InvoiceGen): Create PDF Invoices](https://invoice-gen.net/): Create an invoice online for free in under a minute. No sign-up, no watermark. Add your logo, tax and any of 150+ currencies, then download a PDF or email it.
 - [Free Quote Generator: Create a Professional Quotation PDF](https://invoice-gen.net/quote-generator/): Make a professional quote in minutes. Add your logo, items, tax and a valid-until date, then download the PDF or email it. Free, no sign-up.
 - [Free Receipt Generator: Make a Payment Receipt PDF Online](https://invoice-gen.net/receipt-generator/): Create a professional payment receipt in seconds. Add what was paid, the payment date and method, then download a PDF or email it.
 - [Proforma Invoice Generator: Free Proforma Invoice PDF](https://invoice-gen.net/proforma-invoice/): Create a proforma invoice online for free. Ideal for advance payments, customs and international orders.
@@ -106,6 +106,9 @@
 - [Net Payment Terms Explained: Net 30, Net 60, Net 10th, EOM](https://invoice-gen.net/payment-terms/): What net payment terms mean on an invoice: Net 0, Net 10, Net 10th, Net 30, Net 60, net monthly, EOM and 2/10 Net 30, with due date examples and wording to…
 - [Payment Reminder Email Templates for Unpaid Invoices](https://invoice-gen.net/payment-reminder/): Polite and firm payment reminder emails you can copy for unpaid and overdue invoices, with tips on when to send each one.
 - [Invoicing Guides: Templates, Payment Terms and Reminders](https://invoice-gen.net/guides/): Free guides for freelancers and small businesses: how to make an invoice, payment terms, reminders, receipts, and invoice templates for your type of work.
+- [Invoice Template Word: Free Download (.docx), Simple and Editable](https://invoice-gen.net/invoice-template-word/): Free invoice template for Microsoft Word. Download the .docx, add your details, line items and payment info, then save as PDF.
+- [Invoice Template Excel: Free Download with Formulas (.xlsx)](https://invoice-gen.net/invoice-template-excel/): Free Excel invoice template with formulas that work out line amounts, subtotal, tax and total.
+- [Blank Invoice Template: Free Printable PDF (Fill In by Hand)](https://invoice-gen.net/blank-invoice-template/): Free blank invoice template to print and fill in by hand. Download the PDF with space for your details, ten line items, tax and total. Or fill one in online.
 - [Invoice Number: What It Is and How to Number Invoices (Examples)](https://invoice-gen.net/invoice-number/): How to number invoices: simple sequential formats, year and client prefixes, what tax offices expect, and how to fix a mistake. With examples you can copy.
 - [How to Write a Quote for a Job: Example, Pricing & Free Template](https://invoice-gen.net/how-to-write-a-quote/): How to write a quote clients accept: what to include, how to price it, validity dates, deposits and acceptance.
 - [Deposit Invoice: How to Ask for a Deposit (with Template)](https://invoice-gen.net/deposit-invoice/): How to invoice a deposit: how much to ask for, what to write, and how to show the deposit as paid on the final invoice. With a free invoice and quote generator.
