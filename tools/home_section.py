@@ -59,7 +59,8 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
     <div>
       <span class="gen-pill"><b>Free</b> No sign-up, no watermark</span>
       <h1 id="gen-title">{h1}</h1>
-      <p>{lead}</p>
+      <p class="gen-lead">{lead}</p>
+      <p class="gen-lead-m">Free, no sign-up, no watermark. Fill it in below and download a PDF.</p>
     </div>
     <ul class="gen-ticks" aria-label="What you get">
       <li>{I(ICONS["check"])} PDF in one click</li>
