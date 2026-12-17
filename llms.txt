@@ -11,7 +11,7 @@
 - [Free Estimate Maker: Create a Job Estimate PDF Online](https://invoice-gen.net/estimate-maker/): Make a professional estimate for any job in minutes. Itemise labour and materials, add tax and a valid-until date, then download the PDF or email it.
 - [Timesheet Invoice Generator: Bill Hours and Shifts (Free PDF)](https://invoice-gen.net/timesheet-invoice/): Turn your shifts into an invoice. Add date, start, end and break; hours and totals work themselves out. For restaurant, kitchen and hourly work. Free PDF.
 - [Free Invoicing Tools: Invoice, Quote, Receipt and More](https://invoice-gen.net/invoice-tools/): All free invoicing tools in one place: invoice, quote, receipt, proforma, estimate and timesheet generators, templates by business and practical guides.
-- [Free Invoice Template: Fill In Online and Download PDF](https://invoice-gen.net/invoice-template/): Free invoice template you can fill in online. Add your logo, choose a colour and currency, then download a PDF or email it. No Word or Excel needed.
+- [Free Invoice Template: Fill In Online, Download PDF (No Sign-Up)](https://invoice-gen.net/invoice-template/): Free invoice template you fill in online. Add your logo, choose a design, colour and any of 150+ currencies, then download a PDF or email it.
 
 ## Invoices by business
 
@@ -20,8 +20,8 @@
 - [Consulting Invoice Template: Hourly and Retainer Billing (Free)](https://invoice-gen.net/consulting-invoice/): Create a consulting invoice for hourly work, day rates or retainers. Free template with tax, 150+ currencies and PDF download.
 - [Photography Invoice Template: Shoots, Editing, Prints (Free)](https://invoice-gen.net/photography-invoice/): Make a photography invoice for shoots, editing, prints and travel. Free template with your logo, deposits and PDF download.
 - [Self-Employed Invoice Template: Free, Blank & Printable (PDF)](https://invoice-gen.net/self-employed-invoice/): Free self-employed invoice template for sole traders and freelancers in the UK, US and worldwide.
-- [Freelance Invoice Generator: Bill Clients and Get Paid](https://invoice-gen.net/freelance-invoice/): Create freelance invoices for hourly or project work. Free generator with PDF download, email sending, multiple currencies and payment tracking.
-- [Web Design Invoice Template: Bill Projects, Hours and Hosting (Free)](https://invoice-gen.net/web-design-invoice/): Invoice web design work the professional way: project stages, hours, hosting and maintenance on one clear invoice.
+- [Freelance Invoice Generator: Free Template for Freelancers (PDF)](https://invoice-gen.net/freelance-invoice/): Free freelance invoice generator for hourly or project work. Bill clients abroad in their currency, add your payment details and download a PDF or email it.
+- [Web Design Invoice Template: Projects, Hours, Hosting (Free)](https://invoice-gen.net/web-design-invoice/): Invoice web design work the professional way: project stages, hours, hosting and maintenance on one clear invoice.
 - [Graphic Design Invoice Template: Free Designer Invoice PDF](https://invoice-gen.net/graphic-design-invoice/): Make a graphic design invoice with concepts, revision rounds, hours and usage rights. Add your logo and download a polished PDF.
 - [Construction Invoice Template: Labour & Materials (Free)](https://invoice-gen.net/construction-invoice/): Create a construction invoice with job stages, labour, materials, variations and deposits. Free builder invoice template for contractors and trades.
 - [Lawn Mowing & Landscaping Invoice Template (Free PDF)](https://invoice-gen.net/landscaping-invoice/): Invoice lawn care and landscaping jobs in minutes: visits, mowing, planting, materials and disposal fees.
@@ -43,7 +43,7 @@
 - [GST Calculator Australia: Add or Remove 10% GST (NZ, India too)](https://invoice-gen.net/gst-calculator/): Free GST calculator for Australia (10%), New Zealand (15%), India (5%, 18%, 40%) and more. Add or remove GST and see the CGST and SGST split.
 - [Sales Tax Calculator: Add Sales Tax or Find the Pre-Tax Price](https://invoice-gen.net/sales-tax-calculator/): Free sales tax calculator for US states. Add sales tax to a price or find the price before tax from a total. Enter your combined state and local rate.
 - [Late Payment Fee & Interest Calculator for Overdue Invoices](https://invoice-gen.net/late-fee-calculator/): Work out the late fee or interest on an overdue invoice: yearly interest rate, monthly percentage or flat fee, by the number of days late. Free calculator.
-- [Net 30 Calculator: Invoice Due Date for Net 15, Net 60, Net 10th, EOM](https://invoice-gen.net/due-date-calculator/): Free Net 30 calculator: find an invoice due date from its date and payment terms, including Net 15, Net 60, Net 90, Net 10th, end of month and business days.
+- [Net 30 Calculator: Invoice Due Dates for Net 15, 60, 10th, EOM](https://invoice-gen.net/due-date-calculator/): Free Net 30 calculator: find an invoice due date from its date and payment terms, including Net 15, Net 60, Net 90, Net 10th, end of month and business days.
 - [Freelance Hourly Rate Calculator: What Should I Charge?](https://invoice-gen.net/hourly-rate-calculator/): Work out your freelance hourly and day rate from the income you want, your business costs, time off and how many hours you can really bill. Free calculator.
 - [Profit Margin & Markup Calculator: Find Your Selling Price](https://invoice-gen.net/profit-margin-calculator/): Free profit margin calculator. Enter cost and price to get margin and markup, or enter cost and target margin to get the selling price.
 - [Invoice Email Template Generator: Send, Remind, Overdue (Free)](https://invoice-gen.net/invoice-email-template/): Free invoice email templates you can fill in and copy: send a new invoice, a friendly payment reminder, an overdue notice, a final notice or a thank-you for…
@@ -56,9 +56,9 @@
 - [Invoice Due Date: What It Means and How to Set It](https://invoice-gen.net/blog/invoice-due-date/): What an invoice due date is, how to choose one, how Net 7, 14, 30 and end-of-month work, and what to do when an invoice passes its due date.
 - [When to Send an Invoice: Best Timing for Faster Payment](https://invoice-gen.net/blog/when-to-send-invoice/): When should you send an invoice? Right after the work, at milestones, in advance or monthly. How timing affects how fast you get paid, with examples.
 - [How to Invoice as a Subcontractor (and Invoice Subcontractors)](https://invoice-gen.net/blog/how-to-invoice-for-subcontractors/): How subcontractors should invoice the main contractor: what to include, job references, retentions, CIS deductions in the UK, and a free subcontractor…
-- [Credit Note vs Invoice: Differences and How to Issue a Credit Note](https://invoice-gen.net/blog/credit-note-vs-invoice/): What a credit note is, how it differs from an invoice, when to issue one (refunds, returns, mistakes) and what it must show. With an example.
-- [Catering & Event Invoice Guide: Deposits, Per-Head Pricing, Template](https://invoice-gen.net/blog/catering-and-event-invoice-guide/): How to invoice catering and events: per-head pricing, deposits, staff hours, equipment hire, service charges and final balance. Free event invoice template.
-- [What to Include on an Invoice: 12 Essential Fields (Net, Gross, Tax)](https://invoice-gen.net/blog/essential-fields-to-include-on-invoice/): The essential fields every invoice needs: number, dates, both parties, line items, net amount, tax, gross total, payment terms and how to pay.
+- [Credit Note vs Invoice: Differences and How to Issue One](https://invoice-gen.net/blog/credit-note-vs-invoice/): What a credit note is, how it differs from an invoice, when to issue one (refunds, returns, mistakes) and what it must show. With an example.
+- [Catering Invoice Guide: Deposits, Per-Head Pricing, Template](https://invoice-gen.net/blog/catering-and-event-invoice-guide/): How to invoice catering and events: per-head pricing, deposits, staff hours, equipment hire, service charges and final balance. Free event invoice template.
+- [What to Include on an Invoice: 12 Essential Fields](https://invoice-gen.net/blog/essential-fields-to-include-on-invoice/): The essential fields every invoice needs: number, dates, both parties, line items, net amount, tax, gross total, payment terms and how to pay.
 - [Recurring Invoices & Billing: Best Practices for Monthly Clients](https://invoice-gen.net/blog/recurring-billing-best-practices/): How to set up recurring billing for monthly clients and subscriptions: billing dates, numbering, terms, automatic payments, price changes and reminders.
 - [How to Write an Invoice Under a Retainer Agreement](https://invoice-gen.net/blog/writing-an-invoice-under-a-retainer/): How to invoice a retainer: monthly retainer invoices, hours included vs used, overage, rollover and prepaid retainers drawn down. Examples you can copy.
 - [How to Request Milestone Payments (Schedule + Invoice Examples)](https://invoice-gen.net/blog/how-to-request-milestone-payments/): How to set up and invoice milestone payments on long projects: common splits, what counts as done, milestone invoice wording and what to do if a client delays.
@@ -101,7 +101,7 @@
 
 ## Guides
 
-- [How to Make an Invoice: Step-by-Step Guide, Example & Free Template](https://invoice-gen.net/how-to-make-an-invoice/): How to make an invoice step by step: what to include, a finished example, rules by country, common mistakes, and a free generator to create one online.
+- [How to Make an Invoice: Step-by-Step Guide and Free Template](https://invoice-gen.net/how-to-make-an-invoice/): How to make an invoice step by step: what to include, a finished example, rules by country, common mistakes, and a free generator to create one online.
 - [Invoice vs Receipt: The Difference and When to Send Each](https://invoice-gen.net/invoice-vs-receipt/): An invoice asks for payment; a receipt confirms it. Learn the difference, what each must include, and when to send an invoice, a receipt or both.
 - [Net Payment Terms Explained: Net 30, Net 60, Net 10th, EOM](https://invoice-gen.net/payment-terms/): What net payment terms mean on an invoice: Net 0, Net 10, Net 10th, Net 30, Net 60, net monthly, EOM and 2/10 Net 30, with due date examples and wording to…
 - [Payment Reminder Email Templates for Unpaid Invoices](https://invoice-gen.net/payment-reminder/): Polite and firm payment reminder emails you can copy for unpaid and overdue invoices, with tips on when to send each one.
@@ -112,8 +112,8 @@
 
 ## About
 
-- [About invoice-gen.net](https://invoice-gen.net/about/): invoice-gen.net is a free invoice generator for freelancers and small businesses.
-- [Contact invoice-gen.net](https://invoice-gen.net/contact/): Contact the invoice-gen.net team for help, feedback or account questions. We reply by email, usually within one working day.
+- [About invoice-gen.net: Free Invoices for Small Businesses](https://invoice-gen.net/about/): invoice-gen.net is a free invoice generator for freelancers and small businesses.
+- [Contact invoice-gen.net: Support for the Free Invoice Generator](https://invoice-gen.net/contact/): Contact the invoice-gen.net team for help, feedback or account questions. We reply by email, usually within one working day.
 - [Privacy Policy | invoice-gen.net](https://invoice-gen.net/privacy/): How invoice-gen.net collects, uses and protects your information, including invoices, client details and account data.
 - [Terms of Use | invoice-gen.net](https://invoice-gen.net/terms/): The terms for using invoice-gen.net, the free online invoice generator, including accounts, acceptable use and liability.
 

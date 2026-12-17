@@ -117,7 +117,7 @@ dict(slug="how-to-invoice-for-subcontractors", date="2026-06-11",
  related=[("/contractor-invoice/", "Contractor invoice"), ("/construction-invoice/", "Construction invoice"), ("/handyman-invoice/", "Handyman invoice")]),
 
 dict(slug="credit-note-vs-invoice", date="2026-06-14",
- title="Credit Note vs Invoice: Differences and How to Issue a Credit Note | invoice-gen.net",
+ title="Credit Note vs Invoice: Differences and How to Issue One | invoice-gen.net",
  desc="What a credit note is, how it differs from an invoice, when to issue one (refunds, returns, mistakes) and what it must show. With an example.",
  h1="Credit note vs invoice",
  body="""<p class="lede">An invoice asks for money. A credit note reduces or cancels money owed on an invoice you already sent. You never delete a sent invoice; you issue a credit note against it.</p>
@@ -146,7 +146,7 @@ dict(slug="credit-note-vs-invoice", date="2026-06-14",
  related=[("/invoice-number/", "How to number invoices"), ("/invoice-vs-receipt/", "Invoice vs receipt"), ("/blog/invoice-vs-bill/", "Invoice vs bill")]),
 
 dict(slug="catering-and-event-invoice-guide", date="2026-06-17",
- title="Catering & Event Invoice Guide: Deposits, Per-Head Pricing, Template | invoice-gen.net",
+ title="Catering Invoice Guide: Deposits, Per-Head Pricing, Template | invoice-gen.net",
  desc="How to invoice catering and events: per-head pricing, deposits, staff hours, equipment hire, service charges and final balance. Free event invoice template.",
  h1="Catering and event invoice guide",
  body="""<p class="lede">Events have one shot. Get the money side right from the start: a deposit to book the date, a clear final invoice, and no surprises on the day.</p>
@@ -172,7 +172,7 @@ dict(slug="catering-and-event-invoice-guide", date="2026-06-17",
  related=[("/quote-generator/", "Quote generator"), ("/deposit-invoice/", "Deposit invoices"), ("/proforma-invoice/", "Proforma invoice")]),
 
 dict(slug="essential-fields-to-include-on-invoice", date="2026-06-20",
- title="What to Include on an Invoice: 12 Essential Fields (Net, Gross, Tax) | invoice-gen.net",
+ title="What to Include on an Invoice: 12 Essential Fields | invoice-gen.net",
  desc="The essential fields every invoice needs: number, dates, both parties, line items, net amount, tax, gross total, payment terms and how to pay. Net vs gross explained.",
  h1="What to include on an invoice: the essential fields",
  body="""<p class="lede">A complete invoice gets paid faster and stands up to a tax check. These are the fields every invoice should have.</p>

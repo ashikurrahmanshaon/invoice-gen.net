@@ -44,7 +44,14 @@ CALCS = [
 <p><b>Adding VAT:</b> multiply the net price by the rate. At 20%, VAT on 1,000 is 1,000 × 0.20 = 200, so the gross price is 1,200.</p>
 <p><b>Removing VAT:</b> divide the gross price by 1 plus the rate. At 20%, 1,200 ÷ 1.20 = 1,000 net, and the VAT is 200. A common mistake is taking 20% off 1,200, which gives 960 and is wrong.</p>
 <h2>VAT on your invoices</h2>
-<p>If you are VAT registered, a VAT invoice shows the net amount, the VAT rate, the VAT amount and the total. The <a href="/uk-invoice-template/">UK invoice template</a> and <a href="/eu-vat-invoice/">EU VAT invoice</a> do this for you, including the reverse charge note for business clients abroad.</p>""",
+<p>If you are VAT registered, a VAT invoice shows the net amount, the VAT rate, the VAT amount and the total. The <a href="/uk-invoice-template/">UK invoice template</a> and <a href="/eu-vat-invoice/">EU VAT invoice</a> do this for you, including the reverse charge note for business clients abroad.</p>
+<h2>VAT at 20% on common amounts</h2>
+<table class="tbl"><thead><tr><th>Net</th><th>VAT 20%</th><th>Gross</th></tr></thead><tbody>
+<tr><td>50.00</td><td>10.00</td><td>60.00</td></tr><tr><td>100.00</td><td>20.00</td><td>120.00</td></tr>
+<tr><td>250.00</td><td>50.00</td><td>300.00</td></tr><tr><td>500.00</td><td>100.00</td><td>600.00</td></tr>
+<tr><td>1,000.00</td><td>200.00</td><td>1,200.00</td></tr><tr><td>5,000.00</td><td>1,000.00</td><td>6,000.00</td></tr></tbody></table>
+<h2>Standard VAT rates in Europe</h2>
+<p>Each country sets its own rate. The highest standard rate in the EU is 27% (Hungary) and the lowest is 17% (Luxembourg). The UK rate is 20%. Most countries also have one or two reduced rates for things like food, books and energy. Pick a country in the rate list above to use its standard rate.</p>""",
          faq=[("How do I add 20% VAT?", "Multiply the price by 1.2. For example 250 × 1.2 = 300, which is 250 plus 50 VAT."),
               ("How do I remove 20% VAT from a price?", "Divide the price by 1.2. For example 300 ÷ 1.2 = 250 net, and the VAT is 50."),
               ("What are the UK VAT rates?", "Standard 20%, reduced 5% and zero rate 0%. Some goods and services are exempt."),
@@ -107,7 +114,7 @@ CALCS = [
               ("Should I always charge it?", "Not always. For a good client who is a few days late, a polite reminder is often better for the relationship.")],
          cta="Send a payment reminder", cta_href="/payment-reminder/"),
     dict(key="due", path="/due-date-calculator/", name="Net 30 / due date calculator", card="Net 30, Net 60, end of month and more.",
-         title="Net 30 Calculator: Invoice Due Date for Net 15, Net 60, Net 10th, EOM",
+         title="Net 30 Calculator: Invoice Due Dates for Net 15, 60, 10th, EOM",
          desc="Free Net 30 calculator: find an invoice due date from its date and payment terms, including Net 15, Net 60, Net 90, Net 10th, end of month and business days.",
          h1="Net 30 calculator: invoice due date", lead="Pick the invoice date and the payment terms (Net 30, Net 60, Net 10th, EOM and more) to get the exact due date and how many days are left.",
          form='<label class="cf"><span class="cf-l">Invoice date</span><input class="in" id="dDate" type="date"></label>' +
@@ -161,6 +168,18 @@ CALCS = [
 <p>Buy for 60, sell for 100: profit 40, margin 40%, markup 66.7%. They describe the same sale, so be clear which one you mean when you price.</p>
 <h2>Price from a target margin</h2>
 <p>Price = cost ÷ (1 − margin). For a 40% margin on a cost of 60: 60 ÷ 0.6 = 100.</p>
+<h2>Margin and markup at a glance</h2>
+<table class="tbl"><thead><tr><th>Margin</th><th>Markup</th><th>Price for a cost of 100</th></tr></thead><tbody>
+<tr><td>10%</td><td>11.1%</td><td>111.11</td></tr><tr><td>20%</td><td>25%</td><td>125.00</td></tr>
+<tr><td>25%</td><td>33.3%</td><td>133.33</td></tr><tr><td>30%</td><td>42.9%</td><td>142.86</td></tr>
+<tr><td>40%</td><td>66.7%</td><td>166.67</td></tr><tr><td>50%</td><td>100%</td><td>200.00</td></tr>
+<tr><td>60%</td><td>150%</td><td>250.00</td></tr></tbody></table>
+<h2>Margin for services and freelancers</h2>
+<p>If you sell your time, your "cost" is what each hour really costs you: software, equipment, insurance, tax and the unpaid hours spent on admin and finding work. The <a href="/hourly-rate-calculator/">hourly rate calculator</a> works that out, so the rate you quote leaves a real profit.</p>
+<h2>Common pricing mistakes</h2>
+<ul><li>Adding 30% to the cost and calling it a 30% margin. It is a 23.1% margin.</li>
+<li>Forgetting payment fees, shipping or returns in the cost.</li>
+<li>Working out margin on prices that include VAT or GST.</li></ul>
 <p>Use these prices on a <a href="/quote-generator/">quote</a> or <a href="/">invoice</a>.</p>""",
          faq=[("What is a good profit margin?", "It depends on the industry. Services often run 20% to 50% or more; retail is usually lower."),
               ("Is margin the same as markup?", "No. A 50% markup is a 33.3% margin. Margin is based on the price, markup on the cost."),

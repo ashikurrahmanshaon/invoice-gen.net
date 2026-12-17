@@ -111,7 +111,7 @@ COUNTRY_PAGES = [
 
 TRADE_PAGES = [
     ("/web-design-invoice/", "Web design invoice", "Design, build, hosting and retainers.", "Invoice",
-     "Web Design Invoice Template: Bill Projects, Hours and Hosting (Free)",
+     "Web Design Invoice Template: Projects, Hours, Hosting (Free)",
      "Invoice web design work the professional way: project stages, hours, hosting and maintenance on one clear invoice. Free web designer invoice template, download the PDF.",
      "Web Design Invoice Template",
      "Bill a website project by stage or by the hour, add hosting, domains and monthly care plans, and show any deposit already paid.",

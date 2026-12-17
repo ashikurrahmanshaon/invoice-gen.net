@@ -86,7 +86,7 @@ GUIDES = [
     ("/payment-reminder/", "Payment reminder emails"),
 ] + [(x[0], x[1]) for x in seo_pages.GUIDE_PAGES]
 TOOL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'
-TOOL_PATHS = {x[0] for x in seo_pages.COUNTRY_PAGES + seo_pages.TRADE_PAGES} | {"/quote-generator/", "/receipt-generator/", "/proforma-invoice/", "/estimate-maker/", "/timesheet-invoice/", "/contractor-invoice/", "/cleaning-invoice/", "/consulting-invoice/", "/photography-invoice/", "/self-employed-invoice/"}
+TOOL_PATHS = {x[0] for x in seo_pages.COUNTRY_PAGES + seo_pages.TRADE_PAGES} | {"/quote-generator/", "/receipt-generator/", "/proforma-invoice/", "/estimate-maker/", "/timesheet-invoice/", "/contractor-invoice/", "/cleaning-invoice/", "/consulting-invoice/", "/photography-invoice/", "/self-employed-invoice/", "/invoice-template/", "/freelance-invoice/"}
 def _svg(path):
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>'
 TOOL_ICONS = {
@@ -196,7 +196,7 @@ def head(title, desc, path, extra_ld=None, noindex=False):
     <nav class="nav" id="nav" aria-label="Main">
       <div class="nav-main">
         <a href="/"{' aria-current="page"' if path == "/" else ""}>Invoice generator</a>
-        <a href="/invoice-tools/"{' aria-current="page"' if path == "/invoice-tools/" or path in TOOL_PATHS else ""}>Tools</a>
+        <a href="/invoice-tools/"{' aria-current="page"' if path == "/invoice-tools/" or (path in TOOL_PATHS and path != "/invoice-template/") else ""}>Tools</a>
         <a href="/invoice-template/"{' aria-current="page"' if path == "/invoice-template/" else ""}>Templates</a>
         <a href="/guides/"{' aria-current="page"' if path == "/guides/" else ""}>Guides</a>
       </div>
@@ -604,6 +604,24 @@ def _toc(body):
     lis = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in items)
     return body, f'<nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol>{lis}</ol></nav>'
 
+def _more(path, n=5):
+    """A few other guides and articles for the sidebar, different on each page, so every guide gets links."""
+    pool = [("/how-to-make-an-invoice/", "How to make an invoice"), ("/payment-terms/", "Net payment terms explained"),
+            ("/payment-reminder/", "Payment reminder emails"), ("/invoice-vs-receipt/", "Invoice vs receipt")]
+    pool += [(x[0], x[1]) for x in seo_pages.GUIDE_PAGES]
+    pool += [("/blog/" + b["slug"] + "/", b["h1"]) for b in BLOG.POSTS]
+    pool = [x for x in pool if x[0] != path]
+    k = int(_hl.md5(path.encode()).hexdigest(), 16)
+    pick = [pool[(k + i * 7) % len(pool)] for i in range(len(pool))]
+    seen, out = set(), []
+    for u, t in pick:
+        if u not in seen:
+            seen.add(u); out.append((u, t))
+        if len(out) == n:
+            break
+    lis = "".join(f'<li><a href="{u}">{t}</a></li>' for u, t in out)
+    return f'<div class="side-more"><p class="toc-h">More guides</p><ul>{lis}</ul></div>'
+
 def article(path, title, desc, h1, crumbs_name, body, ld=None):
     crumb_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
@@ -621,6 +639,7 @@ def article(path, title, desc, h1, crumbs_name, body, ld=None):
     if toc:
         side = f'''<aside class="art-side">{toc}
   <div class="side-cta"><p class="side-cta-h">Make an invoice now</p><p>Free, no sign-up, no watermark.</p><a class="btn btn-primary" href="/#create">Open the generator</a></div>
+  {_more(path)}
 </aside>'''
     main = f'''<section class="page-head">
   <div class="wrap">
@@ -650,7 +669,7 @@ CTA = '''  <div class="cta-box">
     <a class="btn btn-primary" href="/#create">Open the invoice generator</a>
   </div>'''
 
-article("/how-to-make-an-invoice/", "How to Make an Invoice: Step-by-Step Guide, Example & Free Template",
+article("/how-to-make-an-invoice/", "How to Make an Invoice: Step-by-Step Guide and Free Template",
         "How to make an invoice step by step: what to include, a finished example, rules by country, common mistakes, and a free generator to create one online.",
         "How to make an invoice", "How to make an invoice", '''  <p>An invoice is a request for payment. It tells your client what you did, how much it costs, and when and how to pay. A clear invoice gets paid faster and keeps your records straight for tax time.</p>
 ''' + GX.top_for("/how-to-make-an-invoice/") + '''
@@ -695,48 +714,42 @@ article("/how-to-make-an-invoice/", "How to Make an Invoice: Step-by-Step Guide,
   </ul>
 ''' + GX.extra_for("/how-to-make-an-invoice/")[0] + CTA, GX.extra_for("/how-to-make-an-invoice/")[1])
 
-article("/invoice-template/", "Free Invoice Template: Fill In Online and Download PDF | invoice-gen.net",
-        "Free invoice template you can fill in online. Add your logo, choose a colour and currency, then download a PDF or email it. No Word or Excel needed.",
-        "Free invoice template", "Invoice template", '''  <p>The invoice on our <a href="/">home page</a> is a ready-made template. Type into it like a form, then download a PDF. There's nothing to install, and no Word or Excel file to fix when the columns break.</p>
-  <h2>What the template includes</h2>
-  <ul>
-    <li>Your logo, business name, address, email, phone and tax number</li>
-    <li>Invoice number, issue date, due date and an optional PO or reference number</li>
-    <li>Unlimited line items with quantity, rate and automatic amounts</li>
-    <li>Discount (percent or fixed), tax or VAT with your own label, shipping</li>
-    <li>Amount already paid and the balance due</li>
-    <li>Notes for payment details and a terms section</li>
-  </ul>
-  <h2>Make it yours</h2>
-  <p>Pick one of six colours for the header and table, choose from 150+ currencies, and add your logo. Mark an invoice as paid to add a Paid stamp to the PDF, which works as a simple receipt.</p>
-  <h2>Template ideas by business type</h2>
-  <table>
-    <thead><tr><th>Business</th><th>How to fill in the lines</th></tr></thead>
-    <tbody>
-      <tr><td>Freelancer or consultant</td><td>Hours as quantity, hourly rate as rate</td></tr>
-      <tr><td>Designer or developer</td><td>One line per deliverable or project stage</td></tr>
-      <tr><td>Shop or online seller</td><td>One line per product, add shipping</td></tr>
-      <tr><td>Agency</td><td>Monthly retainer as one line, extras below</td></tr>
-      <tr><td>Contractor</td><td>Labour and materials as separate lines</td></tr>
-    </tbody>
-  </table>
-''' + CTA)
+tool_page("/invoice-template/", "Invoice",
+    "Free Invoice Template: Fill In Online, Download PDF (No Sign-Up)",
+    "Free invoice template you fill in online. Add your logo, choose a design, colour and any of 150+ currencies, then download a PDF or email it. No Word or Excel needed.",
+    "Free Invoice Template",
+    "A ready-made invoice template you fill in right here, like a form. Add your logo, pick Classic, Modern or Minimal, and download a clean PDF. Nothing to install, no Word or Excel columns to fix.",
+    ("How to fill in the template for your business", "The template is the same for everyone. What changes is how you write the lines.", [
+        ("Freelancer or consultant", "Hours as the quantity and your hourly rate as the rate. Describe the work and the dates."),
+        ("Designer or developer", "One line per deliverable or project stage, quantity 1."),
+        ("Shop or online seller", "One line per product with the quantity sold, then add shipping."),
+        ("Agency", "The monthly retainer as one line, with extra work on lines below."),
+        ("Contractor or trade", "Labour and materials on separate lines, so the client sees both."),
+        ("Selling abroad", "Pick the client's currency and region style; dates, numbers and paper size follow.")]),
+    [("Is this invoice template really free?", "Yes. Fill it in, download the PDF and print or email it as often as you like. No sign-up, no trial and no watermark."),
+     ("Can I use the template in Word or Excel?", "There is no file to download and edit. You fill in the template online and get a PDF, which is what clients expect and cannot be changed by mistake."),
+     ("Which invoice template designs are there?", "Three designs, Classic, Modern and Minimal, each in six colours. Your logo goes at the top."),
+     ("Does the template work for my country?", "Yes. It has 150+ currencies, your own tax label (VAT, GST, sales tax), A4 or US Letter paper and local date formats. See the country templates for the UK, EU, Canada, Australia, UAE and India."),
+     ("Can I save my invoices?", "With a free account every invoice is saved to your dashboard, with your client list and paid and unpaid totals.")])
 
-article("/freelance-invoice/", "Freelance Invoice Generator: Bill Clients and Get Paid | invoice-gen.net",
-        "Create freelance invoices for hourly or project work. Free generator with PDF download, email sending, multiple currencies and payment tracking.",
-        "Freelance invoices that get paid", "Freelance invoice", '''  <p>As a freelancer, your invoice is often the last thing a client sees from you. A clean, clear invoice looks professional and removes any reason to delay payment.</p>
-  <h2>Hourly or project billing</h2>
-  <p><strong>Hourly:</strong> put the hours in Qty and your hourly rate in Rate. Describe the work and the period, like “Website updates, 1–15 March”.</p>
-  <p><strong>Project:</strong> one line per milestone or deliverable with quantity 1. For large projects, invoice a deposit first and record it in Amount paid on the final invoice.</p>
-  <h2>Working with clients abroad</h2>
-  <ul>
-    <li>Invoice in the client's currency (for example USD, GBP or EUR) to make paying easy for them.</li>
-    <li>Write your bank details or payment link (Payoneer, Wise, PayPal) in Notes.</li>
-    <li>Leave tax at 0% unless you're registered to charge it.</li>
-  </ul>
-  <h2>Keep track of what's owed</h2>
-  <p>With a free account, every invoice is saved to your dashboard. You can see your total invoiced, paid and still owed, mark invoices as paid, and spot overdue ones at a glance.</p>
-''' + CTA)
+tool_page("/freelance-invoice/", "Invoice",
+    "Freelance Invoice Generator: Free Template for Freelancers (PDF)",
+    "Free freelance invoice generator for hourly or project work. Bill clients abroad in their currency, add your payment details and download a PDF or email it.",
+    "Freelance Invoice Generator",
+    "Bill hourly or by the project, in your client's currency. Add your payment details once, then download a clean PDF or email it straight to your client.",
+    ("How freelancers usually invoice", "Agree how you will bill before you start, and keep it the same on every invoice.", [
+        ("Hourly", "Hours as the quantity and your hourly rate. Write the period, like Website updates, 1 to 15 March."),
+        ("Per project", "One line per milestone or deliverable with quantity 1."),
+        ("Deposit first", "For big projects, invoice 25 to 50% up front, then show it in Amount paid on the final invoice."),
+        ("Clients abroad", "Invoice in their currency (USD, GBP, EUR) and add Wise, Payoneer or PayPal details in Notes."),
+        ("Tax", "Leave tax at 0% unless you are registered for VAT, GST or sales tax."),
+        ("Track payments", "With a free account you see what is paid, owed and overdue in one place.")]),
+    [("How do I make a freelance invoice?", "Add your name and your client's, an invoice number and due date, then list your hours or project stages with your rate. Put your payment details in Notes and download the PDF."),
+     ("What should a freelancer put on an invoice?", "Your name and contact details, the client's details, a unique invoice number, the date and due date, a description of the work, the amount, and how to pay."),
+     ("Do freelancers need to charge tax?", "Only if you are registered for VAT, GST or sales tax. Many freelancers are not, so they leave tax at 0%."),
+     ("Can I invoice a client in another country?", "Yes. Choose their currency from 150+ options and write your international payment details, such as Wise, Payoneer or PayPal."),
+     ("Is it free?", "Yes. Free with no watermark and no limit on invoices.")],
+    unit="hours")
 
 def faq_ld(pairs):
     return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
@@ -858,7 +871,7 @@ article("/guides/", "Invoicing Guides: Templates, Payment Terms and Reminders | 
   <ul>''' + "".join(f'<li><a href="{u}">{n}</a></li>' for u, n, d in TOOLS if u != "/") + '''</ul>
 ''' + CTA)
 
-article("/about/", "About invoice-gen.net", "invoice-gen.net is a free invoice generator for freelancers and small businesses.",
+article("/about/", "About invoice-gen.net: Free Invoices for Small Businesses", "invoice-gen.net is a free invoice generator for freelancers and small businesses.",
         "About invoice-gen.net", "About", '''  <p class="lead">invoice-gen.net is a free online invoice generator for freelancers, small shops and growing businesses that need a professional invoice without buying accounting software.</p>
   <div class="facts">
     <div><b>Free to use</b><span>Make, download and print invoices with no account and no watermark.</span></div>
@@ -871,7 +884,7 @@ article("/about/", "About invoice-gen.net", "invoice-gen.net is a free invoice g
   <p>Questions or ideas for the next feature? <a href="/contact/">Contact us</a>.</p>
 ''' + CTA)
 
-article("/contact/", "Contact invoice-gen.net", "Contact the invoice-gen.net team for help, feedback or account questions. We reply by email, usually within one working day.",
+article("/contact/", "Contact invoice-gen.net: Support for the Free Invoice Generator", "Contact the invoice-gen.net team for help, feedback or account questions. We reply by email, usually within one working day.",
         "Contact", "Contact", '''  <p class="lead">Help, feedback or business enquiries: we read every message.</p>
   <div class="contact-card">
     <div><span class="cc-label">Email</span><a class="cc-mail" href="mailto:support@invoice-gen.net">support@invoice-gen.net</a><span class="cc-note">We usually reply within two working days.</span></div>
@@ -927,7 +940,7 @@ INDUSTRY_DESC = dict({x[0]: x[2] for x in seo_pages.TRADE_PAGES}, **{
 })
 GUIDE_DESC = {
     "/how-to-make-an-invoice/": "What to include, step by step, with a checklist.",
-    "/invoice-template/": "What the free template includes and how to fill it in.",
+    "/invoice-template/": "Fill in the free template online and download a PDF.",
     "/invoice-vs-receipt/": "What each one is for, and when to send it.",
     "/payment-terms/": "Net 30, due on receipt and deposits, with wording to copy.",
     "/payment-reminder/": "Three polite to firm emails for unpaid invoices.",
@@ -1094,6 +1107,7 @@ def blog_post(b):
     mins = max(2, round(len(re.sub(r"<[^>]+>", " ", b["body"]).split()) / 220))
     side = f'''<aside class="art-side">{toc}
   <div class="side-cta"><p class="side-cta-h">Make an invoice now</p><p>Free, no sign-up, no watermark.</p><a class="btn btn-primary" href="/#create">Open the generator</a></div>
+  {_more(path)}
 </aside>''' if toc else ""
     main = f'''<section class="page-head">
   <div class="wrap">
