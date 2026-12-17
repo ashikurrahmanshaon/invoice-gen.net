@@ -12,7 +12,8 @@
   IG.cloud = null;
   /* Analytics events (Google tag through Tag Manager); does nothing if blocked or declined */
   IG.track = function (name, params) {
-    try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) { /* ignore */ }
+    /* send_to is needed: the Google tag is loaded by Tag Manager and only picks up events addressed to it */
+    try { if (typeof window.gtag === "function") window.gtag("event", name, Object.assign({ send_to: "G-H0N8B0ZCWV" }, params || {})); } catch (e) { /* ignore */ }
   };
   IG.hasSession = function () { return document.documentElement.classList.contains("has-session"); };
   IG.loadCloud = function () {
