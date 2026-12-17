@@ -102,6 +102,62 @@ TOOLS_MENU = ('<div class="np-col"><span class="np-h">Documents</span>' +
     '</div><div class="np-col np-biz"><span class="np-h">By business</span>' +
     "".join(f'<a href="{u}">{n.replace(" invoice", "")}</a>' for u, n in INDUSTRY[:8]) +
     '<a class="np-all" href="/guides/">All guides →</a></div>')
+# ---------------------------------------------------------------- header menus (desktop dropdowns, mobile sections)
+_CHEV = '<svg class="mm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+_MI = {
+    "doc": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    "calc": '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    "fx": '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2"/>',
+    "word": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 12l1.2 5 1.8-4 1.8 4 1.2-5"/>',
+    "xls": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 12l5 5M14 12l-5 5"/>',
+    "print": '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/>',
+    "book": '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M19 19v2H6"/>',
+}
+def _mi(u, n, d, ico):
+    return f'<a href="{u}" class="mm-item"><span class="mm-ico">{_svg(_MI[ico])}</span><span><b>{n}</b><small>{d}</small></span></a>'
+def _ml(items):
+    return "".join(f'<a href="{u}" class="mm-link">{n}</a>' for u, n in items)
+MENUS = {
+ "tools": ("/invoice-tools/", "Tools", '<div class="mm-col mm-wide"><span class="mm-h">Make a document</span>' + "".join([
+     _mi("/", "Invoice generator", "Create and download a PDF invoice", "doc"),
+     _mi("/quote-generator/", "Quote generator", "Price a job before you start", "doc"),
+     _mi("/receipt-generator/", "Receipt generator", "Confirm a payment you received", "doc"),
+     _mi("/proforma-invoice/", "Proforma invoice", "For customs or payment in advance", "doc"),
+     _mi("/estimate-maker/", "Estimate maker", "An approximate price for a job", "doc"),
+     _mi("/timesheet-invoice/", "Timesheet invoice", "Bill hours and shifts", "doc")]) +
+     '</div><div class="mm-col"><span class="mm-h">Calculators</span>' + _ml([
+     ("/vat-calculator/", "VAT calculator"), ("/gst-calculator/", "GST calculator"), ("/sales-tax-calculator/", "Sales tax calculator"),
+     ("/due-date-calculator/", "Net 30 / due date calculator"), ("/late-fee-calculator/", "Late fee calculator"),
+     ("/hourly-rate-calculator/", "Hourly rate calculator"), ("/profit-margin-calculator/", "Profit margin calculator")]) +
+     '</div><div class="mm-col"><span class="mm-h">Helpers</span>' + _ml([
+     ("/invoice-email-template/", "Invoice email generator"), ("/invoice-number-generator/", "Invoice number generator"),
+     ("/currency-converter/", "Currency converter")]) + '<a class="mm-all" href="/invoice-tools/">All tools →</a></div>'),
+ "templates": ("/invoice-template/", "Templates", '<div class="mm-col mm-wide"><span class="mm-h">Free templates</span>' + "".join([
+     _mi("/invoice-template/", "Online invoice template", "Fill it in here, download a PDF", "doc"),
+     _mi("/invoice-template-word/", "Word template", "Editable .docx download", "word"),
+     _mi("/invoice-template-excel/", "Excel template", "With formulas for the totals", "xls"),
+     _mi("/blank-invoice-template/", "Blank printable invoice", "PDF to fill in by hand", "print")]) +
+     '</div><div class="mm-col"><span class="mm-h">By business</span>' + _ml([(u, n.replace(" invoice", "")) for u, n in INDUSTRY[:9]]) +
+     '</div><div class="mm-col"><span class="mm-h">By country</span>' + _ml([(u, n) for u, n, d in COUNTRY]) + '</div>'),
+ "guides": ("/guides/", "Guides", '<div class="mm-col mm-wide"><span class="mm-h">Start here</span>' + "".join([
+     _mi("/how-to-make-an-invoice/", "How to make an invoice", "What to include, step by step", "book"),
+     _mi("/how-to-write-a-quote/", "How to write a quote", "Win the job with a clear price", "book"),
+     _mi("/payment-terms/", "Net payment terms", "Net 30, Net 60, EOM explained", "book")]) +
+     '</div><div class="mm-col"><span class="mm-h">Getting paid</span>' + _ml([
+     ("/payment-reminder/", "Payment reminder emails"), ("/invoice-number/", "How to number invoices"), ("/invoice-vs-receipt/", "Invoice vs receipt"),
+     ("/blog/getting-paid-faster/", "Get paid faster"), ("/blog/tax-invoice/", "What is a tax invoice")]) +
+     '<a class="mm-all" href="/guides/">All guides →</a><a class="mm-all" href="/blog/">Blog →</a></div>'),
+}
+def _menu_html(path):
+    out = [f'<a href="/" class="nav-top"{" aria-current=\"page\"" if path == "/" else ""}>Invoice generator</a>']
+    for key, (href, label, panel) in MENUS.items():
+        cur = (key == "tools" and (path == "/invoice-tools/" or (path in TOOL_PATHS and path not in ("/invoice-template/", "/freelance-invoice/", "/self-employed-invoice/") and path not in {u for u, n in INDUSTRY} and path not in {u for u, n, d in COUNTRY}) or path in {x["path"] for x in CALC.CALCS})) \
+            or (key == "templates" and (path.startswith("/invoice-template") or path == "/blank-invoice-template/" or path in {u for u, n in INDUSTRY} or path in {u for u, n, d in COUNTRY})) \
+            or (key == "guides" and (path == "/guides/" or path.startswith("/blog/") or path in {u for u, n in GUIDES} and not path.startswith("/invoice-template")))
+        ac = ' aria-current="page"' if cur else ""
+        out.append(f'<div class="mm" data-mm><a href="{href}" class="nav-top"{ac}>{label}</a><button type="button" class="mm-btn" aria-expanded="false" aria-label="Show {label.lower()} menu">{_CHEV}</button><div class="mm-panel"><div class="mm-inner">{panel}</div></div></div>')
+    return "".join(out)
 WORDMARK = '<span class="brand-name">invoice-gen<span class="tld">.net</span></span>'
 
 
@@ -194,12 +250,7 @@ def head(title, desc, path, extra_ld=None, noindex=False):
     <a class="brand" href="/" aria-label="invoice-gen.net home">{LOGO_SVG}{WORDMARK}</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span><span></span></button>
     <nav class="nav" id="nav" aria-label="Main">
-      <div class="nav-main">
-        <a href="/"{' aria-current="page"' if path == "/" else ""}>Invoice generator</a>
-        <a href="/invoice-tools/"{' aria-current="page"' if path == "/invoice-tools/" or (path in TOOL_PATHS and path != "/invoice-template/") else ""}>Tools</a>
-        <a href="/invoice-template/"{' aria-current="page"' if path == "/invoice-template/" else ""}>Templates</a>
-        <a href="/guides/"{' aria-current="page"' if path == "/guides/" else ""}>Guides</a>
-      </div>
+      <div class="nav-main">{_menu_html(path)}</div>
       <div class="nav-actions">
         <a href="#" data-auth="in" data-signout hidden>Log out</a>
         <a class="btn btn-primary btn-sm" href="/dashboard/" data-auth="in" hidden>Dashboard</a>

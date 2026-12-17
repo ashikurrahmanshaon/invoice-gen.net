@@ -123,6 +123,20 @@
       scrim.addEventListener("click", () => set(false));
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) set(false); });
       nav.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+      /* dropdown menus: the arrow opens one (tap on phones, click or keyboard on computers) */
+      const mms = nav.querySelectorAll("[data-mm]");
+      mms.forEach((mm) => {
+        const btn = mm.querySelector(".mm-btn");
+        if (!btn) return;
+        btn.addEventListener("click", (e) => {
+          e.preventDefault(); e.stopPropagation();
+          const open = !mm.classList.contains("open");
+          mms.forEach((o) => { o.classList.remove("open"); const b = o.querySelector(".mm-btn"); if (b) b.setAttribute("aria-expanded", "false"); });
+          mm.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open));
+        });
+      });
+      document.addEventListener("click", (e) => { if (!e.target.closest("[data-mm]")) mms.forEach((o) => { o.classList.remove("open"); const b = o.querySelector(".mm-btn"); if (b) b.setAttribute("aria-expanded", "false"); }); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") mms.forEach((o) => { o.classList.remove("open"); const b = o.querySelector(".mm-btn"); if (b) b.setAttribute("aria-expanded", "false"); }); });
     }
     const user = await IG.getUser();
     document.documentElement.classList.toggle("has-session", !!user);
