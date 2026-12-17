@@ -2385,7 +2385,8 @@ main > .band { content-visibility: auto; contain-intrinsic-size: auto 720px; }
   .sheet .sh-meta input[type="date"] { padding-left: 8px; padding-right: 4px; letter-spacing: -.01em; }
 }
 @media (max-width: 360px) {
-  .sheet .sh-meta { grid-template-columns: 1fr; }
+  .sheet .sh-meta { grid-template-columns: minmax(0, 1fr); }
+  .sheet .sh-meta > * { grid-area: auto !important; grid-column: 1 / -1 !important; }
 }
 
 /* ===== Typography: Inter, set like a finance product ===== */
