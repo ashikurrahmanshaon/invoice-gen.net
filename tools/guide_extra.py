@@ -4,24 +4,6 @@ import html as _h
 
 EXTRA = {
 "/how-to-make-an-invoice/": ("""
-  <h2>A finished invoice, line by line</h2>
-  <p>Here is what a simple invoice from a freelance web designer looks like. Use it as a model for your own.</p>
-  <table>
-    <thead><tr><th>Part</th><th>Example</th></tr></thead>
-    <tbody>
-      <tr><td>Title and number</td><td>INVOICE INV-0042</td></tr>
-      <tr><td>Dates</td><td>Issued 1 March 2026, due 15 March 2026 (Net 14)</td></tr>
-      <tr><td>From</td><td>Sara Khan Design, 12 Park Road, London, sara@example.com</td></tr>
-      <tr><td>Bill to</td><td>Northwind Ltd, accounts@northwind.example</td></tr>
-      <tr><td>Line 1</td><td>Homepage design, 1 × 900.00 = 900.00</td></tr>
-      <tr><td>Line 2</td><td>Extra page templates, 3 × 150.00 = 450.00</td></tr>
-      <tr><td>Subtotal</td><td>1,350.00</td></tr>
-      <tr><td>VAT 20%</td><td>270.00 (only if you are VAT registered)</td></tr>
-      <tr><td>Total due</td><td>£1,620.00</td></tr>
-      <tr><td>How to pay</td><td>Bank transfer, sort code and account number, reference INV-0042</td></tr>
-    </tbody>
-  </table>
-
   <h2>How to create an invoice in Word, Excel or Google Docs</h2>
   <p>You can build an invoice in any word processor or spreadsheet. Make a header with your details, a table for the lines, and formulas for the totals. It works, but you must change the number and dates by hand each time, check the sums yourself and export a PDF. Most mistakes on invoices, like a repeated number or a wrong total, come from copying an old file.</p>
   <p>An online <a href="/">invoice generator</a> does the same job with fewer steps: it counts the numbers up, does the maths, and gives you a clean PDF. On invoice-gen.net it is free, with no sign-up and no watermark.</p>
@@ -158,3 +140,20 @@ def extra_for(path):
         return "", []
     body, faqs = EXTRA[path]
     return body + "\n" + faq_html(faqs), [faq_ld(faqs)]
+
+
+TOP = {"/how-to-make-an-invoice/": """  <h2>A finished invoice, line by line</h2>
+  <p>Here is what a simple invoice from a freelance web designer looks like. Use it as a model for your own.</p>
+  <figure class="inv-mock" aria-label="Example invoice">
+    <div class="im-top"><div><p class="im-biz">Sara Khan Design</p><p class="im-sm">12 Park Road, London<br>sara@example.com</p></div><div class="im-right"><p class="im-title">INVOICE</p><p class="im-sm">No. <b>INV-0042</b><br>Issued 1 Mar 2026<br>Due 15 Mar 2026</p></div></div>
+    <div class="im-to"><p class="im-lab">Bill to</p><p><b>Northwind Ltd</b><br>accounts@northwind.example</p></div>
+    <table class="im-lines"><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+    <tbody><tr><td>Homepage design</td><td>1</td><td>900.00</td><td>900.00</td></tr><tr><td>Extra page templates</td><td>3</td><td>150.00</td><td>450.00</td></tr></tbody></table>
+    <div class="im-tot"><p><span>Subtotal</span><span>1,350.00</span></p><p><span>VAT 20%</span><span>270.00</span></p><p class="im-due"><span>Total due</span><span>£1,620.00</span></p></div>
+    <p class="im-pay"><b>How to pay:</b> bank transfer, use INV-0042 as the reference. VAT applies only if you are VAT registered.</p>
+  </figure>
+
+"""}
+
+def top_for(path):
+    return TOP.get(path, "")

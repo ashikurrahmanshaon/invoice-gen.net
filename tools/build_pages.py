@@ -3,7 +3,7 @@
 Run from the repo root:  python3 tools/build_pages.py .
 """
 import re
-import json, os, sys
+import json, os, sys, html
 
 ROOT = sys.argv[1]
 SITE = "https://invoice-gen.net"
@@ -585,26 +585,63 @@ def _head_cta(body):
         return ""
     return f'\n    <p class="ph-cta"><a class="btn btn-primary" href="{m.group(1)}">{m.group(2)}</a><span>Free, no sign-up. PDF in one click.</span></p>'
 
+_PLAIN = ("/about/", "/contact/", "/privacy/", "/terms/")
+def _slug(t):
+    return re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", t).lower()).strip("-")[:60]
+
+def _toc(body):
+    """Give every h2 an id and return (body, toc html). Skips the call-to-action heading."""
+    items = []
+    def rep(m):
+        attrs, text = m.group(1), m.group(2)
+        if 'id="' in attrs or text.strip() == "Make your invoice now":
+            return m.group(0)
+        sid = _slug(text); items.append((sid, re.sub(r"<[^>]+>", "", text)))
+        return f'<h2{attrs} id="{sid}">{text}</h2>'
+    body = re.sub(r"<h2([^>]*)>(.*?)</h2>", rep, body, flags=re.S)
+    if len(items) < 3:
+        return body, ""
+    lis = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in items)
+    return body, f'<nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol>{lis}</ol></nav>'
+
 def article(path, title, desc, h1, crumbs_name, body, ld=None):
     crumb_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
         {"@type": "ListItem", "position": 2, "name": crumbs_name, "item": SITE + path}]}
+    plain = path in _PLAIN
+    toc = ""
+    if not plain:
+        body, toc = _toc(body)
+    words = len(re.sub(r"<[^>]+>", " ", body).split())
+    mins = max(2, round(words / 220))
+    d = datetime.date.fromisoformat(TODAY)
+    meta = "" if plain else f'\n    <p class="art-meta"><span>By the invoice-gen.net team</span><span>Updated {d.day} {d.strftime("%b %Y")}</span><span>{mins} min read</span></p>'
+    lede = "" if plain else f'\n    <p class="lede">{html.escape(desc)}</p>'
+    side = ""
+    if toc:
+        side = f'''<aside class="art-side">{toc}
+  <div class="side-cta"><p class="side-cta-h">Make an invoice now</p><p>Free, no sign-up, no watermark.</p><a class="btn btn-primary" href="/#create">Open the generator</a></div>
+</aside>'''
     main = f'''<section class="page-head">
   <div class="wrap">
     <p class="crumbs"><a href="/">Home</a> / {crumbs_name}</p>
-    <h1>{h1}</h1>{_head_cta(body)}
+    <h1>{h1}</h1>{lede}{meta}{_head_cta(body)}
   </div>
 </section>
+<div class="art-wrap{' has-side' if side else ''}">
 <article class="article">
+{toc.replace('class="toc"', 'class="toc toc-inline"') if toc else ''}
 {body}
-{share_bar(path, h1) if path not in ("/about/", "/contact/", "/privacy/", "/terms/") else ""}
-</article>'''
+{share_bar(path, h1) if not plain else ""}
+</article>
+{side}
+</div>'''
     art_ld = {"@context": "https://schema.org", "@type": "Article", "headline": h1, "description": desc,
               "mainEntityOfPage": SITE + path, "datePublished": "2026-10-01", "dateModified": TODAY,
               "author": {"@type": "Organization", "name": "invoice-gen.net", "url": SITE + "/"},
               "publisher": {"@type": "Organization", "name": "invoice-gen.net", "logo": {"@type": "ImageObject", "url": SITE + "/assets/img/icon-512.png"}},
               "image": og_image(path)}
-    extra = [art_ld] if path not in ("/about/", "/contact/", "/privacy/", "/terms/") else []
+    extra = [art_ld] if not plain else []
     page(path, title, desc, main, "", [crumb_ld] + extra + (ld or []))
 
 CTA = '''  <div class="cta-box">
@@ -616,6 +653,7 @@ CTA = '''  <div class="cta-box">
 article("/how-to-make-an-invoice/", "How to Make an Invoice: Step-by-Step Guide, Example & Free Template",
         "How to make an invoice step by step: what to include, a finished example, rules by country, common mistakes, and a free generator to create one online.",
         "How to make an invoice", "How to make an invoice", '''  <p>An invoice is a request for payment. It tells your client what you did, how much it costs, and when and how to pay. A clear invoice gets paid faster and keeps your records straight for tax time.</p>
+''' + GX.top_for("/how-to-make-an-invoice/") + '''
   <h2>What every invoice must include</h2>
   <ul>
     <li><strong>The word “Invoice”</strong> at the top, so it isn't mistaken for a quote.</li>
@@ -1050,21 +1088,33 @@ def blog_post(b):
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": SITE + "/blog/"},
         {"@type": "ListItem", "position": 3, "name": b["h1"], "item": SITE + path}]}
     rel = "".join(f'<li><a href="{u}"><b>{t}</b></a></li>' for u, t in b["related"])
+    body, toc = _toc(b["body"] + '\n<h2>Questions</h2>')
+    body = body[:body.rindex("<h2")]
+    q_id = "questions"
+    mins = max(2, round(len(re.sub(r"<[^>]+>", " ", b["body"]).split()) / 220))
+    side = f'''<aside class="art-side">{toc}
+  <div class="side-cta"><p class="side-cta-h">Make an invoice now</p><p>Free, no sign-up, no watermark.</p><a class="btn btn-primary" href="/#create">Open the generator</a></div>
+</aside>''' if toc else ""
     main = f'''<section class="page-head">
   <div class="wrap">
     <p class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / {b["h1"]}</p>
     <h1>{b["h1"]}</h1>
-    <p class="post-meta">invoice-gen.net team · Updated <time datetime="{TODAY}">{_pretty(TODAY)}</time></p>
+    <p class="lede">{html.escape(b["desc"])}</p>
+    <p class="art-meta"><span>By the invoice-gen.net team</span><span>Updated <time datetime="{TODAY}">{_pretty(TODAY)}</time></span><span>{mins} min read</span></p>
   </div>
 </section>
+<div class="art-wrap{' has-side' if side else ''}">
 <article class="article">
-{b["body"]}
-<h2>Questions</h2>
+{toc.replace('class="toc"', 'class="toc toc-inline"') if toc else ''}
+{body}
+<h2 id="{q_id}">Questions</h2>
 {FX.faq_html(b["faq"])}
 <h2>Related</h2>
 <ul class="chips-links">{rel}<li><a href="/blog/"><b>All articles</b></a></li></ul>
 {share_bar(path, b["h1"])}
-</article>'''
+</article>
+{side}
+</div>'''
     page(path, b["title"], b["desc"], main, "", [art, faq_ld, crumb])
 for _b in BLOG.POSTS:
     blog_post(_b)
