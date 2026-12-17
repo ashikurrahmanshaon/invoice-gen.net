@@ -2226,3 +2226,20 @@ main > .band { content-visibility: auto; contain-intrinsic-size: auto 720px; }
 .side-more li:first-child { border-top: 0; }
 .side-more a { display: block; padding: 8px 0; font-size: .93rem; color: var(--ink, #0f172a); text-decoration: none; line-height: 1.4; }
 .side-more a:hover { color: var(--brand); }
+
+/* Buttons: icons, depth and motion */
+.btn { gap: 8px; letter-spacing: -.005em; }
+.btn .bi { width: 17px; height: 17px; flex: none; }
+.btn .bi-go { transition: transform .18s ease; }
+.btn:hover .bi-go { transform: translateX(3px); }
+.btn-primary { background: linear-gradient(180deg, #10b981 0%, #059669 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(6,78,59,.25), 0 8px 20px -10px rgba(5,150,105,.75); }
+.btn-primary:hover { background: linear-gradient(180deg, #0ea371 0%, #047857 100%); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 2px 4px rgba(6,78,59,.25), 0 12px 26px -10px rgba(5,150,105,.8); }
+.btn-primary:active { transform: translateY(0); }
+.btn-white, .btn-line, .btn-ghost { box-shadow: 0 1px 2px rgba(15,23,42,.06); }
+.btn-white:hover, .btn-line:hover, .btn-ghost:hover { transform: translateY(-1px); box-shadow: 0 4px 12px -4px rgba(15,23,42,.18); }
+.btn:focus-visible { outline: 3px solid rgba(16,185,129,.45); outline-offset: 2px; }
+.side-cta .btn { background: #fff; color: #064e3b; box-shadow: 0 6px 16px -8px rgba(0,0,0,.4); }
+.side-cta .btn:hover { background: #ecfdf5; color: #064e3b; }
+@media (prefers-reduced-motion: reduce) { .btn, .btn .bi-go { transition: none; } .btn:hover, .btn:hover .bi-go { transform: none; } }
+.btn .bl { color: inherit !important; font-size: inherit !important; font-weight: inherit; }
+@media (max-width: 640px) { .art-meta span + span::after { content: none !important; } .art-meta span + span { padding-left: 0 !important; } .art-meta { gap: 2px 14px; } }

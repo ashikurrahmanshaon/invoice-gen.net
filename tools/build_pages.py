@@ -281,6 +281,27 @@ PDF_JS = '''<script src="/assets/vendor/jspdf.umd.min.js?v=2.5.1" defer></script
 <script src="/assets/vendor/jspdf.plugin.autotable.min.js?v=3.8.2" defer></script>
 '''
 
+_BI = lambda d: '<svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'
+_BI_ARROW = _BI('<path d="M5 12h14m-5-5 5 5-5 5"/>')
+_BI_USER = _BI('<path d="M15 19a6 6 0 0 0-12 0"/><circle cx="9" cy="8" r="4"/><path d="M19 8v6M16 11h6"/>')
+_BI_LOGIN = _BI('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>')
+_BI_GRID = _BI('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')
+def _btn_icons(h):
+    """Give text-only buttons an icon that says what they do: arrow to go somewhere, person to sign up, door to log in."""
+    def rep(m):
+        open_tag, text = m.group(1), m.group(2)
+        t = text.strip().lower()
+        if not t or "btn-icon" in open_tag:
+            return m.group(0)
+        if "sign up" in t or "free account" in t:
+            return f"{open_tag}{_BI_USER}<span class='bl'>{text}</span></a>"
+        if t in ("log in", "sign in"):
+            return f"{open_tag}{_BI_LOGIN}<span class='bl'>{text}</span></a>"
+        if t == "dashboard":
+            return f"{open_tag}{_BI_GRID}<span class='bl'>{text}</span></a>"
+        return f"{open_tag}<span class='bl'>{text}</span>{_BI_ARROW.replace('class=\"bi\"', 'class=\"bi bi-go\"')}</a>"
+    return re.sub(r'(<a\b[^>]*class="btn\b[^"]*"[^>]*>)([^<]+)</a>', rep, h)
+
 def page(path, title, desc, main, scripts="", ld=None, noindex=False, chrome=True, cta=True):
     h = head(title, desc, path, ld, noindex)
     if not chrome:
@@ -293,6 +314,7 @@ def page(path, title, desc, main, scripts="", ld=None, noindex=False, chrome=Tru
         # sign-in pages: start fetching the sign-in library and connecting to the server right away
         h = h.replace("</head>", '<link rel="preconnect" href="https://qmzwikvsmvdzirurzkxb.supabase.co" crossorigin>\n<link rel="preload" href="/assets/vendor/supabase.js?v=2.45.4" as="script">\n</head>', 1)
     html = h + '<main id="main">\n' + main + "\n</main>\n" + (FOOT.replace("<!--CTA-->", FOOT_CTA if cta else "") if chrome else "") + BASE_JS + scripts + "</body>\n</html>\n"
+    html = _btn_icons(html)
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
     if path.endswith(".html"):
         out = os.path.join(ROOT, path.strip("/"))
