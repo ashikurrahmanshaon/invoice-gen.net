@@ -151,3 +151,8 @@ AddType application/vnd.openxmlformats-officedocument.spreadsheetml.sheet .xlsx
 <FilesMatch "\.(docx|xlsx)$">
   Header set Content-Disposition "attachment"
 </FilesMatch>
+
+# Old URLs still reported in Search Console
+Redirect 301 /pricing.html /
+Redirect 301 /trust/ /about/
+Redirect 301 /invoice-pdf-generator/ /

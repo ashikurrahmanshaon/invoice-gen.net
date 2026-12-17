@@ -410,5 +410,11 @@ dict(slug="getting-paid-faster", date="2026-07-17",
 ]
 
 # newer posts first
-from blog_more import POSTS as _MORE
+from blog_more import POSTS as _MORE, EXTRA as _EXTRA
+for _b in POSTS:
+    _x = _EXTRA.get(_b["slug"])
+    if _x:
+        _i = _b["body"].rfind('<p><a class="btn btn-primary"')
+        _b["body"] = (_b["body"][:_i] + _x + "\n" + _b["body"][_i:]) if _i >= 0 else _b["body"] + "\n" + _x
+        _b["date"] = "2026-12-18"
 POSTS = _MORE + POSTS

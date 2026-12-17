@@ -193,3 +193,94 @@ POSTS = [
 "related": [("/currency-converter/", "Currency converter"), ("/freelance-invoice/", "Freelance invoice generator"), ("/eu-vat-invoice/", "EU VAT invoice")],
 },
 ]
+
+# Extra sections for older posts that Google crawled but left out of the index (too short). Added 2026-12-18.
+EXTRA = {
+"when-to-send-invoice": """<h2>When to invoice, by type of work</h2>
+<table><thead><tr><th>Type of work</th><th>Best time to invoice</th></tr></thead><tbody>
+<tr><td>One-off job or small project</td><td>The day you deliver or finish</td></tr>
+<tr><td>Large project</td><td>At each milestone, plus a deposit before you start</td></tr>
+<tr><td>Ongoing hourly work</td><td>Weekly, every two weeks or monthly, on a fixed day</td></tr>
+<tr><td>Retainer</td><td>At the start of each month, before the work</td></tr>
+<tr><td>Selling goods</td><td>When the goods ship or are handed over</td></tr>
+<tr><td>Subscriptions</td><td>At the start of each billing period</td></tr>
+</tbody></table>
+<h2>Invoice in advance or after the work?</h2>
+<p>Invoicing after the work is normal for small jobs and trusted clients. Invoicing before, or asking for a deposit, protects you on big jobs, with new clients and when you have to buy materials. A common mix is 30 to 50% up front and the rest on delivery.</p>
+<h2>Why sending it the same day matters</h2>
+<ul><li>The payment clock starts only when the client has the invoice. A week's delay means a week's later payment.</li>
+<li>The work is fresh in the client's mind, so they approve it faster.</li>
+<li>It looks professional and sets the tone for the next job.</li></ul>
+<h2>Check before you press send</h2>
+<ul><li>The right client name and the person who approves payments</li><li>A new invoice number</li><li>The due date and your payment details</li><li>Any PO number the client gave you</li></ul>
+<p>Send it as a PDF with a short email. The <a href="/invoice-email-template/">invoice email generator</a> writes one for you.</p>""",
+
+"essential-fields-to-include-on-invoice": """<h2>A filled-in example</h2>
+<table><thead><tr><th>Field</th><th>Example</th></tr></thead><tbody>
+<tr><td>Title</td><td>Invoice</td></tr><tr><td>Invoice number</td><td>INV-0107</td></tr>
+<tr><td>Issue date / due date</td><td>2 Jun 2026 / 2 Jul 2026 (Net 30)</td></tr>
+<tr><td>Seller</td><td>Bright Path Studio, 18 Mill Lane, Leeds LS1 4AB, hello@brightpath.example</td></tr>
+<tr><td>Buyer</td><td>Oakline Ltd, 5 King Street, York YO1 9QP</td></tr>
+<tr><td>Line items</td><td>Brand workshop, 1 × 600.00; Logo concepts, 3 × 150.00</td></tr>
+<tr><td>Net (subtotal)</td><td>1,050.00</td></tr><tr><td>Tax</td><td>VAT 20%: 210.00</td></tr>
+<tr><td>Gross (total due)</td><td>1,260.00 GBP</td></tr>
+<tr><td>Payment details</td><td>Bank transfer, reference INV-0107</td></tr>
+</tbody></table>
+<h2>Fields that differ by country</h2>
+<ul><li><b>UK and EU:</b> your VAT number on VAT invoices, and the buyer's VAT number for cross-border business sales.</li>
+<li><b>Australia:</b> your ABN and the words "Tax invoice" when you are registered for GST.</li>
+<li><b>India:</b> GSTIN of both parties, HSN or SAC codes and the place of supply.</li>
+<li><b>US:</b> no fixed list, but show sales tax separately where it applies.</li></ul>
+<p>See the <a href="/blog/tax-invoice/">tax invoice guide</a> for more detail by country.</p>
+<h2>The most common missing fields</h2>
+<ol><li>A due date, so the client doesn't know when to pay</li><li>Payment details, so they have to ask</li><li>A PO number the client asked for, so the invoice gets stuck</li><li>A unique number, which matters for your tax records</li></ol>
+<p>The <a href="/">invoice generator</a> has every field ready, so nothing gets left out.</p>""",
+
+"writing-an-invoice-under-a-retainer": """<h2>Example: a monthly retainer invoice</h2>
+<table><thead><tr><th>Line</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>
+<tr><td>Marketing retainer, March 2026 (up to 20 hours)</td><td>1</td><td>1,500.00</td><td>1,500.00</td></tr>
+<tr><td>Extra hours over the retainer, February</td><td>3</td><td>85.00</td><td>255.00</td></tr>
+<tr><td colspan="3"><b>Total due</b></td><td><b>1,755.00</b></td></tr></tbody></table>
+<p>Bill the retainer for the month ahead, and any extra hours for the month just finished, on the same invoice.</p>
+<h2>Example: drawing down a prepaid retainer</h2>
+<p>A client pays 3,000 up front. Each month you send an invoice or statement showing the work done and what is left:</p>
+<table><thead><tr><th></th><th>Amount</th></tr></thead><tbody>
+<tr><td>Retainer balance at start</td><td>3,000.00</td></tr><tr><td>Work in March (12 hours × 90.00)</td><td>−1,080.00</td></tr>
+<tr><td>Balance left</td><td>1,920.00</td></tr></tbody></table>
+<h2>What to put in the retainer agreement</h2>
+<ul><li>The monthly fee and what it covers (hours or tasks)</li><li>What happens to unused hours: lost, or carried over for one month</li>
+<li>The rate for extra hours</li><li>The invoice day and payment terms, such as the 1st of each month, Net 7</li><li>Notice period to end the retainer</li></ul>
+<h2>Keep it on schedule</h2>
+<p>Send retainer invoices on the same day every month. With a free account you can copy last month's invoice, change the month and send it in a minute.</p>""",
+
+"vat-invoice-guide": """<h2>Example of a full UK VAT invoice</h2>
+<table><thead><tr><th>Description</th><th>Net</th><th>VAT rate</th><th>VAT</th></tr></thead><tbody>
+<tr><td>Website maintenance, May</td><td>400.00</td><td>20%</td><td>80.00</td></tr>
+<tr><td>Printed brochures (500)</td><td>250.00</td><td>0%</td><td>0.00</td></tr>
+<tr><td><b>Totals</b></td><td><b>650.00</b></td><td></td><td><b>80.00</b></td></tr></tbody></table>
+<p>Total due: £730.00. The invoice also shows the supplier's VAT number, a unique invoice number, the invoice date and the time of supply if it is different.</p>
+<h2>Simplified VAT invoices</h2>
+<p>In the UK, a retailer can give a simplified VAT invoice when the sale is £250 or less including VAT. It needs fewer details: your name, address and VAT number, the date, what was sold, the total and the VAT rate. For anything larger, or when a VAT-registered customer asks, issue a full VAT invoice.</p>
+<h2>Deadlines and records</h2>
+<ul><li>UK businesses usually issue the VAT invoice within 30 days of the sale.</li>
+<li>Keep VAT invoices and records for at least 6 years in the UK.</li>
+<li>EU rules vary by country; for cross-border business sales the invoice is usually due by the 15th of the following month.</li></ul>
+<h2>Charging VAT to clients abroad</h2>
+<p>Services to a VAT-registered business in another country are often under the reverse charge: you charge no VAT and add a note such as "Reverse charge: customer to account for VAT". Check the rules for your country and service. See the <a href="/eu-vat-invoice/">EU VAT invoice template</a>.</p>
+<p>Work out VAT amounts with the <a href="/vat-calculator/">VAT calculator</a>.</p>""",
+
+"tax-invoice": """<h2>What every tax invoice has in common</h2>
+<ul><li>The words "Tax invoice" at the top (required in Australia, the UAE and India)</li><li>Your business name and tax registration number</li>
+<li>The date and a unique invoice number</li><li>What was sold, with quantity and price</li><li>The tax amount, or a statement that the total includes tax</li>
+<li>For larger sales, the buyer's name and details</li></ul>
+<h2>Key rules by country</h2>
+<table><thead><tr><th>Country</th><th>Tax</th><th>Main rules</th></tr></thead><tbody>
+<tr><td>Australia</td><td>GST 10%</td><td>Show your ABN. Give a tax invoice within 28 days when a customer asks. Not required for sales of A$82.50 or less including GST. Sales of A$1,000 or more must show the buyer's identity or ABN.</td></tr>
+<tr><td>New Zealand</td><td>GST 15%</td><td>Since April 2023 the law asks for "taxable supply information" instead of a set tax invoice form. More details are needed as the sale gets bigger.</td></tr>
+<tr><td>UAE</td><td>VAT 5%</td><td>Show your TRN. Issue the tax invoice within 15 days of the supply. Simplified tax invoices are allowed in some cases.</td></tr>
+<tr><td>India</td><td>GST 5%, 18%, 40%</td><td>Show both GSTINs, HSN or SAC codes and the place of supply. Larger businesses must use e-invoicing.</td></tr>
+</tbody></table>
+<p>Rules change, so check your tax office's latest guidance before you rely on any threshold.</p>
+<h2>Make one in a minute</h2>
+<p>Use the <a href="/gst-invoice/">Australia tax invoice</a>, <a href="/uae-vat-invoice/">UAE tax invoice</a> or <a href="/gst-invoice-india/">India GST invoice</a> templates, or the main <a href="/">invoice generator</a> with your own tax label.</p>""",
+}
