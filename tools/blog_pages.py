@@ -408,3 +408,7 @@ dict(slug="getting-paid-faster", date="2026-07-17",
       ("Should I charge late fees?", "Only if your terms say so. They encourage on-time payment, but a reminder often works first.")],
  related=[("/payment-reminder/", "Payment reminder emails"), ("/payment-terms/", "Payment terms"), ("/blog/when-to-send-invoice/", "When to send an invoice")]),
 ]
+
+# newer posts first
+from blog_more import POSTS as _MORE
+POSTS = _MORE + POSTS

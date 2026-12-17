@@ -147,7 +147,7 @@ MENUS = {
      _mi("/invoice-template-word/", "Word template", "Editable .docx download", "word"),
      _mi("/invoice-template-excel/", "Excel template", "With formulas for the totals", "xls"),
      _mi("/blank-invoice-template/", "Blank printable invoice", "PDF to fill in by hand", "print")]) +
-     '</div><div class="mm-col"><span class="mm-h">By business</span>' + _ml([(u, n.replace(" invoice", "")) for u, n in INDUSTRY[:9]]) +
+     '</div><div class="mm-col"><span class="mm-h">By business</span>' + _ml([(u, n.replace(" invoice", "")) for u, n in INDUSTRY]) +
      '</div><div class="mm-col"><span class="mm-h">By country</span>' + _ml([(u, n) for u, n, d in COUNTRY]) + '</div>'),
  "guides": ("/guides/", "Guides", '<div class="mm-col mm-wide"><span class="mm-h">Start here</span>' + "".join([
      _mi("/how-to-make-an-invoice/", "How to make an invoice", "What to include, step by step", "book"),

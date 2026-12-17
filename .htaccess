@@ -23,7 +23,7 @@ ErrorDocument 404 /404.html
   # blog: real articles are served as they are (these addresses already rank on Google)
   # BLOG-POSTS (written by tools/build_pages.py)
   RewriteRule ^blog/(index\.html)?$ - [L]
-  RewriteRule ^blog/(how\-to\-invoice\-for\-mileage\-reimbursement|invoice\-due\-date|when\-to\-send\-invoice|how\-to\-invoice\-for\-subcontractors|credit\-note\-vs\-invoice|catering\-and\-event\-invoice\-guide|essential\-fields\-to\-include\-on\-invoice|recurring\-billing\-best\-practices|writing\-an\-invoice\-under\-a\-retainer|how\-to\-request\-milestone\-payments|medical\-service\-invoice\-guide|vat\-invoice\-guide|tax\-invoice|invoice\-vs\-bill|commercial\-invoice|getting\-paid\-faster)(/|/index\.html)?$ - [L]
+  RewriteRule ^blog/(net\-30\-vs\-net\-60|self\-employed\-invoice\-guide|what\-is\-a\-purchase\-order|proforma\-vs\-commercial\-invoice|invoice\-international\-clients|how\-to\-invoice\-for\-mileage\-reimbursement|invoice\-due\-date|when\-to\-send\-invoice|how\-to\-invoice\-for\-subcontractors|credit\-note\-vs\-invoice|catering\-and\-event\-invoice\-guide|essential\-fields\-to\-include\-on\-invoice|recurring\-billing\-best\-practices|writing\-an\-invoice\-under\-a\-retainer|how\-to\-request\-milestone\-payments|medical\-service\-invoice\-guide|vat\-invoice\-guide|tax\-invoice|invoice\-vs\-bill|commercial\-invoice|getting\-paid\-faster)(/|/index\.html)?$ - [L]
   # /BLOG-POSTS
   # old blog posts merged into a page that covers the same thing
   RewriteRule ^blog/what-is-a-credit-note[^/]*/?$ /blog/credit-note-vs-invoice/ [L,R=301,NC]
