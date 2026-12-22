@@ -31,27 +31,28 @@
     }
   }
 
+  /* Blocks further down the page rise into place the first time they scroll into view.
+     Only blocks that start below the screen are touched, so nothing visible ever blinks,
+     and without this script (or with reduced motion) the page simply shows everything. */
   function reveals() {
-    const els = $$(".reveal");
-    const showAll = () => els.forEach((e) => e.classList.add("is-in"));
-    if (reduce || !("IntersectionObserver" in window)) return showAll();
+    if (reduce || !("IntersectionObserver" in window)) return;
+    const els = $$(".how > li, .bill, .ledger, .faq > .qa, .guides > li, .tool-grid > li, .blog-grid > li, .foot-cta, .foot-trust > li");
+    if (!els.length) return;
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
-    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
-    let firstScreen = 0;
-    els.forEach((e) => {
-      if (e.getBoundingClientRect().top < window.innerHeight) {
-        e.style.transitionDelay = Math.min(firstScreen++, 6) * 70 + "ms";
-        requestAnimationFrame(() => e.classList.add("is-in"));
-      } else {
-        // stagger siblings in grids
-        const sibs = e.parentElement ? $$(":scope > .reveal", e.parentElement) : [];
-        const idx = sibs.indexOf(e);
-        if (idx > 0) e.style.transitionDelay = Math.min(idx, 5) * 80 + "ms";
-        io.observe(e);
-      }
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    // measure first, change afterwards: mixing the two would make the browser lay the page out again for every block
+    const vh = window.innerHeight;
+    const below = els.filter((e) => e.getBoundingClientRect().top >= vh); // blocks already on screen are left alone
+    below.forEach((e) => {
+      const sibs = e.parentElement ? Array.from(e.parentElement.children) : [];
+      e.style.setProperty("--rv", Math.min(Math.max(sibs.indexOf(e), 0), 5));
+      if (e.classList.contains("bill")) $$("tbody tr", e).forEach((tr, i) => tr.style.setProperty("--i", i));
+      e.classList.add("rv");
+      io.observe(e);
     });
-    setTimeout(showAll, 4500);
+    // never leave anything hidden: if a block was not seen in a minute, show it anyway
+    setTimeout(() => els.forEach((e) => e.classList.add("is-in")), 60000);
   }
 
   function accordions() {
@@ -135,7 +136,9 @@
     new IntersectionObserver((en) => bar.classList.toggle("show", en[0].isIntersecting), { threshold: 0.02 }).observe(area);
   }
 
-  function start() { header(); reveals(); accordions(); heroDemo(); mobileBar(); }
+  /* the scroll effects are set up once the page is idle, so they never slow down the first paint */
+  const idle = (f) => (window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300));
+  function start() { header(); accordions(); heroDemo(); mobileBar(); idle(reveals); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

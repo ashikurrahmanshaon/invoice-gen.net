@@ -117,14 +117,17 @@
   function docApply() {
     const kind = IG.docKind(inv.title), D = IG.DOCS[kind];
     $("#create").dataset.kind = kind;
-    // the row of document types follows the title; billing by shifts is offered on invoices only
+    // the row of document types follows the title; Timesheet (an invoice billed by shifts) is one of the choices
     const row = $("#docSwitch");
     if (row) {
-      $$("[data-doc]", row).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.doc === kind)));
-      const on = $('[aria-pressed="true"]', row);
+      const now = isTs() ? "timesheet" : kind;
+      $$("[data-doc]", row).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.doc === now)));
+      // the less common types are in the "More" choice at the end of the row
+      const more = $("#docMore");
+      if (more) { const inMore = !!$('option[value="' + now + '"]', more); more.value = inMore ? now : ""; more.classList.toggle("is-on", inMore); }
+      const on = $('[aria-pressed="true"], .doc-more.is-on', row);
       if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
     }
-    const ms = $("#modeSwitch"); if (ms) ms.hidden = kind !== "invoice" && !isTs();
     $$(".doc-pay").forEach((e) => (e.hidden = !D.receipt));
     $("#acceptBox").hidden = !D.accept;
     const dn = $("#tDocNote"); dn.hidden = !D.note; dn.textContent = D.note || "";
@@ -149,14 +152,20 @@
     if (!D.paidRow && Number(inv.paid)) { inv.paid = "0"; const pf = $('[data-f="paid"]'); if (pf) pf.value = "0"; }
   }
   /* one tap on the row above the page changes the document type; typing your own title still works */
-  function setDoc(kind) {
-    if (!IG.DOC_NAME[kind] || IG.docKind(inv.title) === kind) return;
+  function setDoc(which) {
+    const ts = which === "timesheet", kind = ts ? "invoice" : which;
+    if (!IG.DOC_NAME[kind] || (ts === isTs() && IG.docKind(inv.title) === kind)) return;
     const go = () => {
-      inv.title = kind === "invoice" ? (IG.R(inv).title || "Invoice") : IG.DOC_NAME[kind];
-      const ti = $('[data-f="title"]'); if (ti) ti.value = inv.title;
-      docDefaults(); docApply(); update(); changed();
+      if (IG.docKind(inv.title) !== kind) {
+        inv.title = kind === "invoice" ? (IG.R(inv).title || "Invoice") : IG.DOC_NAME[kind];
+        const ti = $('[data-f="title"]'); if (ti) ti.value = inv.title;
+        docDefaults();
+      }
+      if (ts !== isTs()) setMode(ts ? "timesheet" : "standard", true);
+      docApply(); update(); changed();
     };
     if (!reduce() && document.startViewTransition) document.startViewTransition(go); else go();
+    if (ts) IG.toast("Timesheet: add each shift and the hours are worked out for you.", "ok");
   }
   /* switching type: swap in that type's standard terms and dates, keep anything the person wrote */
   function docDefaults() {
@@ -716,6 +725,15 @@
   }
   let pdfWarned = false;
 
+  /* the button itself confirms the download for a moment */
+  const ICO_DONE = '<svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  function flashDone(b) {
+    if (!b || b.dataset.done) return;
+    const was = b.innerHTML;
+    b.dataset.done = "1"; b.innerHTML = ICO_DONE + " Downloaded";
+    setTimeout(() => { b.innerHTML = was; delete b.dataset.done; }, 1700);
+  }
+
   async function downloadPdf(e) {
     if (!checkReady() || !(await pdfLibReady())) return;
     try {
@@ -724,7 +742,7 @@
       IG.track("pdf_download", { document_type: IG.docKind(inv.title || "Invoice"), currency: inv.currency, logged_in: !!user });
       const b = e && e.currentTarget;
       if (b && !reduce()) { b.classList.remove("done-pop"); void b.offsetWidth; b.classList.add("done-pop"); }
-      if (r.direct) IG.toast("Downloaded " + r.name, "ok");
+      if (r.direct) { IG.toast("Downloaded " + r.name, "ok"); flashDone($("#downloadBtn")); flashDone($("#mDownload")); }
       else showReady(r);
       closeOptions();
       if (user) saveCloud(true);
@@ -1011,10 +1029,11 @@
     // timesheet
     $("#payMethods").innerHTML = IG.PAY_METHODS.map((w) => '<option value="' + esc(w) + '">').join("");
     $("#workTypes").innerHTML = IG.WORK_TYPES.map((w) => '<option value="' + esc(w) + '">').join("");
-    $("#modeSwitch").addEventListener("click", (e) => {
+    // pages saved before Timesheet moved into the row of document types still have the old two-button switch
+    const oldSwitch = $("#modeSwitch");
+    if (oldSwitch) oldSwitch.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-mode]"); if (!b) return;
-      setMode(b.dataset.mode, true);
-      if (b.dataset.mode === "timesheet") IG.toast("Timesheet invoice: add each shift and the hours are worked out for you.", "ok");
+      setMode(b.dataset.mode, true); docApply();
     });
     const tsInput = (e) => {
       const el = e.target.closest("[data-sk]"); if (!el) return;
@@ -1219,6 +1238,7 @@
     on("#sendBlockedLink", "click", () => setTimeout(closeSend, 300));
     on("#readyNext", "click", () => setTimeout(closeReady, 400));
     on("#docSwitch", "click", (e) => { const b = e.target.closest("[data-doc]"); if (b) setDoc(b.dataset.doc); });
+    on("#docMore", "change", (e) => { if (e.target.value) setDoc(e.target.value); else docApply(); });
     $("#sendLoginLink").addEventListener("click", () => IG.draft.set(inv));
 
     document.addEventListener("keydown", (e) => {

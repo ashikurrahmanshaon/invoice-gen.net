@@ -388,7 +388,7 @@ ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 
 # ---------------------------------------------------------------- home
 FAQ = [
-    ("Can I bill hours and shifts?", "Yes. Choose Timesheet invoice above the invoice. Add each shift with the date, work type, start, end and break, and the hours and total are worked out for you. The PDF includes the full timesheet."),
+    ("Can I bill hours and shifts?", "Yes. Choose Timesheet in the row above the invoice. Add each shift with the date, work type, start, end and break, and the hours and total are worked out for you. The PDF includes the full timesheet."),
     ("Is invoice-gen.net really free?", "Yes. Making invoices, downloading them as PDF, printing and sending them are free with no limit. A free account adds saved invoices, saved clients and payment tracking."),
     ("Do I need an account to make an invoice?", "No. Fill in the invoice and press Download PDF. Your draft stays in this browser tab while you work. Create an account only when you want your invoices and clients kept for next time."),
     ("How do I send an invoice by email?", "Press Send by email and check the message that is written for you. Choose Gmail, Outlook, Yahoo Mail, your own email app or WhatsApp: the PDF downloads and a new message opens, ready to send. Attach the PDF and press send. It goes from your own address, so replies come to you. On a phone, Share PDF hands the invoice straight to the app you choose."),
@@ -400,7 +400,11 @@ faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
     {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
 app_ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "invoice-gen.net invoice generator",
           "url": SITE + "/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (web browser)",
-          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isAccessibleForFree": True,
+          "browserRequirements": "Requires JavaScript",
+          "featureList": ["PDF invoice download with no watermark", "Quotes, estimates, receipts, proforma invoices, credit notes and purchase orders",
+                          "Timesheet invoices billed by shifts and hours", "150+ currencies and regional tax formats (VAT, GST, sales tax)",
+                          "Send with Gmail, Outlook, Yahoo Mail, WhatsApp or any email app", "Your own logo and brand colour"],
           "description": "Free online invoice generator. Create professional invoices, download PDF and email them to clients."}
 howto_ld = {"@context": "https://schema.org", "@type": "HowTo", "name": "How to make an invoice online", "step": [
     {"@type": "HowToStep", "name": "Fill in the invoice", "text": "Type your business details, your client and each item straight onto the invoice."},
@@ -576,11 +580,11 @@ tool_page("/cleaning-invoice/", "Invoice",
         ("Each visit", "Date, type of clean, start and end time, and hours."),
         ("Type of clean", "Regular clean, deep cleaning, end of tenancy, office or windows."),
         ("Hourly rate", "One rate per hour, shown next to the total hours."),
-        ("Supplies", "If you charge for products, switch to a standard invoice and add them as lines."),
+        ("Supplies", "If you charge for products, choose Invoice in the row above the page and add them as lines."),
         ("Address", "Add the cleaning address as the work address. It shows as Ship to."),
         ("Payment details", "Bank details or a payment link in the notes, so paying takes a minute.")]),
     [("Can I invoice by the hour?", "Yes. This page opens a timesheet invoice: enter start and end times and the hours are worked out for you, minus any break."),
-     ("Can I invoice a fixed price per clean?", "Yes. Switch to Standard invoice at the top and add each clean as a line with quantity 1 and your price."),
+     ("Can I invoice a fixed price per clean?", "Yes. Choose Invoice in the row above the page and add each clean as a line with quantity 1 and your price."),
      ("How often should I invoice regular clients?", "Weekly or monthly is common. Add all visits in the period to one invoice so your client pays once."),
      ("Is it free?", "Yes. Cleaning invoices are free to make and download, with no watermark.")],
     mode="timesheet")

@@ -17,7 +17,7 @@
 <meta property="og:title" content="Invoice editor | invoice-gen.net">
 <meta property="og:description" content="Create and edit invoices in your invoice-gen.net account.">
 <meta property="og:url" content="https://invoice-gen.net/app/">
-<meta property="og:image" content="https://invoice-gen.net/assets/img/og-image.png?v=94bd19e0">
+<meta property="og:image" content="https://invoice-gen.net/assets/img/og-image.png?v=62518f81">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="Invoice editor | invoice-gen.net">
 <meta property="og:image:width" content="1200">
@@ -25,23 +25,23 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Invoice editor | invoice-gen.net">
 <meta name="twitter:description" content="Create and edit invoices in your invoice-gen.net account.">
-<meta name="twitter:image" content="https://invoice-gen.net/assets/img/og-image.png?v=94bd19e0">
+<meta name="twitter:image" content="https://invoice-gen.net/assets/img/og-image.png?v=62518f81">
 <meta name="twitter:image:alt" content="Invoice editor | invoice-gen.net">
-<link rel="icon" href="/favicon.ico?v=94bd19e0" sizes="48x48">
-<link rel="icon" href="/favicon.svg?v=94bd19e0" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png?v=94bd19e0" sizes="32x32" type="image/png">
-<link rel="icon" href="/assets/img/favicon-16.png?v=94bd19e0" sizes="16x16" type="image/png">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=94bd19e0">
-<link rel="mask-icon" href="/assets/brand/safari-pinned-tab.svg?v=94bd19e0" color="#059669">
-<link rel="manifest" href="/site.webmanifest?v=94bd19e0">
+<link rel="icon" href="/favicon.ico?v=62518f81" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=62518f81" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=62518f81" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/img/favicon-16.png?v=62518f81" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=62518f81">
+<link rel="mask-icon" href="/assets/brand/safari-pinned-tab.svg?v=62518f81" color="#059669">
+<link rel="manifest" href="/site.webmanifest?v=62518f81">
 <meta name="application-name" content="invoice-gen.net">
 <meta name="apple-mobile-web-app-title" content="invoice-gen.net">
 <meta name="msapplication-TileColor" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
 <link rel="preload" href="/assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/style.min.css?v=94bd19e0">
+<link rel="stylesheet" href="/assets/css/style.min.css?v=62518f81">
 <script>(function(d){d.classList.add("js");try{for(var i=0;i<localStorage.length;i++){if(/^sb-.+-auth-token$/.test(localStorage.key(i))){d.classList.add("has-session");break;}}}catch(e){}})(document.documentElement);</script>
-<script src="/assets/js/consent.js?v=94bd19e0" defer></script>
+<script src="/assets/js/consent.js?v=62518f81" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "invoice-gen.net", "alternateName": ["InvoiceGen", "invoice-gen", "Invoice Gen", "Invoice Generator"], "url": "https://invoice-gen.net/", "inLanguage": "en", "publisher": {"@id": "https://invoice-gen.net/#org"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://invoice-gen.net/#org", "name": "invoice-gen.net", "url": "https://invoice-gen.net/", "logo": {"@type": "ImageObject", "url": "https://invoice-gen.net/assets/img/icon-512.png", "width": 512, "height": 512}, "email": "support@invoice-gen.net", "description": "Free online invoice generator: invoices, quotes, receipts, estimates and proforma invoices as PDF."}</script>
 <script>if(!document.documentElement.classList.contains("has-session"))location.replace("/login/?next="+encodeURIComponent(location.pathname+location.search+location.hash));</script>
@@ -82,12 +82,7 @@
 <section class="gen" id="create" aria-labelledby="wsTitle" data-doc="Invoice">
   <div class="wrap gen-grid">
     <div class="sheet-col">
-      <div class="doc-switch" id="docSwitch" role="group" aria-label="Document type"><button type="button" class="chip" data-doc="invoice" aria-pressed="true">Invoice</button><button type="button" class="chip" data-doc="quote" aria-pressed="false">Quote</button><button type="button" class="chip" data-doc="estimate" aria-pressed="false">Estimate</button><button type="button" class="chip" data-doc="receipt" aria-pressed="false">Receipt</button><button type="button" class="chip" data-doc="proforma" aria-pressed="false" aria-label="Proforma invoice" title="Proforma invoice">Proforma</button><button type="button" class="chip" data-doc="credit" aria-pressed="false">Credit note</button><button type="button" class="chip" data-doc="po" aria-pressed="false">Purchase order</button><button type="button" class="chip" data-doc="commercial" aria-pressed="false" aria-label="Commercial invoice" title="Commercial invoice">Commercial</button></div>
-      <div class="mode-switch" id="modeSwitch" role="group" aria-label="Invoice type">
-        <button type="button" data-mode="standard" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span><b>Standard invoice</b><small>Items, quantity and price</small></span></button>
-        <button type="button" data-mode="timesheet" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Timesheet invoice</b><small>Shifts, start and end, hours</small></span></button>
-        <i class="ms-pill" aria-hidden="true"></i>
-      </div>
+      <div class="doc-switch" id="docSwitch" role="group" aria-label="Document type"><button type="button" class="chip" data-doc="invoice" style="--n:0" aria-pressed="true">Invoice</button><button type="button" class="chip" data-doc="timesheet" style="--n:1" aria-pressed="false" aria-label="Timesheet invoice: bill by shifts and hours" title="Timesheet invoice: bill by shifts and hours">Timesheet</button><button type="button" class="chip" data-doc="quote" style="--n:2" aria-pressed="false">Quote</button><button type="button" class="chip" data-doc="estimate" style="--n:3" aria-pressed="false">Estimate</button><button type="button" class="chip" data-doc="receipt" style="--n:4" aria-pressed="false">Receipt</button><select class="chip doc-more" id="docMore" style="--n:5" aria-label="More document types"><option value="" selected>More</option><option value="proforma">Proforma invoice</option><option value="credit">Credit note</option><option value="po">Purchase order</option><option value="commercial">Commercial invoice</option></select></div>
       <div class="sheet t-classic" id="sheet">
         <div class="stamp" id="stamp" aria-hidden="true">Paid</div>
         <div class="sh-top">
@@ -334,11 +329,11 @@
   </div>
 </div>
 </main>
-<script src="/assets/js/config.js?v=94bd19e0" defer></script>
-<script src="/assets/js/core.js?v=94bd19e0" defer></script>
-<script src="/assets/js/motion.js?v=94bd19e0" defer></script>
-<script src="/assets/js/invoice.js?v=94bd19e0" defer></script>
-<script src="/assets/js/pdf.js?v=94bd19e0" defer></script>
-<script src="/assets/js/app.js?v=94bd19e0" defer></script>
+<script src="/assets/js/config.js?v=62518f81" defer></script>
+<script src="/assets/js/core.js?v=62518f81" defer></script>
+<script src="/assets/js/motion.js?v=62518f81" defer></script>
+<script src="/assets/js/invoice.js?v=62518f81" defer></script>
+<script src="/assets/js/pdf.js?v=62518f81" defer></script>
+<script src="/assets/js/app.js?v=62518f81" defer></script>
 </body>
 </html>

@@ -49,8 +49,9 @@ def ta(path, ph, aria, rows=2, cls=""):
 TPLS = [("classic", "Classic"), ("modern", "Modern"), ("minimal", "Minimal")]
 
 # the row of document types above the page; the names match IG.DOC_NAME in assets/js/invoice.js
-DOC_CHIPS = [("invoice", "Invoice", ""), ("quote", "Quote", ""), ("estimate", "Estimate", ""), ("receipt", "Receipt", ""),
-             ("proforma", "Proforma", "Proforma invoice"), ("credit", "Credit note", ""), ("po", "Purchase order", ""), ("commercial", "Commercial", "Commercial invoice")]
+DOC_CHIPS = [("invoice", "Invoice", ""), ("timesheet", "Timesheet", "Timesheet invoice: bill by shifts and hours"), ("quote", "Quote", ""), ("estimate", "Estimate", ""), ("receipt", "Receipt", "")]
+# the less common types sit in one more choice at the end of the row
+DOC_MORE = [("proforma", "Proforma invoice"), ("credit", "Credit note"), ("po", "Purchase order"), ("commercial", "Commercial invoice")]
 
 def doc_kind(title):
     """Which document type a title means: the same rules as IG.docKind in assets/js/invoice.js."""
@@ -90,12 +91,14 @@ BILL = [
 ]
 
 def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a professional invoice in seconds. Add your logo, then download a polished PDF or send it with Gmail, Outlook or WhatsApp.", doc="Invoice", extra="", mode="", unit="", region=""):
-    kind = doc_kind(doc)
+    kind = "timesheet" if mode == "timesheet" else doc_kind(doc)
     doc_chips = "".join(
-        f'<button type="button" class="chip" data-doc="{k}" aria-pressed="{"true" if k == kind else "false"}"{(' aria-label="' + full + '" title="' + full + '"') if full else ""}>{n}</button>'
-        for k, n, full in DOC_CHIPS)
-    # billing by shifts belongs to invoices: the switch stays out of the way on quotes, receipts and the rest
-    mode_hidden = " hidden" if kind != "invoice" and mode != "timesheet" else ""
+        f'<button type="button" class="chip" data-doc="{k}" style="--n:{i}" aria-pressed="{"true" if k == kind else "false"}"{(' aria-label="' + full + '" title="' + full + '"') if full else ""}>{n}</button>'
+        for i, (k, n, full) in enumerate(DOC_CHIPS))
+    more_on = kind in dict(DOC_MORE)
+    doc_chips += (f'<select class="chip doc-more{" is-on" if more_on else ""}" id="docMore" style="--n:{len(DOC_CHIPS)}" aria-label="More document types">'
+                  + f'<option value=""{"" if more_on else " selected"}>More</option>'
+                  + "".join(f'<option value="{k}"{" selected" if k == kind else ""}>{n}</option>' for k, n in DOC_MORE) + '</select>')
     bill_rows = "\n".join(
         f'        <tr><td><div class="bill-item"><b><span class="bill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{ico}</svg></span>{a}</b><span>{b}</span></div></td><td>{c}</td></tr>'
         for (a, b, c), ico in zip(BILL, BILL_ICONS))
@@ -122,11 +125,6 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
   <div class="wrap gen-grid">
     <div class="sheet-col">
       <div class="doc-switch" id="docSwitch" role="group" aria-label="Document type">{doc_chips}</div>
-      <div class="mode-switch" id="modeSwitch" role="group" aria-label="Invoice type"{mode_hidden}>
-        <button type="button" data-mode="standard" aria-pressed="true">{I(ICONS["file"])}<span><b>Standard invoice</b><small>Items, quantity and price</small></span></button>
-        <button type="button" data-mode="timesheet" aria-pressed="false">{I(ICONS["clock"])}<span><b>Timesheet invoice</b><small>Shifts, start and end, hours</small></span></button>
-        <i class="ms-pill" aria-hidden="true"></i>
-      </div>
       <div class="sheet t-classic" id="sheet">
         <div class="stamp" id="stamp" aria-hidden="true">Paid</div>
         <div class="sh-top">
@@ -373,9 +371,9 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
   <div class="wrap">
     <h2 id="how-title">How it works</h2>
     <ol class="how">
-      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 132 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="15" width="58" height="76" rx="6" fill="#a7f3d0"/><rect x="28" y="9" width="58" height="76" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/><rect x="37" y="19" width="18" height="6" rx="2" fill="#059669"/><path d="M37 36h40M37 45h40M37 54h22" stroke="#cbd5e1" stroke-width="3"/><rect x="37" y="66" width="40" height="10" rx="3" fill="#0f172a"/><path d="M80 59 103 36l9 9-23 23-12 3z" fill="#fff"/><path d="M83 62 106 39l9 9-23 23-12 3z" fill="#fbbf24"/><path d="M80 59 103 36l9 9-23 23-12 3zM97 42l9 9M80 59l9 9" stroke="#0f172a" stroke-width="2"/></svg></span><b>Fill it in</b><span>Type your business, your client and each item straight onto the page. Totals work themselves out.</span></li>
-      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 132 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-9 46 52)"><rect x="22" y="17" width="50" height="66" rx="6" fill="#a7f3d0" stroke="#0f172a" stroke-width="2"/><path d="M30 30h16M30 41h30M30 50h30" stroke="#34d399" stroke-width="3"/></g><rect x="50" y="14" width="52" height="70" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/><path d="M51 21a6 6 0 0 1 6-6h38a6 6 0 0 1 6 6v11H51z" fill="#0f172a"/><path d="M58 23h14" stroke="#fff" stroke-width="3"/><path d="M58 44h36M58 53h36M58 62h20" stroke="#cbd5e1" stroke-width="3"/><circle cx="92" cy="82" r="10" fill="#059669" stroke="#0f172a" stroke-width="2"/><circle cx="107" cy="72" r="10" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/><circle cx="113" cy="89" r="10" fill="#fff" stroke="#0f172a" stroke-width="2"/></svg></span><b>Choose a look</b><span>Pick Classic, Modern or Minimal and a colour. Add your logo if you have one.</span></li>
-      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 132 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="21" width="52" height="68" rx="6" fill="#a7f3d0"/><rect x="20" y="15" width="52" height="68" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/><path d="M29 28h20M29 37h34" stroke="#cbd5e1" stroke-width="3"/><circle cx="46" cy="61" r="13" fill="#059669" stroke="#0f172a" stroke-width="2"/><path d="M46 54v13m0 0-5-5m5 5 5-5" stroke="#fff" stroke-width="2.4"/><path d="M78 67c5 7 11 10 18 10" stroke="#0f172a" stroke-width="2" stroke-dasharray="1 6"/><path d="M82 45 120 26 107 68l-9-13z" fill="#fff"/><path d="M85 48 123 29 110 71l-9-13z" fill="#fbbf24"/><path d="M82 45 120 26 107 68l-9-13zM98 55l22-29" stroke="#0f172a" stroke-width="2"/></svg></span><b>Download or send</b><span>Save the PDF, print it, or send it with Gmail, Outlook, WhatsApp or your own email app.</span></li>
+      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 132 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="15" width="58" height="76" rx="6" fill="#a7f3d0"/><rect x="28" y="9" width="58" height="76" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/><rect x="37" y="19" width="18" height="6" rx="2" fill="#059669"/><path class="a-ln" style="--d:.1s" d="M37 36h40" stroke="#cbd5e1" stroke-width="3"/><path class="a-ln" style="--d:.25s" d="M37 45h40" stroke="#cbd5e1" stroke-width="3"/><path class="a-ln" style="--d:.4s" d="M37 54h22" stroke="#cbd5e1" stroke-width="3"/><rect class="a-ln" style="--d:.6s" x="37" y="66" width="40" height="10" rx="3" fill="#0f172a"/><g class="a-fly" style="--d:.15s"><path d="M80 59 103 36l9 9-23 23-12 3z" fill="#fff"/><path d="M83 62 106 39l9 9-23 23-12 3z" fill="#fbbf24"/><path d="M80 59 103 36l9 9-23 23-12 3zM97 42l9 9M80 59l9 9" stroke="#0f172a" stroke-width="2"/></g></svg></span><b>Fill it in</b><span>Type your business, your client and each item straight onto the page. Totals work themselves out.</span></li>
+      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 132 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-9 46 52)"><rect x="22" y="17" width="50" height="66" rx="6" fill="#a7f3d0" stroke="#0f172a" stroke-width="2"/><path d="M30 30h16M30 41h30M30 50h30" stroke="#34d399" stroke-width="3"/></g><rect x="50" y="14" width="52" height="70" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/><path d="M51 21a6 6 0 0 1 6-6h38a6 6 0 0 1 6 6v11H51z" fill="#0f172a"/><path d="M58 23h14" stroke="#fff" stroke-width="3"/><path d="M58 44h36M58 53h36M58 62h20" stroke="#cbd5e1" stroke-width="3"/><circle class="a-pop" style="--d:.35s" cx="92" cy="82" r="10" fill="#059669" stroke="#0f172a" stroke-width="2"/><circle class="a-pop" style="--d:.5s" cx="107" cy="72" r="10" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/><circle class="a-pop" style="--d:.65s" cx="113" cy="89" r="10" fill="#fff" stroke="#0f172a" stroke-width="2"/></svg></span><b>Choose a look</b><span>Pick Classic, Modern or Minimal and a colour. Add your logo if you have one.</span></li>
+      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 132 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="21" width="52" height="68" rx="6" fill="#a7f3d0"/><rect x="20" y="15" width="52" height="68" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/><path d="M29 28h20M29 37h34" stroke="#cbd5e1" stroke-width="3"/><g class="a-pop" style="--d:.2s"><circle cx="46" cy="61" r="13" fill="#059669" stroke="#0f172a" stroke-width="2"/><path d="M46 54v13m0 0-5-5m5 5 5-5" stroke="#fff" stroke-width="2.4"/></g><path d="M78 67c5 7 11 10 18 10" stroke="#0f172a" stroke-width="2" stroke-dasharray="1 6"/><g class="a-fly" style="--d:.45s"><path d="M82 45 120 26 107 68l-9-13z" fill="#fff"/><path d="M85 48 123 29 110 71l-9-13z" fill="#fbbf24"/><path d="M82 45 120 26 107 68l-9-13zM98 55l22-29" stroke="#0f172a" stroke-width="2"/></g></svg></span><b>Download or send</b><span>Save the PDF, print it, or send it with Gmail, Outlook, WhatsApp or your own email app.</span></li>
     </ol>
   </div>
 </section>
