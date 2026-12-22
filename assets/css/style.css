@@ -2521,3 +2521,19 @@ h1, .gen-head h1, .page-head h1 { font-weight: 700; letter-spacing: -0.03em; }
 /* helper words on tinted ground need the darker grey */
 .mode-switch button small { color: var(--muted); }
 .brand-word.is-empty b { color: #8792a2; }
+
+/* printing (the Print button): only the sheet itself goes on paper */
+@media print {
+  .doc-switch { display: none !important; }
+  .gen { background: none; border: 0; padding: 0; }
+  .gen .sheet { box-shadow: none; border-radius: 0; }
+  .gen .sheet::before, .gen .sheet::after { display: none; }
+  .gen .sheet-col { padding-bottom: 0; }
+  /* nothing that is only there to help filling in: no "Required" tags, no empty boxes with their labels */
+  .pf-l em, .sheet .sh-label small { display: none !important; }
+  .sheet .pf:has(.fi:placeholder-shown), .sheet .ship-to:has(.fi:placeholder-shown), .sheet .reg-bank:has(.fi:placeholder-shown), .sheet .reg-ctax:has(.fi:placeholder-shown) { display: none !important; }
+  .sheet .sh-meta label:has(+ .fi:placeholder-shown), .sheet .sh-meta .fi:placeholder-shown { display: none !important; }
+  .sheet .sh-notes .sh-label:has(+ textarea:placeholder-shown), .sheet .sh-notes textarea:placeholder-shown { display: none !important; }
+  .sheet .fi { background: none !important; }
+  .sheet .seg, .sheet .t-in em { display: none !important; }
+}
