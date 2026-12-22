@@ -52,6 +52,7 @@
     unitLabels();
     setMode(inv.mode, false);
     renderShifts();
+    partyMore(true);
     $$("#sheet textarea").forEach(autosize);
   }
 
@@ -275,6 +276,7 @@
   }
   function renderFields() {
     const box = $("#metaExtra"); if (!box) return;
+    box.removeAttribute("data-rows"); // the room kept for these lines until now
     inv.fields = Array.isArray(inv.fields) ? inv.fields : [];
     box.innerHTML = inv.fields.map((f, i) =>
       '<input class="fi mf-l" data-fi="' + i + '" data-fk="label" placeholder="Field name" aria-label="Field name ' + (i + 1) + '">' +
@@ -320,6 +322,46 @@
     const L = IG.docLabels(inv.title), set = (sel, txt) => { const e = $(sel); if (e && e.textContent !== txt) e.textContent = txt; };
     set('label[for="f-number"]', L.no); set('label[for="f-due"]', L.due); set(".t-due > span", L.bal);
   }
+  /* phones: the number and dates are one line that opens, and the less used boxes of each party wait behind one button */
+  function metaSum() {
+    const t = $("#msTitle"); if (!t) return;
+    const set = (el, txt) => { if (el && el.textContent !== txt) el.textContent = txt; };
+    set(t, String(inv.title || "").trim() || "Invoice");
+    set($("#msNo"), String(inv.number || "").trim());
+    const due = $("#f-due"), word = String(IG.docLabels(inv.title).due || "Due").replace(/\.$/, "");
+    const d1 = inv.issueDate ? IG.prettyDate(inv.issueDate) : "";
+    const d2 = inv.dueDate && due && !due.hidden ? (/^due/i.test(word) ? "Due" : word) + " " + IG.prettyDate(inv.dueDate) : "";
+    set($("#msDate"), d1 || (d2 ? "" : "Add the number and dates"));
+    set($("#msDue"), d2);
+  }
+  let metaTouched = false;
+  /* receipts and documents with their own extra lines open by themselves: those boxes are the point of the document */
+  function metaAuto() {
+    if (metaTouched) return;
+    const pay = $("#f-pay");
+    if ((pay && !pay.hidden) || (inv.fields && inv.fields.length)) metaFold(true);
+  }
+  function metaFold(open) {
+    const top = $("#shTop"), b = $("#metaSum"); if (!top || !b) return;
+    if (top.classList.contains("is-folded") === !open) return;
+    top.classList.toggle("is-folded", !open);
+    b.setAttribute("aria-expanded", String(!!open));
+    $("#msEdit").textContent = open ? "Done" : "Edit";
+  }
+  function partyMore(exact) {
+    $$(".party").forEach((p) => {
+      const box = $(".pf-more", p), b = $(".more-btn", p); if (!box || !b) return;
+      const has = $$(".fi", box).some((f) => String(f.value).trim());
+      if (exact) p.classList.toggle("is-more", has); else if (has) p.classList.add("is-more");
+      b.setAttribute("aria-expanded", String(p.classList.contains("is-more")));
+    });
+  }
+  /* a box that is tucked away is brought out before it is pointed at */
+  function reveal(el) {
+    if (!el) return;
+    if (el.closest("#shTitle")) { metaTouched = true; metaFold(true); }
+    const p = el.closest(".pf-more"); if (p) { p.parentElement.classList.add("is-more"); partyMore(false); }
+  }
   function progress() {
     const steps = { from: !!inv.from.name.trim(), to: !!inv.to.name.trim(), items: itemsDone() };
     const n = Object.values(steps).filter(Boolean).length;
@@ -356,6 +398,9 @@
   function update() {
     docLabels();
     progress();
+    metaSum();
+    metaAuto();
+    partyMore(false);
     let t = IG.calc(inv);
     if (IG.doc(inv.title).receipt && !inv.paidManual && Number(inv.paid) !== t.total) {
       inv.paid = String(t.total);
@@ -469,6 +514,7 @@
   function itemsDone() { return isTs() ? shiftsDone() : inv.items.some((it) => String(it.desc).trim() && Number(it.rate) > 0); }
   function flag(el, msg) {
     if (!el) return;
+    reveal(el);
     el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "center" });
     el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake", "invalid");
     setTimeout(() => el.focus({ preventScroll: true }), 300);
@@ -1109,7 +1155,7 @@
     cur.innerHTML = (function () { const o = ([c, n]) => '<option value="' + c + '">' + c + " — " + n + "</option>"; const k = IG.POPULAR_COUNT || IG.CURRENCIES.length; return k < IG.CURRENCIES.length ? '<optgroup label="Popular">' + IG.CURRENCIES.slice(0, k).map(o).join("") + '</optgroup><optgroup label="All currencies">' + IG.CURRENCIES.slice(k).map(o).join("") + "</optgroup>" : IG.CURRENCIES.map(o).join(""); })();
     cur.addEventListener("change", () => { inv.currency = cur.value; regionHint(); update(); changed(); });
     $("#dueIn").addEventListener("change", (e) => {
-      if (e.target.value === "") return $('[data-f="dueDate"]').focus();
+      if (e.target.value === "") { reveal($('[data-f="dueDate"]')); return $('[data-f="dueDate"]').focus(); }
       inv.dueDate = IG.addDays(inv.issueDate, +e.target.value);
       $('[data-f="dueDate"]').value = inv.dueDate;
       changed();
@@ -1234,6 +1280,11 @@
     $("#sendMailApp").addEventListener("click", sendOut);
     const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
     on("#sendVia", "change", syncVia);
+    on("#metaSum", "click", () => { metaTouched = true; metaFold($("#shTop").classList.contains("is-folded")); });
+    $$(".more-btn").forEach((b) => b.addEventListener("click", () => {
+      const p = b.closest(".party"); p.classList.add("is-more"); b.setAttribute("aria-expanded", "true");
+      const f = $(".pf-more .fi", p); if (f) f.focus();
+    }));
     on("#sendShare", "click", shareOut);
     on("#sendBlockedLink", "click", () => setTimeout(closeSend, 300));
     on("#readyNext", "click", () => setTimeout(closeReady, 400));

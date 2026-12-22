@@ -92,6 +92,11 @@ BILL = [
 
 def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a professional invoice in seconds. Add your logo, then download a polished PDF or send it with Gmail, Outlook or WhatsApp.", doc="Invoice", extra="", mode="", unit="", region=""):
     kind = "timesheet" if mode == "timesheet" else doc_kind(doc)
+    # phones: the number and dates start as one line, except where the page is about those boxes
+    meta_open = kind in ("receipt", "commercial") or region == "sa"
+    # the boxes those pages always show are in the page from the start, so nothing jumps when the script runs
+    pay_h = "" if kind == "receipt" else " hidden"
+    pos_h = "" if region == "sa" else " hidden"
     doc_chips = "".join(
         f'<button type="button" class="chip" data-doc="{k}" style="--n:{i}" aria-pressed="{"true" if k == kind else "false"}"{(' aria-label="' + full + '" title="' + full + '"') if full else ""}>{n}</button>'
         for i, (k, n, full) in enumerate(DOC_CHIPS))
@@ -100,7 +105,7 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
                   + f'<option value=""{"" if more_on else " selected"}>More</option>'
                   + "".join(f'<option value="{k}"{" selected" if k == kind else ""}>{n}</option>' for k, n in DOC_MORE) + '</select>')
     bill_rows = "\n".join(
-        f'        <tr><td><div class="bill-item"><b><span class="bill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{ico}</svg></span>{a}</b><span>{b}</span></div></td><td>{c}</td></tr>'
+        f'        <tr{"" if c == "Free" else ' class="is-acct"'}><td><div class="bill-item"><b><span class="bill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{ico}</svg></span>{a}</b><span>{b}</span></div></td><td>{c}</td></tr>'
         for (a, b, c), ico in zip(BILL, BILL_ICONS))
     tpl_buttons = "".join(
         f'<button type="button" class="tpl-btn" data-template="{k}" aria-pressed="false"><span class="tpl-thumb t-{k}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>{n}</span></button>'
@@ -126,8 +131,8 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
     <div class="sheet-col">
       <div class="doc-switch" id="docSwitch" role="group" aria-label="Document type">{doc_chips}</div>
       <div class="sheet t-classic" id="sheet">
-        <div class="stamp" id="stamp" aria-hidden="true">Paid</div>
-        <div class="sh-top">
+        <div class="stamp" id="stamp" aria-hidden="true" hidden>Paid</div>
+        <div class="sh-top{"" if meta_open else " is-folded"}" id="shTop">
           <div class="sh-brand" id="shBrand">
             <div class="logo-drop" id="logoDrop" role="button" tabindex="0" aria-label="Change your logo" hidden>
               <img id="logoImg" alt="Your logo" hidden>
@@ -138,7 +143,12 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
             <button type="button" class="add-logo" id="addLogo">{I(ICONS["image"])}<span>Add logo</span><small>optional</small></button>
             <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
           </div>
-          <div class="sh-title">
+          <button type="button" class="meta-sum" id="metaSum" aria-expanded="{"true" if meta_open else "false"}" aria-controls="shTitle">
+            <span class="ms-main"><b id="msTitle">{doc or "Invoice"}</b> <span id="msNo"></span></span>
+            <span class="ms-sub"><span id="msDate">Number and dates</span> <span id="msDue"></span></span>
+            <span class="ms-edit"><span id="msEdit">{"Done" if meta_open else "Edit"}</span>{I(ICONS["chev"])}</span>
+          </button>
+          <div class="sh-title" id="shTitle">
             {fi("title", "Invoice", "Document title", cls="fi-doc")}
             <div class="sh-meta">
               <label for="f-number">Invoice no.</label>{fi("number", "INV-0001", "Invoice number", extra=' id="f-number" autocomplete="off"')}
@@ -146,12 +156,12 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
               <label for="f-due">Due date</label>{fi("dueDate", "", "Due date", "date", extra=' id="f-due"')}
               <label for="f-po">PO / ref.</label>{fi("poNumber", "Optional", "PO or reference", extra=' id="f-po"')}
               <div class="meta-region" id="metaRegion">
-                <label for="f-supply" class="reg-supply" hidden>Date of supply</label>{fi("supplyDate", "", "Date of supply", "date", cls="reg-supply", extra=' id="f-supply" hidden')}
-                <label for="f-pay" class="doc-pay" hidden>Paid by</label>{fi("payMethod", "Card, cash, bank transfer…", "Payment method", cls="doc-pay", extra=' id="f-pay" list="payMethods" autocomplete="off" hidden')}
-                <label for="f-payref" class="doc-pay" hidden>Reference</label>{fi("payRef", "Transaction or cheque no.", "Payment reference", cls="doc-pay", extra=' id="f-payref" autocomplete="off" hidden')}
-                <label for="f-pos" class="reg-pos" hidden>Place of supply</label>{fi("placeOfSupply", "State, e.g. Maharashtra (27)", "Place of supply", cls="reg-pos", extra=' id="f-pos" hidden')}
+                <span class="mr-pair"><label for="f-supply" class="reg-supply" hidden>Date of supply</label>{fi("supplyDate", "", "Date of supply", "date", cls="reg-supply", extra=' id="f-supply" hidden')}</span>
+                <span class="mr-pair"><label for="f-pay" class="doc-pay"{pay_h}>Paid by</label>{fi("payMethod", "Card, cash, bank transfer…", "Payment method", cls="doc-pay", extra=' id="f-pay" list="payMethods" autocomplete="off"' + pay_h)}</span>
+                <span class="mr-pair"><label for="f-payref" class="doc-pay"{pay_h}>Reference</label>{fi("payRef", "Transaction or cheque no.", "Payment reference", cls="doc-pay", extra=' id="f-payref" autocomplete="off"' + pay_h)}</span>
+                <span class="mr-pair"><label for="f-pos" class="reg-pos"{pos_h}>Place of supply</label>{fi("placeOfSupply", "State, e.g. Maharashtra (27)", "Place of supply", cls="reg-pos", extra=' id="f-pos"' + pos_h)}</span>
               </div>
-              <div class="meta-extra" id="metaExtra"></div>
+              <div class="meta-extra" id="metaExtra"{' data-rows="4"' if kind == "commercial" else ""}></div>
               <datalist id="payMethods"></datalist>
             </div>
             <button type="button" class="add-field" id="addField">+ Add field</button>
@@ -163,9 +173,12 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
             <span class="sh-label"><span class="sh-step"><i>1</i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>From <small>your business</small></span>
             {pf("Business or your name", fi("from.name", "e.g. Northline Studio", "Your business name", cls="fi-strong", extra=' autocomplete="organization" data-req'), True)}
             {pf("Your email", fi("from.email", "you@example.com", "Your email", "email", extra=' autocomplete="email" inputmode="email"'))}
+            <button type="button" class="more-btn" data-more aria-expanded="false">{I(ICONS["plus"])}<span>Add address, phone or tax ID</span></button>
+            <div class="pf-more">
             {pf("Your address", ta("from.address", "Street, city, postcode", "Your address"))}
             {pf("Your phone", fi("from.phone", "Optional", "Your phone", "tel", extra=' autocomplete="tel"'))}
             {pf("Tax / VAT ID", fi("from.taxId", "Optional", "Your tax number"))}
+            </div>
             <div class="reg-bank" hidden>{pf("Bank details", ta("from.bank", "IBAN, BIC and bank name", "Bank details"))}</div>
           </div>
           <div class="party" data-section="to">
@@ -173,8 +186,11 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
             <div class="client-pick" id="clientPick" hidden><select class="fi" id="clientSelect" aria-label="Choose a saved client"></select></div>
             {pf("Client or company name", fi("to.name", "e.g. Acme Ltd", "Client name", cls="fi-strong", extra=' data-req autocomplete="off"'), True)}
             {pf("Client email", fi("to.email", "client@company.com", "Client email", "email", extra=' autocomplete="off" inputmode="email"'))}
+            <button type="button" class="more-btn" data-more aria-expanded="false">{I(ICONS["plus"])}<span>Add address or phone</span></button>
+            <div class="pf-more">
             {pf("Client address", ta("to.address", "Street, city, postcode", "Client address"))}
             {pf("Client phone", fi("to.phone", "Optional", "Client phone", "tel", extra=' autocomplete="off"'))}
+            </div>
             <div class="reg-ctax" hidden>{pf("Client VAT ID", fi("to.taxId", "Needed for business clients", "Client tax number", extra=' autocomplete="off"'))}</div>
             <label class="ship-to"><span id="shipLabel">Work address <small>shown as Ship to</small></span>{ta("shipTo", "Where the work was done (optional)", "Work address")}</label>
           </div>

@@ -133,7 +133,8 @@
     const bar = $(".mobile-bar"), area = $("#create");
     if (!bar || !area) return;
     if (!("IntersectionObserver" in window)) return bar.classList.add("show");
-    new IntersectionObserver((en) => bar.classList.toggle("show", en[0].isIntersecting), { threshold: 0.02 }).observe(area);
+    // the bar stays only while part of the editor shows between the header and the bar itself
+    new IntersectionObserver((en) => bar.classList.toggle("show", en[0].isIntersecting), { rootMargin: "-84px 0px -110px 0px", threshold: 0 }).observe(area);
   }
 
   /* the scroll effects are set up once the page is idle, so they never slow down the first paint */
