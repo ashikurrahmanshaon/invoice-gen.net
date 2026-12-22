@@ -117,6 +117,14 @@
   function docApply() {
     const kind = IG.docKind(inv.title), D = IG.DOCS[kind];
     $("#create").dataset.kind = kind;
+    // the row of document types follows the title; billing by shifts is offered on invoices only
+    const row = $("#docSwitch");
+    if (row) {
+      $$("[data-doc]", row).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.doc === kind)));
+      const on = $('[aria-pressed="true"]', row);
+      if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+    }
+    const ms = $("#modeSwitch"); if (ms) ms.hidden = kind !== "invoice" && !isTs();
     $$(".doc-pay").forEach((e) => (e.hidden = !D.receipt));
     $("#acceptBox").hidden = !D.accept;
     const dn = $("#tDocNote"); dn.hidden = !D.note; dn.textContent = D.note || "";
@@ -139,6 +147,16 @@
     $("#depRow").hidden = !D.deposit;
     if (D.receipt) { inv.status = "paid"; $("#status").value = "paid"; }
     if (!D.paidRow && Number(inv.paid)) { inv.paid = "0"; const pf = $('[data-f="paid"]'); if (pf) pf.value = "0"; }
+  }
+  /* one tap on the row above the page changes the document type; typing your own title still works */
+  function setDoc(kind) {
+    if (!IG.DOC_NAME[kind] || IG.docKind(inv.title) === kind) return;
+    const go = () => {
+      inv.title = kind === "invoice" ? (IG.R(inv).title || "Invoice") : IG.DOC_NAME[kind];
+      const ti = $('[data-f="title"]'); if (ti) ti.value = inv.title;
+      docDefaults(); docApply(); update(); changed();
+    };
+    if (!reduce() && document.startViewTransition) document.startViewTransition(go); else go();
   }
   /* switching type: swap in that type's standard terms and dates, keep anything the person wrote */
   function docDefaults() {
@@ -371,7 +389,15 @@
     inv.accent = color;
     if (save) inv.accentPicked = true;
     $("#sheet").style.setProperty("--accent", color);
-    $$(".swatch").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.color === color)));
+    $$("button.swatch").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.color === color)));
+    // a colour that is not one of the six is the person's own: the picker shows it
+    const pick = $("#accentPick");
+    if (pick) {
+      const own = !IG.ACCENTS.some((a) => a[0] === color);
+      pick.parentElement.classList.toggle("is-on", own);
+      pick.parentElement.style.setProperty("--c", color);
+      if (own && !save && /^#[0-9a-f]{6}$/i.test(color)) pick.value = color;
+    }
     if (save) changed();
   }
   function setTemplate(t, save) {
@@ -654,8 +680,14 @@
 
   /* ---------- actions ---------- */
   let readyFile = null;
-  function showReady(f, why) {
+  function showReady(f, why, next) {
     readyFile = f;
+    // sending: once the PDF is saved, one more button opens Gmail, WhatsApp or the email app
+    const nx = $("#readyNext");
+    if (nx) {
+      nx.hidden = !next;
+      if (next) { nx.href = next.href; $("#readyNextText").textContent = next.label; if (next.web) nx.target = "_blank"; else nx.removeAttribute("target"); }
+    }
     $("#readyName").textContent = f.name;
     const save = $("#readySave"), open = $("#readyOpen");
     save.href = f.url; save.setAttribute("download", f.name);
@@ -743,33 +775,81 @@
     IG.toast("New " + docWord() + " " + inv.number + " started.", "ok");
   }
 
-  /* ---------- email ---------- */
+  /* ---------- send ----------
+     Your own mail service or chat app does the sending: we write the message and hand over the PDF.
+     (Sending straight from invoice-gen.net is used instead when EMAIL_SENDING is on and you are logged in.) */
+  const enc = encodeURIComponent;
+  const crlf = (t) => String(t || "").replace(/\r?\n/g, "\r\n");
+  const mailUrl = (base, subjectKey) => (to, su, body) => base + "to=" + enc(to) + "&" + subjectKey + "=" + enc(su) + "&body=" + enc(crlf(body));
+  /* WhatsApp opens straight in the client's chat only when their phone is written with the country code (+44...) */
+  const waNumber = () => { const p = String(inv.to.phone || "").trim(); return /^\+\d[\d\s().-]{6,}$/.test(p) ? p.replace(/\D/g, "") : ""; };
+  const VIA = {
+    gmail: { name: "Gmail", url: mailUrl("https://mail.google.com/mail/?view=cm&fs=1&", "su") },
+    outlook: { name: "Outlook", url: mailUrl("https://outlook.live.com/mail/0/deeplink/compose?", "subject") },
+    office: { name: "Outlook", url: mailUrl("https://outlook.office.com/mail/deeplink/compose?", "subject") },
+    yahoo: { name: "Yahoo Mail", url: mailUrl("https://compose.mail.yahoo.com/?", "subject") },
+    app: { name: "my email", url: (to, su, body) => "mailto:" + enc(to) + "?subject=" + enc(su) + "&body=" + enc(crlf(body)) },
+    whatsapp: { name: "WhatsApp", url: (to, su, body) => "https://wa.me/" + waNumber() + "?text=" + enc(body) }
+  };
+  const directSend = () => (window.IG_CONFIG || {}).EMAIL_SENDING !== false;
+  const coarse = () => !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  const shareReady = () => {
+    try { return typeof File !== "undefined" && !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "invoice.pdf", { type: "application/pdf" })] }); }
+    catch (e) { return false; }
+  };
+  /* which service to offer first: the one used last time, else the one your own email address belongs to */
+  function guessVia() {
+    const saved = IG.store.get("ig_send_via", "");
+    if (VIA[saved]) return saved;
+    const host = String(inv.from.email || (user && user.email) || "").toLowerCase().split("@")[1] || "";
+    if (/^(gmail|googlemail)\.com$/.test(host)) return "gmail";
+    if (/^(outlook|hotmail|live|msn)\./.test(host)) return "outlook";
+    if (/^(yahoo|ymail|rocketmail)\./.test(host)) return "yahoo";
+    return coarse() ? "app" : "gmail";
+  }
+  function syncVia() {
+    const sel = $("#sendVia"); if (!sel) return;
+    const via = VIA[sel.value] ? sel.value : "app", wa = via === "whatsapp";
+    $("#sendToWrap").hidden = wa; $("#sendSubjectWrap").hidden = wa;
+    $("#sendMailApp").textContent = "Download PDF and open " + VIA[via].name;
+    $("#sendBlocked").hidden = true; $("#sendErr").hidden = true;
+    if (directSend()) return;
+    $("#sendHint").textContent = wa
+      ? "The PDF downloads and WhatsApp opens with this message. Attach the PDF in the chat." + (waNumber() ? "" : " Tip: write your client's phone with the country code (+44...) and their chat opens directly.")
+      : via === "app" ? "The PDF downloads and your email app opens with this message. Attach the PDF and press send."
+      : "The PDF downloads and " + VIA[via].name + " opens in a new tab with this message. Attach the PDF there and press send.";
+  }
+
   function openSend() {
     if (!checkReady()) return;
     closeOptions();
-    const t = IG.calc(inv);
+    const t = IG.calc(inv), w = docWord();
     $("#sendTo").value = inv.to.email || "";
     $("#sendSubject").value = (inv.title || "Invoice") + " " + inv.number + " from " + inv.from.name;
-    $("#sendMsg").value = "Hi " + (inv.to.name || "there") + ",\n\nPlease find attached " + (inv.title || "invoice").toLowerCase() + " " + inv.number +
+    $("#sendMsg").value = "Hi " + (inv.to.name || "there") + ",\n\nPlease find attached " + w + " " + inv.number +
       " for " + IG.money(t.balance, inv.currency) + (inv.dueDate ? ", due on " + IG.prettyDate(inv.dueDate) : "") + ".\n\nThank you,\n" + inv.from.name;
-    $("#sendTitle").textContent = "Email this " + docWord();
-    $("#sendNow").lastChild.textContent = " Send " + docWord();
-    // direct sending needs the email service; without it the visitor's own email app does the job
-    const direct = (window.IG_CONFIG || {}).EMAIL_SENDING !== false;
+    $("#sendTitle").textContent = "Send this " + w;
+    $("#sendNow").lastChild.textContent = " Send " + w;
+    // sending from our servers needs the email service; without it your own mail or chat app does the job
+    const direct = directSend();
     $("#sendLoginNote").hidden = !!user || !direct;
     $("#sendNow").disabled = !user;
     $("#sendNow").hidden = !direct;
-    const ma = $("#sendMailApp");
-    ma.classList.toggle("btn-primary", !direct); ma.classList.toggle("btn-white", direct);
-    ma.textContent = direct ? "Use my email app" : "Download PDF and open my email";
-    const copy = $("#sendCopy").closest("label"), hint = copy && copy.nextElementSibling;
-    if (copy) copy.hidden = !direct;
-    if (hint) hint.textContent = direct ? "The invoice is attached as a PDF. When your client replies, it goes to your email."
+    const copy = $("#sendCopy").closest("label"); if (copy) copy.hidden = !direct;
+    const ma = $("#sendMailApp"), sel = $("#sendVia"), share = $("#sendShare");
+    if (sel) sel.value = guessVia();
+    // phones and tablets can hand the PDF itself to Gmail, WhatsApp or any other app: offer that first
+    const shareFirst = !!share && coarse() && shareReady();
+    if (share) { share.hidden = !shareFirst; share.classList.toggle("btn-primary", shareFirst && !direct); share.classList.toggle("btn-white", !shareFirst || direct); }
+    ma.classList.toggle("btn-primary", !direct && !shareFirst); ma.classList.toggle("btn-white", direct || shareFirst);
+    if (sel) syncVia(); else ma.textContent = direct ? "Use my email app" : "Download PDF and open my email";
+    const hint = $("#sendHint") || (copy && copy.nextElementSibling);
+    if (hint && (direct || !sel)) hint.textContent = direct ? "The " + w + " is attached as a PDF. When your client replies, it goes to your email."
       : "The PDF downloads and your email app opens with this message. Attach the PDF and press send.";
     $("#sendErr").hidden = true;
     const dlg = $("#sendModal");
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
-    $("#sendTo").focus();
+    if (!coarse()) $("#sendTo").focus();
   }
   function closeSend() { const d = $("#sendModal"); if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); }
   function sendError(msg) { const b = $("#sendErr"); b.textContent = msg; b.hidden = false; }
@@ -806,17 +886,54 @@
     }
   }
 
-  async function sendWithMailApp() {
-    if (!(await pdfLibReady())) return;
+  /* download the PDF, then open Gmail, Outlook, Yahoo Mail, the email app or WhatsApp with the message written */
+  async function sendOut() {
+    const sel = $("#sendVia"), via = sel && VIA[sel.value] ? sel.value : "app", V = VIA[via];
+    const to = $("#sendTo").value.trim(), web = via !== "app", blocked = $("#sendBlocked");
+    if (blocked) blocked.hidden = true;
+    if (via !== "whatsapp" && to && !IG.validEmail(to)) return sendError("Check your client's email address. It should look like name@company.com.");
+    // a new tab can only be opened while the click is fresh: when the PDF maker still has to load, the tab is opened first
+    const loaded = !!(window.jspdf && window.jspdf.jsPDF) && !IG.pdfNeedsFont(inv);
+    let tab = web && !loaded && !IG.isIOS && !IG.isInApp ? window.open("", "_blank") : null;
+    const shut = () => { if (tab) { try { tab.close(); } catch (e) { /* already closed */ } tab = null; } };
+    if (!(await pdfLibReady())) return shut();
     let r;
-    try { r = IG.savePdf(inv); } catch (e) { return sendError(e.message); }
-    IG.track("invoice_email", { method: "email_app" });
-    const href = "mailto:" + encodeURIComponent($("#sendTo").value.trim()) + "?subject=" + encodeURIComponent($("#sendSubject").value) +
-      "&body=" + encodeURIComponent($("#sendMsg").value + "\n\n(The " + docWord() + " PDF is attached.)");
+    try { r = IG.savePdf(inv); } catch (e) { shut(); return sendError(e.message); }
+    IG.bumpNumber(inv.number);
+    IG.store.set("ig_send_via", via);
+    IG.track("invoice_email", { method: via === "app" ? "email_app" : via });
+    if (to && via !== "whatsapp" && to !== inv.to.email) { inv.to.email = to; const f = $('[data-f="to.email"]'); if (f) f.value = to; changed(); }
+    const href = V.url(to, $("#sendSubject").value, $("#sendMsg").value), label = "Open " + V.name;
+    // iPhone and in-app browsers: the person saves the PDF from the sheet, then taps the next button
+    if (!r.direct) { shut(); closeSend(); showReady(r, "Save the PDF first. Then open " + V.name + " and attach it.", { href, label, web }); return; }
+    if (!web) { closeSend(); IG.toast("PDF downloaded. Attach it to the email that opens.", "ok"); window.location.href = href; return; }
+    if (tab) { try { tab.opener = null; tab.location.replace(href); } catch (e) { shut(); } }
+    if (!tab) { tab = window.open(href, "_blank"); if (tab) { try { tab.opener = null; } catch (e) { /* other site already */ } } }
+    if (!tab) {
+      // pop-up blocker: the same link, for the person to press
+      if (!blocked) { closeSend(); IG.toast("PDF downloaded. Open " + V.name + " and attach it.", "ok"); return; }
+      const a = $("#sendBlockedLink"); a.href = href; a.textContent = label; blocked.hidden = false;
+      return;
+    }
     closeSend();
-    if (!r.direct) { showReady(r, "Save the PDF, then attach it to your email."); return; }
-    IG.toast("PDF downloaded. Attach it to the email that opens.");
-    window.location.href = href;
+    IG.toast("PDF downloaded. Attach it in the " + V.name + (via === "whatsapp" ? " chat" : " tab") + " that opened.", "ok");
+  }
+
+  /* phones and tablets: the share sheet takes the PDF itself, with the message, into any app */
+  async function shareOut() {
+    if (!(await pdfLibReady())) return;
+    let f;
+    try { f = IG.pdfBlob(inv); } catch (e) { return sendError(e.message); }
+    IG.bumpNumber(inv.number);
+    try {
+      await navigator.share({ files: [new File([f.blob], f.name, { type: "application/pdf" })], title: $("#sendSubject").value, text: $("#sendMsg").value });
+      IG.track("invoice_email", { method: "share" });
+      closeSend();
+    } catch (e) {
+      if (e && e.name === "AbortError") return; // the share sheet was closed
+      closeSend();
+      showReady(Object.assign({ direct: false }, f), "Sharing didn't start. Tap Share below, or save the PDF.");
+    }
   }
 
   /* ---------- wiring ---------- */
@@ -987,8 +1104,16 @@
     });
     $("#tplPicker").addEventListener("click", (e) => { const b = e.target.closest(".tpl-btn"); if (b) setTemplate(b.dataset.template, true); });
     const sw = $("#swatches");
-    sw.innerHTML = IG.ACCENTS.map(([c, n]) => '<button type="button" class="swatch" data-color="' + c + '" style="--c:' + c + '" aria-label="' + n + '" title="' + n + '" aria-pressed="false"></button>').join("");
-    sw.addEventListener("click", (e) => { const b = e.target.closest(".swatch"); if (b) setAccent(b.dataset.color, true); });
+    sw.innerHTML = IG.ACCENTS.map(([c, n]) => '<button type="button" class="swatch" data-color="' + c + '" style="--c:' + c + '" aria-label="' + n + '" title="' + n + '" aria-pressed="false"></button>').join("") +
+      '<label class="swatch swatch-pick" title="Your own colour"><input type="color" id="accentPick" value="#0f766e" aria-label="Your own colour"></label>';
+    sw.addEventListener("click", (e) => { const b = e.target.closest("button.swatch"); if (b) setAccent(b.dataset.color, true); });
+    // your own colour: light colours are darkened until white text on them can be read
+    const pick = $("#accentPick");
+    pick.addEventListener("input", () => setAccent(IG.safeAccent(pick.value), true));
+    pick.addEventListener("change", () => {
+      const safe = IG.safeAccent(pick.value);
+      if (safe !== pick.value.toLowerCase()) { pick.value = safe; IG.toast("That colour was too light to read on paper, so it was made a little darker.", "ok"); }
+    });
     document.addEventListener("click", (e) => {
       const b = e.target.closest("[data-use-template]");
       if (!b) return;
@@ -1087,7 +1212,13 @@
     $("#profileBtn").addEventListener("click", saveProfile);
     $("#sendCancel").addEventListener("click", closeSend);
     $("#sendNow").addEventListener("click", sendNow);
-    $("#sendMailApp").addEventListener("click", sendWithMailApp);
+    $("#sendMailApp").addEventListener("click", sendOut);
+    const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+    on("#sendVia", "change", syncVia);
+    on("#sendShare", "click", shareOut);
+    on("#sendBlockedLink", "click", () => setTimeout(closeSend, 300));
+    on("#readyNext", "click", () => setTimeout(closeReady, 400));
+    on("#docSwitch", "click", (e) => { const b = e.target.closest("[data-doc]"); if (b) setDoc(b.dataset.doc); });
     $("#sendLoginLink").addEventListener("click", () => IG.draft.set(inv));
 
     document.addEventListener("keydown", (e) => {
@@ -1157,7 +1288,7 @@
     const note = $("#cloudNote");
     if (!IG.cfgReady) { $("#saveBtn").hidden = true; return; }
     if (!user) {
-      note.innerHTML = 'Nothing is stored until you download it. <a href="/login/?signup=1">Create a free account</a> to keep invoices and email them.';
+      note.innerHTML = 'Nothing is stored until you download it. <a href="/login/?signup=1">Create a free account</a> to keep your invoices and clients.';
       return;
     }
     note.innerHTML = '<span class="dot"></span>Logged in as <strong>' + esc(user.email) + '</strong>. Changes save to your account automatically. <a href="/dashboard/">Dashboard</a>';

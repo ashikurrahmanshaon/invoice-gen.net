@@ -72,6 +72,8 @@
     return "invoice";
   };
   IG.doc = function (title) { return IG.DOCS[IG.docKind(title)]; };
+  /* the title each type gets when it is picked from the row of document types above the page */
+  IG.DOC_NAME = { invoice: "Invoice", quote: "Quote", estimate: "Estimate", receipt: "Receipt", proforma: "Proforma Invoice", credit: "Credit Note", po: "Purchase Order", commercial: "Commercial Invoice" };
   IG.docLabels = function (title) { const d = IG.doc(title); return { no: d.no, due: d.due, bal: d.bal }; };
   IG.isDefaultTerms = function (text) {
     const t = String(text || "").trim();
@@ -83,6 +85,18 @@
 
   IG.ACCENTS = [["#111827", "Black"], ["#047857", "Emerald"], ["#1d4ed8", "Blue"], ["#7c3aed", "Purple"], ["#be123c", "Red"], ["#c2410c", "Orange"]];
   IG.DEFAULT_ACCENT = "#111827";
+  /* Your own colour: white text is printed on it and it is printed on white paper, so it has to be
+     dark enough to read (contrast of 4.5 to 1 with white). A colour that is too light is darkened
+     a little at a time until it is. Returns a #rrggbb colour. */
+  IG.safeAccent = function (hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+    if (!m) return IG.DEFAULT_ACCENT;
+    let c = [0, 2, 4].map((i) => parseInt(m[1].substr(i, 2), 16));
+    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const contrast = (r) => 1.05 / (0.2126 * lin(r[0]) + 0.7152 * lin(r[1]) + 0.0722 * lin(r[2]) + 0.05);
+    for (let i = 0; i < 80 && contrast(c) < 4.5; i++) c = c.map((v) => Math.max(0, Math.floor(v * 0.95)));
+    return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+  };
 
   const pad = (n) => String(n).padStart(2, "0");
   IG.isoDate = function (d) {

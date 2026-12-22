@@ -48,7 +48,57 @@ def ta(path, ph, aria, rows=2, cls=""):
 
 TPLS = [("classic", "Classic"), ("modern", "Modern"), ("minimal", "Minimal")]
 
-def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a professional invoice in seconds. Add your logo, then download a polished PDF or email it straight to your client.", doc="Invoice", extra="", mode="", unit="", region=""):
+# the row of document types above the page; the names match IG.DOC_NAME in assets/js/invoice.js
+DOC_CHIPS = [("invoice", "Invoice", ""), ("quote", "Quote", ""), ("estimate", "Estimate", ""), ("receipt", "Receipt", ""),
+             ("proforma", "Proforma", "Proforma invoice"), ("credit", "Credit note", ""), ("po", "Purchase order", ""), ("commercial", "Commercial", "Commercial invoice")]
+
+def doc_kind(title):
+    """Which document type a title means: the same rules as IG.docKind in assets/js/invoice.js."""
+    t = (title or "").lower()
+    if "proforma" in t or "pro forma" in t: return "proforma"
+    if "credit" in t: return "credit"
+    if "purchase order" in t or t == "po": return "po"
+    if "commercial" in t: return "commercial"
+    if "quot" in t: return "quote"
+    if "estimate" in t: return "estimate"
+    if "receipt" in t: return "receipt"
+    return "invoice"
+
+BILL_ICONS = [
+    '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="#a7f3d0"/><path d="M14 3v5h5M12 11v6m0 0-2.5-2.5M12 17l2.5-2.5"/>',
+    '<rect x="3" y="4" width="8" height="16" rx="2" fill="#a7f3d0"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2" fill="#a7f3d0"/>',
+    '<circle cx="12" cy="12" r="9" fill="#a7f3d0"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2.1 0 2.9 6 1.4 6 4.3 0 1.2-1.3 2.1-3 2.1-1.4 0-2.6-.6-3.1-1.6M12 6.5v11"/>',
+    '<path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9z" fill="#a7f3d0"/><circle cx="8" cy="8" r="1.5"/><path d="m10 15 5-5"/>',
+    '<path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z" fill="#a7f3d0"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    '<circle cx="12" cy="12" r="9" fill="#a7f3d0"/><path d="M12 7v5l3 2"/>',
+    '<rect x="3" y="5" width="18" height="14" rx="2" fill="#a7f3d0"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+    '<circle cx="9" cy="8" r="3.5" fill="#a7f3d0"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2A6.5 6.5 0 0 1 21.5 20"/>',
+    '<rect x="3" y="11" width="4" height="9" rx="1" fill="#a7f3d0"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="17" rx="1" fill="#a7f3d0"/>',
+]
+
+# what is included, written as the lines of an invoice: (item, what you get, price)
+BILL = [
+    ("PDF download", "A clean A4 or US Letter PDF with your logo. No watermark.", "Free"),
+    ("Three designs, any colour", "Classic, Modern and Minimal, in six colours or your own brand colour.", "Free"),
+    ("150+ currencies, 9 regions", "Pick your region and the invoice follows local rules: VAT, GST, ABN, GSTIN or TRN, the right title and date format.", "Free"),
+    ("Tax, discount, shipping", "Name your own tax, give a percent or fixed discount, record part payments.", "Free"),
+    ("Quotes, receipts, credit notes, POs", "Pick the document type above the page and the numbering, wording and PDF follow.", "Free"),
+    ("Timesheet invoices", 'Add shifts with start, end and break. Hours work themselves out, night shifts too. <a href="/timesheet-invoice/">Try it</a>', "Free"),
+    ("Send with Gmail, Outlook or WhatsApp", "The message is written for you. Attach the PDF and send it from your own address.", "Free"),
+    ("Saved invoices and clients", "Every invoice kept, clients ready to pick next time.", "Free account"),
+    ("Paid and overdue tracking", "See what's been invoiced, paid and still owed.", "Free account"),
+]
+
+def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a professional invoice in seconds. Add your logo, then download a polished PDF or send it with Gmail, Outlook or WhatsApp.", doc="Invoice", extra="", mode="", unit="", region=""):
+    kind = doc_kind(doc)
+    doc_chips = "".join(
+        f'<button type="button" class="chip" data-doc="{k}" aria-pressed="{"true" if k == kind else "false"}"{(' aria-label="' + full + '" title="' + full + '"') if full else ""}>{n}</button>'
+        for k, n, full in DOC_CHIPS)
+    # billing by shifts belongs to invoices: the switch stays out of the way on quotes, receipts and the rest
+    mode_hidden = " hidden" if kind != "invoice" and mode != "timesheet" else ""
+    bill_rows = "\n".join(
+        f'        <tr><td><div class="bill-item"><b><span class="bill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{ico}</svg></span>{a}</b><span>{b}</span></div></td><td>{c}</td></tr>'
+        for (a, b, c), ico in zip(BILL, BILL_ICONS))
     tpl_buttons = "".join(
         f'<button type="button" class="tpl-btn" data-template="{k}" aria-pressed="false"><span class="tpl-thumb t-{k}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>{n}</span></button>'
         for k, n in TPLS)
@@ -71,7 +121,8 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
 
   <div class="wrap gen-grid">
     <div class="sheet-col">
-      <div class="mode-switch" id="modeSwitch" role="group" aria-label="Invoice type">
+      <div class="doc-switch" id="docSwitch" role="group" aria-label="Document type">{doc_chips}</div>
+      <div class="mode-switch" id="modeSwitch" role="group" aria-label="Invoice type"{mode_hidden}>
         <button type="button" data-mode="standard" aria-pressed="true">{I(ICONS["file"])}<span><b>Standard invoice</b><small>Items, quantity and price</small></span></button>
         <button type="button" data-mode="timesheet" aria-pressed="false">{I(ICONS["clock"])}<span><b>Timesheet invoice</b><small>Shifts, start and end, hours</small></span></button>
         <i class="ms-pill" aria-hidden="true"></i>
@@ -280,6 +331,7 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
       <a class="btn btn-primary btn-lg btn-block" id="readySave" href="#" download>{ICON_DL} Save PDF</a>
       <a class="btn btn-white btn-block" id="readyOpen" href="#" target="_blank" rel="noopener">{I(ICONS["ext"])} Open PDF</a>
       <button class="btn btn-white btn-block" id="readyShare" type="button" hidden>{I(ICONS["share"])} Share or save to Files</button>
+      <a class="btn btn-white btn-block" id="readyNext" href="#" rel="noopener" hidden>{I(ICONS["ext"])} <span id="readyNextText">Open my email</span></a>
     </div>
     <p class="hint ready-hint" id="readyHint">On iPhone, tap Share, then Save to Files.</p>
   </div>
@@ -288,18 +340,30 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
 
 <dialog class="modal" id="sendModal" aria-labelledby="sendTitle">
   <div class="modal-body">
-    <h2 id="sendTitle">Email this invoice</h2>
+    <h2 id="sendTitle">Send this invoice</h2>
     <p class="form-msg err" id="sendErr" hidden></p>
+    <p class="form-msg info" id="sendBlocked" hidden>The PDF is downloaded, but your browser stopped the new tab. <a id="sendBlockedLink" href="#" target="_blank" rel="noopener">Open Gmail</a></p>
     <p class="form-msg ok" id="sendLoginNote" hidden><a id="sendLoginLink" href="/login/?signup=1&amp;next=%2F">Create a free account</a> to send from invoice-gen.net. Your invoice stays here while you sign up. Or use your own email app below.</p>
-    <label class="f"><span class="f-label">Client's email</span><input class="in" id="sendTo" type="email" autocomplete="off" placeholder="client@company.com"></label>
-    <label class="f"><span class="f-label">Subject</span><input class="in" id="sendSubject"></label>
+    <label class="f" id="sendViaWrap"><span class="f-label">Send with</span>
+      <select class="in" id="sendVia">
+        <option value="gmail">Gmail</option>
+        <option value="outlook">Outlook.com or Hotmail</option>
+        <option value="office">Outlook for work or school</option>
+        <option value="yahoo">Yahoo Mail</option>
+        <option value="app">My email app</option>
+        <option value="whatsapp">WhatsApp</option>
+      </select>
+    </label>
+    <label class="f" id="sendToWrap"><span class="f-label">Client's email</span><input class="in" id="sendTo" type="email" autocomplete="off" placeholder="client@company.com"></label>
+    <label class="f" id="sendSubjectWrap"><span class="f-label">Subject</span><input class="in" id="sendSubject"></label>
     <label class="f"><span class="f-label">Message</span><textarea class="in" id="sendMsg" rows="6"></textarea></label>
     <label class="check-line"><input type="checkbox" id="sendCopy" checked> Send me a copy</label>
-    <p class="hint">The invoice is attached as a PDF. When your client replies, it goes to your email.</p>
+    <p class="hint" id="sendHint">The PDF downloads and a new message opens with this text. Attach the PDF and press send.</p>
   </div>
   <div class="modal-foot">
     <button class="btn btn-white" id="sendCancel" type="button">Cancel</button>
-    <button class="btn btn-white" id="sendMailApp" type="button">Use my email app</button>
+    <button class="btn btn-white" id="sendShare" type="button" hidden>{I(ICONS["share"])} Share PDF</button>
+    <button class="btn btn-white" id="sendMailApp" type="button">Download PDF and open my email</button>
     <button class="btn btn-primary" id="sendNow" type="button">{ICON_SEND} Send invoice</button>
   </div>
 </dialog>
@@ -309,9 +373,9 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
   <div class="wrap">
     <h2 id="how-title">How it works</h2>
     <ol class="how">
-      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="8" width="38" height="52" rx="6" fill="#fff" stroke="#059669" stroke-width="2.2"/><path d="M22 20h18M22 28h22M22 36h12" stroke="#a7f3d0" stroke-width="4"/><rect x="30" y="44" width="16" height="6" rx="3" fill="#d1fae5"/><path d="m44 52 14-14 6 6-14 14-8 2z" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/><path d="m54 42 6 6" stroke="#059669" stroke-width="2.2"/></svg></span><b>Fill it in</b><span>Type your business, your client and each item straight onto the page. Totals work themselves out.</span></li>
-      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="16" width="30" height="40" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="2" transform="rotate(-8 23 36)"/><rect x="22" y="12" width="30" height="40" rx="5" fill="#fff" stroke="#059669" stroke-width="2.2"/><rect x="22" y="12" width="30" height="10" rx="5" fill="#059669"/><path d="M28 30h18M28 37h12" stroke="#a7f3d0" stroke-width="4"/><circle cx="54" cy="52" r="10" fill="#fff" stroke="#059669" stroke-width="2.2"/><circle cx="50" cy="50" r="2" fill="#059669" stroke="none"/><circle cx="57" cy="49" r="2" fill="#f59e0b" stroke="none"/><circle cx="54" cy="56" r="2" fill="#3b82f6" stroke="none"/></svg></span><b>Choose a look</b><span>Pick Classic, Modern or Minimal and a colour. Add your logo if you have one.</span></li>
-      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="10" width="34" height="46" rx="6" fill="#fff" stroke="#059669" stroke-width="2.2"/><path d="M18 22h18M18 30h14" stroke="#a7f3d0" stroke-width="4"/><path d="M27 36v12m0 0-5-5m5 5 5-5" stroke="#059669" stroke-width="2.4"/><path d="m40 40 24-10-8 26-6-9-10-7z" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/><path d="m50 47 14-17" stroke="#059669" stroke-width="2.2"/></svg></span><b>Download or send</b><span>Save the PDF, print it, or email it to your client with the PDF attached.</span></li>
+      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 132 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="15" width="58" height="76" rx="6" fill="#a7f3d0"/><rect x="28" y="9" width="58" height="76" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/><rect x="37" y="19" width="18" height="6" rx="2" fill="#059669"/><path d="M37 36h40M37 45h40M37 54h22" stroke="#cbd5e1" stroke-width="3"/><rect x="37" y="66" width="40" height="10" rx="3" fill="#0f172a"/><path d="M80 59 103 36l9 9-23 23-12 3z" fill="#fff"/><path d="M83 62 106 39l9 9-23 23-12 3z" fill="#fbbf24"/><path d="M80 59 103 36l9 9-23 23-12 3zM97 42l9 9M80 59l9 9" stroke="#0f172a" stroke-width="2"/></svg></span><b>Fill it in</b><span>Type your business, your client and each item straight onto the page. Totals work themselves out.</span></li>
+      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 132 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-9 46 52)"><rect x="22" y="17" width="50" height="66" rx="6" fill="#a7f3d0" stroke="#0f172a" stroke-width="2"/><path d="M30 30h16M30 41h30M30 50h30" stroke="#34d399" stroke-width="3"/></g><rect x="50" y="14" width="52" height="70" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/><path d="M51 21a6 6 0 0 1 6-6h38a6 6 0 0 1 6 6v11H51z" fill="#0f172a"/><path d="M58 23h14" stroke="#fff" stroke-width="3"/><path d="M58 44h36M58 53h36M58 62h20" stroke="#cbd5e1" stroke-width="3"/><circle cx="92" cy="82" r="10" fill="#059669" stroke="#0f172a" stroke-width="2"/><circle cx="107" cy="72" r="10" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/><circle cx="113" cy="89" r="10" fill="#fff" stroke="#0f172a" stroke-width="2"/></svg></span><b>Choose a look</b><span>Pick Classic, Modern or Minimal and a colour. Add your logo if you have one.</span></li>
+      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 132 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="21" width="52" height="68" rx="6" fill="#a7f3d0"/><rect x="20" y="15" width="52" height="68" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/><path d="M29 28h20M29 37h34" stroke="#cbd5e1" stroke-width="3"/><circle cx="46" cy="61" r="13" fill="#059669" stroke="#0f172a" stroke-width="2"/><path d="M46 54v13m0 0-5-5m5 5 5-5" stroke="#fff" stroke-width="2.4"/><path d="M78 67c5 7 11 10 18 10" stroke="#0f172a" stroke-width="2" stroke-dasharray="1 6"/><path d="M82 45 120 26 107 68l-9-13z" fill="#fff"/><path d="M85 48 123 29 110 71l-9-13z" fill="#fbbf24"/><path d="M82 45 120 26 107 68l-9-13zM98 55l22-29" stroke="#0f172a" stroke-width="2"/></svg></span><b>Download or send</b><span>Save the PDF, print it, or send it with Gmail, Outlook, WhatsApp or your own email app.</span></li>
     </ol>
   </div>
 </section>
@@ -320,19 +384,16 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
   <div class="wrap feat-wrap">
     <div>
       <h2 id="features-title">What's included</h2>
-      <p class="lede">Everything below is free. A few extras need a free account, because we save your work and send email for you.</p>
+      <p class="lede">Here is the bill for everything on this page. Two lines need a free account, because we keep your work for you.</p>
     </div>
-    <dl class="feat">
-      <div><dt><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="#d1fae5"/><path d="M14 3v5h5M12 11v6m0 0-2.5-2.5M12 17l2.5-2.5"/></svg></span>PDF download</dt><dd>A clean A4 or US Letter PDF with your logo. No watermark.</dd></div>
-      <div><dt><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="2" fill="#d1fae5"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2" fill="#d1fae5"/></svg></span>Three designs</dt><dd>Classic, Modern and Minimal, each in six colours.</dd></div>
-      <div><dt><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#d1fae5"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2.1 0 2.9 6 1.4 6 4.3 0 1.2-1.3 2.1-3 2.1-1.4 0-2.6-.6-3.1-1.6M12 6.5v11"/></svg></span>150+ currencies, 9 regions</dt><dd>Pick your region and the invoice follows local rules: VAT, GST, ABN, GSTIN or TRN, the right title and date format.</dd></div>
-      <div><dt><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9z" fill="#d1fae5"/><circle cx="8" cy="8" r="1.5"/><path d="m10 15 5-5"/></svg></span>Tax, discount, shipping</dt><dd>Name your own tax, give a percent or fixed discount, record part payments.</dd></div>
-      <div><dt><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z" fill="#d1fae5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>Quotes, receipts, credit notes, POs</dt><dd>Change the title at the top of the page and the PDF follows.</dd></div>
-      <div><dt><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#d1fae5"/><path d="M12 7v5l3 2"/></svg></span>Timesheet invoices</dt><dd>Add shifts with start, end and break. Hours work themselves out, night shifts too. <a href="/timesheet-invoice/">Try it</a></dd></div>
-      <div><dt><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" fill="#d1fae5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></span>Email to clients <em>free account</em></dt><dd>The PDF goes as an attachment, replies come to your inbox.</dd></div>
-      <div><dt><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5" fill="#d1fae5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2A6.5 6.5 0 0 1 21.5 20"/></svg></span>Saved invoices and clients <em>free account</em></dt><dd>Every invoice kept, clients ready to pick next time.</dd></div>
-      <div><dt><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="4" height="9" rx="1" fill="#d1fae5"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="17" rx="1" fill="#d1fae5"/></svg></span>Paid and overdue tracking <em>free account</em></dt><dd>See what's been invoiced, paid and still owed.</dd></div>
-    </dl>
+    <table class="bill">
+      <caption class="sr-only">What is included and what each part costs</caption>
+      <thead><tr><th scope="col"><div class="bill-item"><b>Item</b><span>What you get</span></div></th><th scope="col">Price</th></tr></thead>
+      <tbody>
+{bill_rows}
+      </tbody>
+      <tfoot><tr><th scope="row">Total due</th><td>$0.00</td></tr></tfoot>
+    </table>
   </div>
 </section>
 

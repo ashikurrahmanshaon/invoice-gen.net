@@ -121,7 +121,7 @@ _MI = {
     "book": '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M19 19v2H6"/>',
 }
 def _mi(u, n, d, ico):
-    return f'<a href="{u}" class="mm-item"><span class="mm-ico">{_svg(_MI[ico])}</span><span><b>{n}</b><small>{d}</small></span></a>'
+    return f'<a href="{u}" class="mm-item"><span class="mm-ico">{_svg(TOOL_ICONS.get(u) or _MI[ico])}</span><span><b>{n}</b><small>{d}</small></span></a>'
 def _ml(items):
     return "".join(f'<a href="{u}" class="mm-link">{n}</a>' for u, n in items)
 MENUS = {
@@ -141,7 +141,7 @@ MENUS = {
      ("/hourly-rate-calculator/", "Hourly rate calculator"), ("/profit-margin-calculator/", "Profit margin calculator")]) +
      '</div><div class="mm-col"><span class="mm-h">Helpers</span>' + _ml([
      ("/invoice-email-template/", "Invoice email generator"), ("/invoice-number-generator/", "Invoice number generator"),
-     ("/currency-converter/", "Currency converter")]) + '<a class="mm-all" href="/invoice-tools/">All tools →</a></div>'),
+     ("/currency-converter/", "Currency converter")]) + '<a class="mm-all" href="/invoice-tools/">All tools</a></div>'),
  "templates": ("/invoice-template/", "Templates", '<div class="mm-col mm-wide"><span class="mm-h">Free templates</span>' + "".join([
      _mi("/invoice-template/", "Online invoice template", "Fill it in here, download a PDF", "doc"),
      _mi("/invoice-template-word/", "Word template", "Editable .docx download", "word"),
@@ -156,7 +156,7 @@ MENUS = {
      '</div><div class="mm-col"><span class="mm-h">Getting paid</span>' + _ml([
      ("/payment-reminder/", "Payment reminder emails"), ("/invoice-number/", "How to number invoices"), ("/invoice-vs-receipt/", "Invoice vs receipt"),
      ("/blog/getting-paid-faster/", "Get paid faster"), ("/blog/tax-invoice/", "What is a tax invoice")]) +
-     '<a class="mm-all" href="/guides/">All guides →</a><a class="mm-all" href="/blog/">Blog →</a></div>'),
+     '<a class="mm-all" href="/guides/">All guides</a><a class="mm-all" href="/blog/">Blog</a></div>'),
 }
 def _menu_html(path):
     out = [f'<a href="/" class="nav-top"{" aria-current=\"page\"" if path == "/" else ""}>Invoice generator</a>']
@@ -283,7 +283,7 @@ FOOT_CTA = '''  <div class="wrap">
     <div class="foot-cta">
       <div>
         <h2>Make your next invoice in under a minute</h2>
-        <p>Free, no sign-up, no watermark. Download a polished PDF or email it straight to your client.</p>
+        <p>Free, no sign-up, no watermark. Download a polished PDF or send it with Gmail, Outlook or WhatsApp.</p>
       </div>
       <div class="foot-cta-btns">
         <a class="btn btn-white" href="/#create">Create an invoice</a>
@@ -389,9 +389,9 @@ ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 # ---------------------------------------------------------------- home
 FAQ = [
     ("Can I bill hours and shifts?", "Yes. Choose Timesheet invoice above the invoice. Add each shift with the date, work type, start, end and break, and the hours and total are worked out for you. The PDF includes the full timesheet."),
-    ("Is invoice-gen.net really free?", "Yes. Making invoices, downloading them as PDF and printing are free with no limit. A free account adds saved invoices, saved clients and sending invoices by email."),
-    ("Do I need an account to make an invoice?", "No. Fill in the invoice and press Download PDF. Your draft stays in your browser so you can come back to it. Create an account only when you want to save invoices or email them."),
-    ("How do I send an invoice by email?", "Log in, fill in the invoice and press Send by email. Add your client's email address and a short message. Your client receives the invoice as a PDF attachment, and their reply goes straight to your email."),
+    ("Is invoice-gen.net really free?", "Yes. Making invoices, downloading them as PDF, printing and sending them are free with no limit. A free account adds saved invoices, saved clients and payment tracking."),
+    ("Do I need an account to make an invoice?", "No. Fill in the invoice and press Download PDF. Your draft stays in this browser tab while you work. Create an account only when you want your invoices and clients kept for next time."),
+    ("How do I send an invoice by email?", "Press Send by email and check the message that is written for you. Choose Gmail, Outlook, Yahoo Mail, your own email app or WhatsApp: the PDF downloads and a new message opens, ready to send. Attach the PDF and press send. It goes from your own address, so replies come to you. On a phone, Share PDF hands the invoice straight to the app you choose."),
     ("Which currencies can I use?", "150+ currencies including US Dollar, Euro, British Pound, Canadian Dollar, Australian Dollar, Swiss Franc, Japanese Yen and Indian Rupee. Amounts are formatted correctly for the currency you pick."),
     ("Can I add my logo, tax and discounts?", "Yes. Add your logo, a tax or VAT rate, a percentage or fixed discount, shipping, and any amount already paid. The balance due updates as you type."),
     ("Is my invoice data private?", "Without an account, your invoice never leaves your browser. With an account, invoices are stored in a secured database where only you can read them. We don't sell or share your data."),
@@ -405,7 +405,7 @@ app_ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "
 howto_ld = {"@context": "https://schema.org", "@type": "HowTo", "name": "How to make an invoice online", "step": [
     {"@type": "HowToStep", "name": "Fill in the invoice", "text": "Type your business details, your client and each item straight onto the invoice."},
     {"@type": "HowToStep", "name": "Check the totals", "text": "Add tax, discount or shipping. Totals and balance due update as you type."},
-    {"@type": "HowToStep", "name": "Download or send", "text": "Download a PDF, print it, or email it to your client with one click."}]}
+    {"@type": "HowToStep", "name": "Download or send", "text": "Download a PDF, print it, or send it with Gmail, Outlook, WhatsApp or your own email app."}]}
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import home_section
@@ -475,7 +475,7 @@ tool_page("/timesheet-invoice/", "Invoice",
     [("How are the hours worked out?", "Hours are the time from start to end, minus the break. If the end time is earlier than the start, the shift ran past midnight and the hours are counted correctly. You can also type the hours yourself."),
      ("Can I add my logo?", "Yes. Tap Add your logo at the top of the invoice. It appears on the PDF above your name."),
      ("Who is this for?", "Anyone paid by the hour: kitchen and restaurant staff, house and cleaning help, bar and event staff, carers, tutors and freelancers who track time."),
-     ("Is it free?", "Yes. Creating and downloading timesheet invoices is free, with no watermark and no sign-up. A free account saves your invoices and lets you email them.")],
+     ("Is it free?", "Yes. Creating and downloading timesheet invoices is free, with no watermark and no sign-up. A free account saves your invoices and clients.")],
     mode="timesheet")
 
 tool_page("/quote-generator/", "Quotation",
@@ -491,7 +491,7 @@ tool_page("/quote-generator/", "Quotation",
         ("Terms", "Deposit, payment schedule and what is not included."),
         ("Next step", "Tell the client how to accept, for example by replying to the email.")]),
     [("What is the difference between a quote and an invoice?", "A quote is the price you offer before the work starts. An invoice asks for payment after the client has agreed and the work or delivery is done. When a quote is accepted, change the title to Invoice and send it as your bill."),
-     ("Is this quote generator free?", "Yes. Creating, downloading and printing quotes is free with no limit and no watermark. A free account lets you save quotes and email them to clients."),
+     ("Is this quote generator free?", "Yes. Creating, downloading and printing quotes is free with no limit and no watermark. A free account lets you save quotes and keep a client list."),
      ("How long should a quote be valid?", "Most businesses use 14 or 30 days. Set the Valid until date on the quote so the client knows when the price may change."),
      ("Can I turn a quote into an invoice?", "Yes. Open the quote, change the title at the top from Quotation to Invoice, update the dates and download or send it again.")])
 
@@ -510,7 +510,7 @@ tool_page("/receipt-generator/", "Receipt",
     [("What is the difference between a receipt and an invoice?", "An invoice asks for payment. A receipt confirms that payment has been received. Many businesses send an invoice first and a receipt once the client pays."),
      ("How do I show that the receipt is paid?", "Receipts are marked as paid automatically. The amount paid matches the total, the balance shows zero and the PDF gets a Paid stamp. For a part payment, change the amount paid."),
      ("Is the receipt generator free?", "Yes, it's free with no limit and no watermark. You don't need an account to download or print receipts."),
-     ("Can I email a receipt?", "Yes. With a free account, press Send by email and your customer receives the receipt as a PDF attachment.")])
+     ("Can I email a receipt?", "Yes. Press Send by email and choose Gmail, Outlook, Yahoo Mail, your own email app or WhatsApp. The receipt downloads as a PDF and a message opens, ready to send. Attach the PDF and press send.")])
 
 tool_page("/proforma-invoice/", "Proforma Invoice",
     "Proforma Invoice Generator: Free Proforma Invoice PDF",
@@ -554,7 +554,7 @@ tool_page("/contractor-invoice/", "Invoice",
     "Contractor Invoice Template: Labour and Materials (Free PDF)",
     "Create a contractor invoice with labour, materials, deposits and tax. Free template for builders, electricians, plumbers and handymen. Download the PDF or email it.",
     "Free Contractor Invoice Template",
-    "Bill a job the way clients expect: labour and materials on separate lines, the deposit taken off, and the balance clear. Download the PDF or email it from the site.",
+    "Bill a job the way clients expect: labour and materials on separate lines, the deposit taken off, and the balance clear. Download the PDF or send it by email.",
     ("How to invoice a contracting job", "Clients compare your invoice with the quote. Keep the same structure so it is easy to approve.", [
         ("Job address", "Add the site address in the client details or the notes, so the invoice matches the job."),
         ("Labour", "One line per trade or stage, with hours or days and your rate."),
@@ -638,7 +638,7 @@ tool_page("/commercial-invoice-generator/", "Commercial Invoice",
 
 tool_page("/consulting-invoice/", "Invoice",
     "Consulting Invoice Template: Hourly and Retainer Billing (Free)",
-    "Create a consulting invoice for hourly work, day rates or retainers. Free template with tax, 150+ currencies and PDF download. Email it to your client in one click.",
+    "Create a consulting invoice for hourly work, day rates or retainers. Free template with tax, 150+ currencies and PDF download. Send it by email or WhatsApp.",
     "Free Consulting Invoice Template",
     "Bill hours, days or a monthly retainer. Describe the work clearly, set your rate and currency, then download a polished PDF or email it to your client.",
     ("How consultants usually bill", "Pick the model you agreed with the client and keep it the same on every invoice.", [
@@ -688,7 +688,7 @@ tool_page("/self-employed-invoice/", "Invoice",
      ("How do I number my invoices?", "Use a simple sequence and never reuse a number. invoice-gen.net counts up for you automatically."),
      ("Is it free?", "Yes. Free to make, download and print, with no watermark.")])
 
-page("/login/", "Log in or sign up | invoice-gen.net", "Log in to invoice-gen.net to save invoices and clients and email invoices to your clients.",
+page("/login/", "Log in or sign up | invoice-gen.net", "Log in to invoice-gen.net to keep your invoices and clients and see what has been paid.",
      LOGIN, f'<script src="/assets/js/invoice.js?v={V}" defer></script>\n<script src="/assets/js/auth.js?v={V}" defer></script>\n', noindex=True, cta=False)
 
 # ---------------------------------------------------------------- dashboard
@@ -871,7 +871,7 @@ tool_page("/freelance-invoice/", "Invoice",
     "Freelance Invoice Generator: Free Template for Freelancers (PDF)",
     "Free freelance invoice generator for hourly or project work. Bill clients abroad in their currency, add your payment details and download a PDF or email it.",
     "Freelance Invoice Generator",
-    "Bill hourly or by the project, in your client's currency. Add your payment details once, then download a clean PDF or email it straight to your client.",
+    "Bill hourly or by the project, in your client's currency. Add your payment details once, then download a clean PDF or send it with Gmail, Outlook or WhatsApp.",
     ("How freelancers usually invoice", "Agree how you will bill before you start, and keep it the same on every invoice.", [
         ("Hourly", "Hours as the quantity and your hourly rate. Write the period, like Website updates, 1 to 15 March."),
         ("Per project", "One line per milestone or deliverable with quantity 1."),
@@ -984,7 +984,7 @@ article("/payment-reminder/", "Payment Reminder Email Templates for Unpaid Invoi
     <li>Keep it short and friendly. Assume it was an oversight.</li>
     <li>Always include the invoice number, amount and due date.</li>
     <li>Attach the invoice PDF again.</li>
-    <li>With a free account, your dashboard shows which invoices are overdue, and you can resend them in one click.</li>
+    <li>With a free account, your dashboard shows which invoices are overdue, so you know which ones to chase.</li>
   </ul>
 ''' + faq_html(PR_FAQ) + CTA, ld=[faq_ld(PR_FAQ)])
 
@@ -1014,7 +1014,7 @@ article("/about/", "About invoice-gen.net: Free Invoices for Small Businesses", 
     <div><b>Your data stays yours</b><span>Without an account, invoices never leave your browser. With one, only you can see them.</span></div>
   </div>
   <h2>Free account</h2>
-  <p>A free account adds saved invoices, a client list, paid and overdue tracking, and sending invoices to clients by email with the PDF attached.</p>
+  <p>A free account adds saved invoices, a client list, and paid and overdue tracking. Sending works without an account: Gmail, Outlook, Yahoo Mail, WhatsApp or your own email app opens with the message written.</p>
   <h2>Get in touch</h2>
   <p>Questions or ideas for the next feature? <a href="/contact/">Contact us</a>.</p>
 ''' + CTA)
@@ -1031,15 +1031,16 @@ article("/contact/", "Contact invoice-gen.net: Support for the Free Invoice Gene
   <p>Most questions are answered in the <a href="/#faq">FAQ</a> and the <a href="/how-to-make-an-invoice/">invoice guide</a>.</p>''')
 
 article("/privacy/", "Privacy Policy | invoice-gen.net", "How invoice-gen.net collects, uses and protects your information, including invoices, client details and account data.",
-        "Privacy policy", "Privacy policy", '''  <p><em>Last updated: 2 December 2026</em></p>
+        "Privacy policy", "Privacy policy", '''  <p><em>Last updated: 23 December 2026</em></p>
   <h2>Without an account</h2>
   <p>Invoices you make without an account stay in your browser tab and are cleared when you close it. They are not sent to our servers. PDFs are created in your browser.</p>
   <h2>With an account</h2>
   <p>We store your email address, your invoices, clients and business details so you can use them again. Data is stored with Supabase and protected so that only your account can read it. Passwords are stored encrypted (hashed); we cannot see them. We do not sell your data.</p>
-  <h2>Emailing invoices</h2>
-  <p>When you send an invoice by email, we pass the recipient's address, your message and the PDF to our email provider (Resend) to deliver it. We keep a record of the send (time and recipient) to prevent abuse.</p>
+  <h2>Sending invoices</h2>
+  <p>Send by email opens your own mail service or app (Gmail, Outlook, Yahoo Mail, WhatsApp, or the email app on your device) with the message filled in. The PDF is saved to your device for you to attach. The message and the PDF go from your browser to the service you chose; they are not sent to our servers. On phones, Share PDF hands the file to the app you pick in the same way.</p>
+  <p>Sending from invoice-gen.net itself is not switched on at the moment. If we switch it on, we will pass the recipient's address, your message and the PDF to our email provider (Resend) to deliver it, and keep a record of the send (time and recipient) to prevent abuse.</p>
   <h2>Cookies and analytics</h2>
-  <p>We use browser storage to keep you logged in and to keep your draft.</p>
+  <p>We use browser storage to keep you logged in, to keep your draft while the tab is open, and to remember small choices on this device: your invoice numbering, the business details you ask us to reuse, and the service you last sent with.</p>
   <p>We use Google Analytics (through Google Tag Manager) to count visits and see which pages are useful. It sets cookies and sends Google your approximate location, device and the pages you open. It never sees what you type into an invoice. Visitors in the EEA, the UK and Switzerland are asked first, and analytics stays off unless they accept. We do not run ads, and advertising cookies are off for everyone.</p>
   <p><a href="#" data-cookie-settings>Change your cookie choice</a>. You can also block analytics with the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google Analytics opt-out add-on</a>.</p>
   <h2>Your choices</h2>
@@ -1332,7 +1333,7 @@ _groups = [("Free generators", [u for u, n, d in TOOLS] + ["/invoice-tools/", "/
            ("Guides", ["/how-to-make-an-invoice/", "/invoice-vs-receipt/", "/payment-terms/", "/payment-reminder/", "/guides/"] + [x[0] for x in seo_pages.GUIDE_PAGES]),
            ("About", ["/about/", "/contact/", "/privacy/", "/terms/"])]
 with open(os.path.join(ROOT, "llms.txt"), "w", encoding="utf-8") as f:
-    f.write("# invoice-gen.net\n\n> Free online invoice generator. Make invoices, quotes, receipts, estimates and proforma invoices in the browser and download a PDF, with no sign-up and no watermark. 150+ currencies, tax and VAT, discounts, logos, and invoice styles for the US, UK, EU, Canada, Australia, Japan, Asia, the Middle East and more. A free account adds saved invoices, saved clients, a payments dashboard and emailing invoices.\n\n")
+    f.write("# invoice-gen.net\n\n> Free online invoice generator. Make invoices, quotes, receipts, estimates and proforma invoices in the browser and download a PDF, with no sign-up and no watermark. 150+ currencies, tax and VAT, discounts, logos, and invoice styles for the US, UK, EU, Canada, Australia, Japan, Asia, the Middle East and more. Invoices can be sent with Gmail, Outlook, Yahoo Mail, WhatsApp or any email app. A free account adds saved invoices, saved clients and a payments dashboard.\n\n")
     seen = set()
     for g, urls in _groups:
         f.write(f"## {g}\n\n")

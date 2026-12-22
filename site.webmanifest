@@ -9,8 +9,73 @@
   "background_color": "#ffffff",
   "theme_color": "#059669",
   "icons": [
-    { "src": "/assets/img/icon-192.png?v=23", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/assets/img/icon-512.png?v=23", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/assets/img/icon-maskable-512.png?v=23", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/assets/img/icon-192.png?v=23",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/img/icon-512.png?v=23",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/img/icon-maskable-512.png?v=23",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New invoice",
+      "short_name": "Invoice",
+      "url": "/?new=1",
+      "icons": [
+        {
+          "src": "/assets/img/icon-192.png?v=23",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "New quote",
+      "short_name": "Quote",
+      "url": "/quote-generator/?new=1",
+      "icons": [
+        {
+          "src": "/assets/img/icon-192.png?v=23",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "New receipt",
+      "short_name": "Receipt",
+      "url": "/receipt-generator/?new=1",
+      "icons": [
+        {
+          "src": "/assets/img/icon-192.png?v=23",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "My invoices",
+      "short_name": "Dashboard",
+      "url": "/dashboard/",
+      "icons": [
+        {
+          "src": "/assets/img/icon-192.png?v=23",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

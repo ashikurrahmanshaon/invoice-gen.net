@@ -17,7 +17,7 @@
 <meta property="og:title" content="Invoice editor | invoice-gen.net">
 <meta property="og:description" content="Create and edit invoices in your invoice-gen.net account.">
 <meta property="og:url" content="https://invoice-gen.net/app/">
-<meta property="og:image" content="https://invoice-gen.net/assets/img/og-image.png?v=83d9946b">
+<meta property="og:image" content="https://invoice-gen.net/assets/img/og-image.png?v=91014cfb">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="Invoice editor | invoice-gen.net">
 <meta property="og:image:width" content="1200">
@@ -25,23 +25,23 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Invoice editor | invoice-gen.net">
 <meta name="twitter:description" content="Create and edit invoices in your invoice-gen.net account.">
-<meta name="twitter:image" content="https://invoice-gen.net/assets/img/og-image.png?v=83d9946b">
+<meta name="twitter:image" content="https://invoice-gen.net/assets/img/og-image.png?v=91014cfb">
 <meta name="twitter:image:alt" content="Invoice editor | invoice-gen.net">
-<link rel="icon" href="/favicon.ico?v=83d9946b" sizes="48x48">
-<link rel="icon" href="/favicon.svg?v=83d9946b" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png?v=83d9946b" sizes="32x32" type="image/png">
-<link rel="icon" href="/assets/img/favicon-16.png?v=83d9946b" sizes="16x16" type="image/png">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=83d9946b">
-<link rel="mask-icon" href="/assets/brand/safari-pinned-tab.svg?v=83d9946b" color="#059669">
-<link rel="manifest" href="/site.webmanifest?v=83d9946b">
+<link rel="icon" href="/favicon.ico?v=91014cfb" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=91014cfb" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=91014cfb" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/img/favicon-16.png?v=91014cfb" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=91014cfb">
+<link rel="mask-icon" href="/assets/brand/safari-pinned-tab.svg?v=91014cfb" color="#059669">
+<link rel="manifest" href="/site.webmanifest?v=91014cfb">
 <meta name="application-name" content="invoice-gen.net">
 <meta name="apple-mobile-web-app-title" content="invoice-gen.net">
 <meta name="msapplication-TileColor" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
 <link rel="preload" href="/assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/style.min.css?v=83d9946b">
+<link rel="stylesheet" href="/assets/css/style.min.css?v=91014cfb">
 <script>(function(d){d.classList.add("js");try{for(var i=0;i<localStorage.length;i++){if(/^sb-.+-auth-token$/.test(localStorage.key(i))){d.classList.add("has-session");break;}}}catch(e){}})(document.documentElement);</script>
-<script src="/assets/js/consent.js?v=83d9946b" defer></script>
+<script src="/assets/js/consent.js?v=91014cfb" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "invoice-gen.net", "alternateName": ["InvoiceGen", "invoice-gen", "Invoice Gen", "Invoice Generator"], "url": "https://invoice-gen.net/", "inLanguage": "en", "publisher": {"@id": "https://invoice-gen.net/#org"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://invoice-gen.net/#org", "name": "invoice-gen.net", "url": "https://invoice-gen.net/", "logo": {"@type": "ImageObject", "url": "https://invoice-gen.net/assets/img/icon-512.png", "width": 512, "height": 512}, "email": "support@invoice-gen.net", "description": "Free online invoice generator: invoices, quotes, receipts, estimates and proforma invoices as PDF."}</script>
 <script>if(!document.documentElement.classList.contains("has-session"))location.replace("/login/?next="+encodeURIComponent(location.pathname+location.search+location.hash));</script>
@@ -82,6 +82,7 @@
 <section class="gen" id="create" aria-labelledby="wsTitle" data-doc="Invoice">
   <div class="wrap gen-grid">
     <div class="sheet-col">
+      <div class="doc-switch" id="docSwitch" role="group" aria-label="Document type"><button type="button" class="chip" data-doc="invoice" aria-pressed="true">Invoice</button><button type="button" class="chip" data-doc="quote" aria-pressed="false">Quote</button><button type="button" class="chip" data-doc="estimate" aria-pressed="false">Estimate</button><button type="button" class="chip" data-doc="receipt" aria-pressed="false">Receipt</button><button type="button" class="chip" data-doc="proforma" aria-pressed="false" aria-label="Proforma invoice" title="Proforma invoice">Proforma</button><button type="button" class="chip" data-doc="credit" aria-pressed="false">Credit note</button><button type="button" class="chip" data-doc="po" aria-pressed="false">Purchase order</button><button type="button" class="chip" data-doc="commercial" aria-pressed="false" aria-label="Commercial invoice" title="Commercial invoice">Commercial</button></div>
       <div class="mode-switch" id="modeSwitch" role="group" aria-label="Invoice type">
         <button type="button" data-mode="standard" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span><b>Standard invoice</b><small>Items, quantity and price</small></span></button>
         <button type="button" data-mode="timesheet" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Timesheet invoice</b><small>Shifts, start and end, hours</small></span></button>
@@ -291,6 +292,7 @@
       <a class="btn btn-primary btn-lg btn-block" id="readySave" href="#" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg> Save PDF</a>
       <a class="btn btn-white btn-block" id="readyOpen" href="#" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg> Open PDF</a>
       <button class="btn btn-white btn-block" id="readyShare" type="button" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Share or save to Files</button>
+      <a class="btn btn-white btn-block" id="readyNext" href="#" rel="noopener" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg> <span id="readyNextText">Open my email</span></a>
     </div>
     <p class="hint ready-hint" id="readyHint">On iPhone, tap Share, then Save to Files.</p>
   </div>
@@ -299,18 +301,30 @@
 
 <dialog class="modal" id="sendModal" aria-labelledby="sendTitle">
   <div class="modal-body">
-    <h2 id="sendTitle">Email this invoice</h2>
+    <h2 id="sendTitle">Send this invoice</h2>
     <p class="form-msg err" id="sendErr" hidden></p>
+    <p class="form-msg info" id="sendBlocked" hidden>The PDF is downloaded, but your browser stopped the new tab. <a id="sendBlockedLink" href="#" target="_blank" rel="noopener">Open Gmail</a></p>
     <p class="form-msg ok" id="sendLoginNote" hidden><a id="sendLoginLink" href="/login/?signup=1&amp;next=%2F">Create a free account</a> to send from invoice-gen.net. Your invoice stays here while you sign up. Or use your own email app below.</p>
-    <label class="f"><span class="f-label">Client's email</span><input class="in" id="sendTo" type="email" autocomplete="off" placeholder="client@company.com"></label>
-    <label class="f"><span class="f-label">Subject</span><input class="in" id="sendSubject"></label>
+    <label class="f" id="sendViaWrap"><span class="f-label">Send with</span>
+      <select class="in" id="sendVia">
+        <option value="gmail">Gmail</option>
+        <option value="outlook">Outlook.com or Hotmail</option>
+        <option value="office">Outlook for work or school</option>
+        <option value="yahoo">Yahoo Mail</option>
+        <option value="app">My email app</option>
+        <option value="whatsapp">WhatsApp</option>
+      </select>
+    </label>
+    <label class="f" id="sendToWrap"><span class="f-label">Client's email</span><input class="in" id="sendTo" type="email" autocomplete="off" placeholder="client@company.com"></label>
+    <label class="f" id="sendSubjectWrap"><span class="f-label">Subject</span><input class="in" id="sendSubject"></label>
     <label class="f"><span class="f-label">Message</span><textarea class="in" id="sendMsg" rows="6"></textarea></label>
     <label class="check-line"><input type="checkbox" id="sendCopy" checked> Send me a copy</label>
-    <p class="hint">The invoice is attached as a PDF. When your client replies, it goes to your email.</p>
+    <p class="hint" id="sendHint">The PDF downloads and a new message opens with this text. Attach the PDF and press send.</p>
   </div>
   <div class="modal-foot">
     <button class="btn btn-white" id="sendCancel" type="button">Cancel</button>
-    <button class="btn btn-white" id="sendMailApp" type="button">Use my email app</button>
+    <button class="btn btn-white" id="sendShare" type="button" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Share PDF</button>
+    <button class="btn btn-white" id="sendMailApp" type="button">Download PDF and open my email</button>
     <button class="btn btn-primary" id="sendNow" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg> Send invoice</button>
   </div>
 </dialog>
@@ -320,11 +334,11 @@
   </div>
 </div>
 </main>
-<script src="/assets/js/config.js?v=83d9946b" defer></script>
-<script src="/assets/js/core.js?v=83d9946b" defer></script>
-<script src="/assets/js/motion.js?v=83d9946b" defer></script>
-<script src="/assets/js/invoice.js?v=83d9946b" defer></script>
-<script src="/assets/js/pdf.js?v=83d9946b" defer></script>
-<script src="/assets/js/app.js?v=83d9946b" defer></script>
+<script src="/assets/js/config.js?v=91014cfb" defer></script>
+<script src="/assets/js/core.js?v=91014cfb" defer></script>
+<script src="/assets/js/motion.js?v=91014cfb" defer></script>
+<script src="/assets/js/invoice.js?v=91014cfb" defer></script>
+<script src="/assets/js/pdf.js?v=91014cfb" defer></script>
+<script src="/assets/js/app.js?v=91014cfb" defer></script>
 </body>
 </html>

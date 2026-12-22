@@ -51,7 +51,7 @@ def login_markup():
     <h2>Every invoice saved. Every payment tracked.</h2>
     <ul>
       <li>{I(ICONS["check"])} A dashboard of paid, outstanding and overdue</li>
-      <li>{I(ICONS["check"])} Email invoices with the PDF attached</li>
+      <li>{I(ICONS["check"])} Invoices saved as you work, on any device</li>
       <li>{I(ICONS["check"])} Saved clients and business details</li>
       <li>{I(ICONS["check"])} Free, with no card needed</li>
     </ul>

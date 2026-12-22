@@ -1,6 +1,6 @@
 # invoice-gen.net
 
-> Free online invoice generator. Make invoices, quotes, receipts, estimates and proforma invoices in the browser and download a PDF, with no sign-up and no watermark. 150+ currencies, tax and VAT, discounts, logos, and invoice styles for the US, UK, EU, Canada, Australia, Japan, Asia, the Middle East and more. A free account adds saved invoices, saved clients, a payments dashboard and emailing invoices.
+> Free online invoice generator. Make invoices, quotes, receipts, estimates and proforma invoices in the browser and download a PDF, with no sign-up and no watermark. 150+ currencies, tax and VAT, discounts, logos, and invoice styles for the US, UK, EU, Canada, Australia, Japan, Asia, the Middle East and more. Invoices can be sent with Gmail, Outlook, Yahoo Mail, WhatsApp or any email app. A free account adds saved invoices, saved clients and a payments dashboard.
 
 ## Free generators
 
@@ -20,7 +20,7 @@
 
 - [Contractor Invoice Template: Labour and Materials (Free PDF)](https://invoice-gen.net/contractor-invoice/): Create a contractor invoice with labour, materials, deposits and tax. Free template for builders, electricians, plumbers and handymen.
 - [Free Cleaning Invoice Template: Bill Hours and Visits](https://invoice-gen.net/cleaning-invoice/): Make a cleaning invoice in minutes. Add each visit's start and end time and the hours and total are worked out for you. For house and office cleaners. Free PDF.
-- [Consulting Invoice Template: Hourly and Retainer Billing (Free)](https://invoice-gen.net/consulting-invoice/): Create a consulting invoice for hourly work, day rates or retainers. Free template with tax, 150+ currencies and PDF download.
+- [Consulting Invoice Template: Hourly and Retainer Billing (Free)](https://invoice-gen.net/consulting-invoice/): Create a consulting invoice for hourly work, day rates or retainers. Free template with tax, 150+ currencies and PDF download. Send it by email or WhatsApp.
 - [Photography Invoice Template: Shoots, Editing, Prints (Free)](https://invoice-gen.net/photography-invoice/): Make a photography invoice for shoots, editing, prints and travel. Free template with your logo, deposits and PDF download.
 - [Self-Employed Invoice Template: Free, Blank & Printable (PDF)](https://invoice-gen.net/self-employed-invoice/): Free self-employed invoice template for sole traders and freelancers in the UK, US and worldwide.
 - [Freelance Invoice Generator: Free Template for Freelancers (PDF)](https://invoice-gen.net/freelance-invoice/): Free freelance invoice generator for hourly or project work. Bill clients abroad in their currency, add your payment details and download a PDF or email it.

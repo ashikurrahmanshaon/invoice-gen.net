@@ -81,7 +81,7 @@ dict(slug="when-to-send-invoice", date="2026-06-08",
 <h2>Agree it before you start</h2>
 <p>Put the billing schedule in your quote or contract: when you will invoice, the payment terms and how to pay. Then the invoice is no surprise.</p>
 <h2>Make it easy to pay</h2>
-<p>Send the PDF by email, with the amount and due date in the message, and include your bank details or a payment link. The <a href="/">invoice generator</a> can email the invoice straight to your client.</p>""" + GEN,
+<p>Send the PDF by email, with the amount and due date in the message, and include your bank details or a payment link. The <a href="/">invoice generator</a> writes the email for you and opens it in Gmail, Outlook or your own email app.</p>""" + GEN,
  faq=[("Should I send the invoice before or after the work?", "After for most one-off jobs; before (or with a deposit) for new clients, products and bookings."),
       ("How soon after finishing should I invoice?", "The same day or the next working day. The sooner it arrives, the sooner it is paid."),
       ("Can I invoice before the work is finished?", "Yes, for agreed deposits or milestones. Say clearly what the invoice covers.")],
