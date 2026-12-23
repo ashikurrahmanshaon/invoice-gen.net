@@ -6,6 +6,10 @@ import re
 import json, os, sys, html
 
 ROOT = sys.argv[1]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import page_dates as PD
+PAGE_DATES = PD.load()   # what each page said last time it was built
+SEEN_DATES = {}          # what each page says in this build
 SITE = "https://invoice-gen.net"
 # Your social media pages. Paste each full link here once the page exists, e.g.
 # "https://www.facebook.com/invoicegen", "https://x.com/invoicegen", "https://www.linkedin.com/company/invoice-gen"
@@ -375,6 +379,7 @@ def page(path, title, desc, main, scripts="", ld=None, noindex=False, chrome=Tru
         h = h.replace("</head>", '<link rel="preconnect" href="https://qmzwikvsmvdzirurzkxb.supabase.co" crossorigin>\n<link rel="preload" href="/assets/vendor/supabase.js?v=2.45.4" as="script">\n</head>', 1)
     html = h + '<main id="main">\n' + main + "\n</main>\n" + (FOOT.replace("<!--CTA-->", FOOT_CTA if cta else "") if chrome else "") + BASE_JS + scripts + "</body>\n</html>\n"
     html = _btn_icons(html)
+    html = PD.stamp(path, html, PAGE_DATES, SEEN_DATES)
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
     if path.endswith(".html"):
         out = os.path.join(ROOT, path.strip("/"))
@@ -716,7 +721,6 @@ page("/app/", "Invoice editor | invoice-gen.net", "Create and edit invoices in y
 
 # ---------------------------------------------------------------- articles
 import datetime
-TODAY = datetime.date.today().isoformat()
 def _head_cta(body):
     """Pages that end with a call to action also get it under the heading, so visitors from search can start at once."""
     m = re.search(r'<div class="cta-box">.*?<a class="btn btn-primary" href="([^"]+)">(.*?)</a>', body, re.S)
@@ -771,8 +775,7 @@ def article(path, title, desc, h1, crumbs_name, body, ld=None):
         body, toc = _toc(body)
     words = len(re.sub(r"<[^>]+>", " ", body).split())
     mins = max(2, round(words / 220))
-    d = datetime.date.fromisoformat(TODAY)
-    meta = "" if plain else f'\n    <p class="art-meta"><span>By the invoice-gen.net team</span><span>Updated {d.day} {d.strftime("%b %Y")}</span><span>{mins} min read</span></p>'
+    meta = "" if plain else f'\n    <p class="art-meta"><span>By the invoice-gen.net team</span><span>Updated <time datetime="{PD.MOD_ISO}">{PD.MOD_SHORT}</time></span><span>{mins} min read</span></p>'
     lede = "" if plain else f'\n    <p class="lede">{html.escape(desc)}</p>'
     side = ""
     if toc:
@@ -795,7 +798,7 @@ def article(path, title, desc, h1, crumbs_name, body, ld=None):
 {side}
 </div>'''
     art_ld = {"@context": "https://schema.org", "@type": "Article", "headline": h1, "description": desc,
-              "mainEntityOfPage": SITE + path, "datePublished": "2026-10-01", "dateModified": TODAY,
+              "mainEntityOfPage": SITE + path, "datePublished": PD.PUB_ISO, "dateModified": PD.MOD_ISO,
               "author": {"@type": "Organization", "name": "invoice-gen.net", "url": SITE + "/"},
               "publisher": {"@type": "Organization", "name": "invoice-gen.net", "logo": {"@type": "ImageObject", "url": SITE + "/assets/img/icon-512.png"}},
               "image": og_image(path)}
@@ -1233,7 +1236,7 @@ def blog_post(b):
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": x}} for q, x in b["faq"]]}
     art = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": b["h1"], "description": b["desc"],
-           "mainEntityOfPage": SITE + path, "datePublished": b["date"], "dateModified": TODAY, "image": og_image(path),
+           "mainEntityOfPage": SITE + path, "datePublished": b["date"], "dateModified": PD.MOD_ISO, "image": og_image(path),
            "author": {"@type": "Organization", "name": "invoice-gen.net", "url": SITE + "/"},
            "publisher": {"@type": "Organization", "name": "invoice-gen.net", "logo": {"@type": "ImageObject", "url": SITE + "/assets/img/icon-512.png"}}}
     crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -1254,7 +1257,7 @@ def blog_post(b):
     <p class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / {b["h1"]}</p>
     <h1>{b["h1"]}</h1>
     <p class="lede">{html.escape(b["desc"])}</p>
-    <p class="art-meta"><span>By the invoice-gen.net team</span><span>Updated <time datetime="{TODAY}">{_pretty(TODAY)}</time></span><span>{mins} min read</span></p>
+    <p class="art-meta"><span>By the invoice-gen.net team</span><span>Updated <time datetime="{PD.MOD_ISO}">{PD.MOD_LONG}</time></span><span>{mins} min read</span></p>
   </div>
 </section>
 <div class="art-wrap{' has-side' if side else ''}">
@@ -1302,7 +1305,6 @@ page("/404.html", "Page not found | invoice-gen.net", "This page doesn't exist."
 
 # ---------------------------------------------------------------- sitemap
 import datetime
-TODAY = datetime.date.today().isoformat()
 SITEMAP = [("/", "weekly", "1.0")] + [(u, "monthly", "0.9") for u, n, d in TOOLS if u != "/"] + [
     ("/invoice-tools/", "monthly", "0.8"), ("/invoice-template/", "monthly", "0.8"), ("/how-to-make-an-invoice/", "monthly", "0.8"),
     ("/freelance-invoice/", "monthly", "0.8")] + [(u, "monthly", "0.8") for u, n in INDUSTRY if u != "/freelance-invoice/"] + [
@@ -1316,9 +1318,10 @@ with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
     for u, c, pr in SITEMAP:
         img = og_image(u)
         im = f"<image:image><image:loc>{img}</image:loc></image:image>" if "/assets/og/" in img else ""
-        f.write(f"  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{c}</changefreq><priority>{pr}</priority>{im}</url>\n")
+        f.write(f"  <url><loc>{SITE}{u}</loc><lastmod>{SEEN_DATES[u]['date']}</lastmod><changefreq>{c}</changefreq><priority>{pr}</priority>{im}</url>\n")
     f.write("</urlset>\n")
 print("wrote sitemap.xml")
+print("page dates", "updated" if PD.save(SEEN_DATES) else "unchanged", "|", sum(1 for v in SEEN_DATES.values() if v["date"] == PD.TODAY), "of", len(SEEN_DATES), "pages changed today")
 
 # ---------------------------------------------------------------- llms.txt (for AI answer engines: ChatGPT, Perplexity, Gemini, Claude)
 import re as _re2, html as _html

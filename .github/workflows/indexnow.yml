@@ -1,5 +1,5 @@
 # Tells Bing, Yandex, Seznam, Naver (and through Bing: ChatGPT search, Copilot, DuckDuckGo)
-# that the site's pages changed, so they crawl them fast.
+# which pages changed, so they crawl them fast.
 # Runs: by itself 20 minutes after each push (time to press Deploy in Hostinger),
 # every Monday, or any time from GitHub -> Actions -> "Ping search engines" -> Run workflow.
 name: Ping search engines
@@ -17,11 +17,24 @@ jobs:
       - name: Wait for the Hostinger deploy
         if: github.event_name == 'push'
         run: sleep 1200
-      - name: Send every page in the sitemap to IndexNow
+      - name: Send the changed pages to IndexNow
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
           KEY=23b85a06a6d650453de5faeea5989b1f
-          URLS=$(grep -o '<loc>[^<]*</loc>' sitemap.xml | sed 's#</\?loc>##g' | python3 -c 'import sys,json;print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
-          BODY=$(python3 -c "import json,sys;print(json.dumps({'host':'invoice-gen.net','key':'$KEY','keyLocation':'https://invoice-gen.net/$KEY.txt','urlList':json.loads(sys.argv[1])}))" "$URLS")
+          python3 - > urls.json <<'PY'
+          import re, json, os, datetime
+          rows = re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", open("sitemap.xml", encoding="utf-8").read())
+          # After a push: only pages whose own content changed today or yesterday (the sitemap's lastmod is the
+          # real change date, see tools/page_dates.py). Search engines ask to be told about changed pages only.
+          # Monday run or "Run workflow": every page, as a safety net.
+          since = (datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=1)).isoformat()
+          print(json.dumps([u for u, d in rows if os.environ.get("EVENT") != "push" or d >= since]))
+          PY
+          COUNT=$(python3 -c 'import json;print(len(json.load(open("urls.json"))))')
+          echo "Pages to send: $COUNT"
+          if [ "$COUNT" = "0" ]; then echo "No page content changed, nothing to send."; exit 0; fi
+          BODY=$(python3 -c "import json;print(json.dumps({'host':'invoice-gen.net','key':'$KEY','keyLocation':'https://invoice-gen.net/$KEY.txt','urlList':json.load(open('urls.json'))}))")
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d "$BODY")
           echo "IndexNow answered: $code (200 or 202 = accepted)"
           case "$code" in 200|202) ;; *) echo "::error::IndexNow did not accept the pages (HTTP $code). Check that https://invoice-gen.net/$KEY.txt is live."; exit 1;; esac
