@@ -163,14 +163,20 @@ MENUS = {
      ("/blog/getting-paid-faster/", "Get paid faster"), ("/blog/tax-invoice/", "What is a tax invoice")]) +
      '<a class="mm-all" href="/guides/">All guides</a><a class="mm-all" href="/blog/">Blog</a></div>'),
 }
+# phones get a plain menu: four things to make, then three places to look (the long lists stay on computers)
+_NQ = [("/", "Invoice"), ("/quote-generator/", "Quote"), ("/receipt-generator/", "Receipt"), ("/estimate-maker/", "Estimate")]
+_NSUB = {"tools": ("calc", "Calculators and more documents"), "templates": ("word", "Online, Word, Excel, by business"), "guides": ("book", "How to invoice and get paid")}
 def _menu_html(path):
-    out = [f'<a href="/" class="nav-top"{" aria-current=\"page\"" if path == "/" else ""}>Invoice generator</a>']
+    quick = '<div class="nav-quick"><span class="nq-h">Create</span>' + "".join(
+        f'<a href="{u}" class="nq"{" aria-current=\"page\"" if path == u else ""}><span class="nq-ico">{_svg(TOOL_ICONS[u])}</span>{n}</a>' for u, n in _NQ) + '</div>'
+    out = [quick, f'<a href="/" class="nav-top nav-home"{" aria-current=\"page\"" if path == "/" else ""}>Invoice generator</a>']
     for key, (href, label, panel) in MENUS.items():
         cur = (key == "tools" and (path == "/invoice-tools/" or (path in TOOL_PATHS and path not in ("/invoice-template/", "/freelance-invoice/", "/self-employed-invoice/") and path not in {u for u, n in INDUSTRY} and path not in {u for u, n, d in COUNTRY}) or path in {x["path"] for x in CALC.CALCS})) \
             or (key == "templates" and (path.startswith("/invoice-template") or path == "/blank-invoice-template/" or path in {u for u, n in INDUSTRY} or path in {u for u, n, d in COUNTRY})) \
             or (key == "guides" and (path == "/guides/" or path.startswith("/blog/") or path in {u for u, n in GUIDES} and not path.startswith("/invoice-template")))
         ac = ' aria-current="page"' if cur else ""
-        out.append(f'<div class="mm" data-mm><a href="{href}" class="nav-top"{ac}>{label}</a><button type="button" class="mm-btn" aria-expanded="false" aria-label="Show {label.lower()} menu">{_CHEV}</button><div class="mm-panel"><div class="mm-inner">{panel}</div></div></div>')
+        ico, sub = _NSUB[key]
+        out.append(f'<div class="mm" data-mm><a href="{href}" class="nav-top"{ac}><span class="nav-ico">{_svg(_MI[ico])}</span>{label}<small class="nav-sub">{sub}</small></a><button type="button" class="mm-btn" aria-expanded="false" aria-label="Show {label.lower()} menu">{_CHEV}</button><div class="mm-panel"><div class="mm-inner">{panel}</div></div></div>')
     return "".join(out)
 WORDMARK = '<span class="brand-name">invoice-gen<span class="tld">.net</span></span>'
 
@@ -305,38 +311,38 @@ FOOT = '''<footer class="site-footer">
       <p>Professional invoices, quotes and receipts for freelancers and small businesses around the world.</p>
       <a class="foot-mail" href="mailto:support@invoice-gen.net">''' + _svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>') + '''support@invoice-gen.net</a>
     </div>
-    <details class="foot-sec" open>
-      <summary><h2>Tools</h2>''' + _CHEV_ICO + '''</summary>
+    <nav class="foot-mini" aria-label="Main pages"><a href="/">Invoice generator</a><a href="/invoice-template/">Invoice templates</a><a href="/quote-generator/">Quote generator</a><a href="/invoice-tools/">All tools</a><a href="/receipt-generator/">Receipt generator</a><a href="/guides/">Guides</a><a href="/estimate-maker/">Estimate maker</a><a href="/blog/">Blog</a></nav>
+    <div class="foot-sec">
+      <h2>Tools</h2>
       <ul><li><a href="/invoice-tools/">All tools</a></li>''' + "".join(f'<li><a href="{u}">{n}</a></li>' for u, n, d in TOOLS) + '''<li><a href="/currency-converter/">Currency converter</a></li><li><a href="/vat-calculator/">VAT calculator</a></li><li><a href="/hourly-rate-calculator/">Hourly rate calculator</a></li></ul>
-    </details>
-    <details class="foot-sec" open>
-      <summary><h2>By business</h2>''' + _CHEV_ICO + '''</summary>
+    </div>
+    <div class="foot-sec">
+      <h2>By business</h2>
       <ul>''' + "".join(f'<li><a href="{u}">{n}</a></li>' for u, n in INDUSTRY[:8]) + '''<li><a href="/invoice-tools/">All templates</a></li></ul>
-    </details>
-    <details class="foot-sec" open>
-      <summary><h2>By country</h2>''' + _CHEV_ICO + '''</summary>
+    </div>
+    <div class="foot-sec">
+      <h2>By country</h2>
       <ul>''' + "".join(f'<li><a href="{u}">{n}</a></li>' for u, n, d in COUNTRY) + '''</ul>
-    </details>
-    <details class="foot-sec" open>
-      <summary><h2>Guides</h2>''' + _CHEV_ICO + '''</summary>
+    </div>
+    <div class="foot-sec">
+      <h2>Guides</h2>
       <ul>''' + "".join(f'<li><a href="{u}">{n}</a></li>' for u, n in GUIDES[:6]) + '''<li><a href="/blog/">Blog</a></li></ul>
-    </details>
-    <details class="foot-sec" open>
-      <summary><h2>Company</h2>''' + _CHEV_ICO + '''</summary>
+    </div>
+    <div class="foot-sec">
+      <h2>Company</h2>
       <ul>
         <li><a href="/about/">About</a></li>
         <li><a href="/contact/">Contact</a></li>
         <li><a href="/privacy/">Privacy policy</a></li>
         <li><a href="/terms/">Terms of use</a></li>
       </ul>
-    </details>
+    </div>
   </div>
   <div class="wrap foot-base">
     <span>&copy; <span data-year>2026</span> invoice-gen.net. All rights reserved.</span>
-    <nav class="foot-legal" aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></nav>
+    <nav class="foot-legal" aria-label="Legal"><a class="fl-m" href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></nav>
   </div>
 </footer>
-<script>if(window.matchMedia&&matchMedia("(max-width:640px)").matches)for(var _f=document.querySelectorAll(".foot-sec"),_i=0;_i<_f.length;_i++)_f[_i].removeAttribute("open")</script>
 '''
 
 BASE_JS = f'''<script src="/assets/js/config.js?v={V}" defer></script>

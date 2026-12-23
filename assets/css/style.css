@@ -2875,11 +2875,6 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .article .tbl-wrap > table.tbl td:first-child:nth-last-child(n+4) { min-width: 7em; }  /* a description beside three or more figures keeps room to be read */
 .calc-card { min-width: 0; }
 
-/* footer link groups: plain headings on wide screens, folding rows on phones */
-.foot-sec > summary { display: block; list-style: none; cursor: default; }
-.foot-sec > summary::-webkit-details-marker { display: none; }
-.foot-sec > summary .chev { display: none; }
-
 /* pages that offer a file: the download sits under the heading */
 .ph-dl .ph-alt { font-size: .92rem; font-weight: 600; color: var(--brand-ink); text-underline-offset: 3px; }
 
@@ -2955,18 +2950,6 @@ details[open] > summary .chev { transform: rotate(180deg); }
   .blog-card p { font-size: .9rem; }
   .blog-card span { margin-top: 2px; }
 
-  /* --- footer: five folding groups in place of forty links --- */
-  .site-footer .foot-grid { display: block; }
-  .site-footer .foot-brand { margin-bottom: 22px; }
-  .foot-sec { border-top: 1px solid rgba(255, 255, 255, .1); }
-  .foot-sec > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .foot-sec > summary h2 { margin: 0; font-size: .95rem; }
-  .foot-sec > summary .chev { display: block; color: #94a3b8; }
-  .foot-sec > summary:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 2px; border-radius: 6px; }
-  .site-footer .foot-sec > ul { gap: 0; padding: 0 0 10px; }
-  .site-footer .foot-sec > ul a { display: flex; align-items: center; min-height: 42px; }
-  .site-footer .foot-base { margin-top: 0; }
-
   /* --- calculators and converter --- */
   .article ul.chips-links, ul.chips-links { padding-left: 0; }
   .seg-full button { min-height: 42px; }
@@ -3014,4 +2997,87 @@ details[open] > summary .chev { transform: rotate(180deg); }
 @media (max-width: 700px) {
   .rv { transform: translateY(8px); transition-duration: .3s, .36s; transition-delay: 0s; }
   .bill.rv tbody tr, .bill.rv tfoot tr { transition-duration: .25s; transition-delay: calc(40ms + var(--i, 4) * 18ms); }
+}
+
+/* =====================================================================
+   Phones, third pass: a plain menu and a short footer.
+   The long lists of pages stay on computers; a phone gets what people
+   came to make, three places to look, and the account buttons.
+   ===================================================================== */
+.nav-quick, .nav-top .nav-ico, .nav-top .nav-sub, .foot-mini, .foot-legal .fl-m { display: none; }
+
+@media (max-width: 860px) {
+  /* --- menu: one sheet that drops from the header --- */
+  .site-header .nav { top: 100%; left: 0; right: 0; gap: 0; padding: 14px 16px 18px; border-radius: 0 0 18px 18px; background: var(--paper); box-shadow: inset 0 1px 0 var(--line), 0 28px 48px -28px rgba(15, 23, 42, .5); max-height: calc(100dvh - 59px); }
+  .nav.open { animation: navDrop .2s var(--ease-out) both; }
+  @keyframes navDrop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .nav .nav-main { gap: 0; }
+  .nav .nav-main > a.nav-home { display: none; }
+  .nav .mm-btn, .nav .mm .mm-panel, .nav .mm.open .mm-panel { display: none; }
+
+  /* Create: the four documents people come for */
+  .nav-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 14px; }
+  .nq-h { grid-column: 1 / -1; margin: 0 0 2px 2px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+  .nav .nav-quick a.nq { display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-height: 54px; padding: 8px 12px 8px 8px; border-radius: 12px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink); font-size: 1rem; font-weight: 600; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .nq-ico { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 9px; background: var(--brand-soft); color: var(--brand-ink); }
+  .nq-ico svg { width: 20px; height: 20px; }
+  .nav .nav-quick a.nq[aria-current="page"] { background: var(--brand-soft); box-shadow: inset 0 0 0 1.5px var(--brand-2); color: var(--brand-ink); }
+  .nav .nav-quick a.nq[aria-current="page"] .nq-ico { background: var(--paper); }
+  .nav .nav-quick a.nq:active { background: var(--desk); }
+
+  @media (min-width: 600px) { .nav-quick { grid-template-columns: repeat(4, 1fr); } }
+  /* three places to look: a name, one line about it, and an arrow */
+  .nav .mm { display: block; border-top: 1px solid var(--line); }
+  .nav .mm a.nav-top { display: grid; grid-template-columns: 36px minmax(0, 1fr) 18px; column-gap: 12px; row-gap: 1px; align-items: center; align-content: center; min-height: 62px; padding: 9px 4px 9px 2px; border-radius: 0; background: none; color: var(--ink); font-size: 1rem; font-weight: 600; line-height: 1.25; -webkit-tap-highlight-color: transparent; }
+  .nav .mm a.nav-top .nav-ico { display: grid; grid-row: 1 / 3; width: 36px; height: 36px; place-items: center; border-radius: 9px; background: var(--desk); color: var(--muted); }
+  .nav .mm a.nav-top .nav-ico svg { width: 20px; height: 20px; }
+  .nav .mm a.nav-top .nav-sub { display: block; grid-column: 2; font-size: .82rem; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav .mm a.nav-top::after { content: ""; grid-column: 3; grid-row: 1 / 3; justify-self: center; width: 8px; height: 8px; border: solid var(--faint); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .nav .mm a.nav-top[aria-current="page"] { background: none; color: var(--brand-ink); }
+  .nav .mm a.nav-top[aria-current="page"] .nav-ico { background: var(--brand-soft); color: var(--brand-ink); }
+  .nav .mm a.nav-top:active { background: var(--desk); }
+
+  /* account: two buttons side by side */
+  .nav .nav-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--line); }
+  .nav .nav-actions > a:not(.btn):not(.nav-avatar) { justify-content: center; height: 48px; min-height: 0; padding: 0 12px; border-radius: var(--btn-r); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink); font-weight: 600; }
+  .nav .nav-actions > a.btn, .site-header .nav .nav-actions > a.btn { width: auto; height: 48px; min-height: 0; margin: 0; }
+  .nav .nav-actions > a[data-signout] { order: 1; color: var(--ink); }
+  .nav .nav-actions > a.btn[data-auth="in"] { order: 2; }
+  .nav .nav-actions > a[hidden] { display: none; }
+
+  /* the invoice bar is three buttons, nothing above them */
+  nav.mobile-bar .next-step, nav.mobile-bar .next-step:not([hidden]) { display: none; }
+  /* the bar leaves once the form is behind you, so the footer needs no room for it */
+  body:has(.mobile-bar) .site-footer .foot-base { padding-bottom: 22px; }
+}
+
+@media (max-width: 640px) {
+  /* --- footer: under one screen --- */
+  .site-footer { padding-top: 32px; }
+  /* the ticket: one line and one button, and not on pages that are the invoice maker themselves */
+  body:has(.mobile-bar) .site-footer .foot-cta { display: none; }
+  .site-footer .foot-cta { margin-bottom: 26px; }
+  .foot-cta > div:first-child { padding: 20px 20px 16px; }
+  .site-footer .foot-cta h2 { font-size: 1.25rem; line-height: 1.2; }
+  .foot-cta p { font-size: .9rem; }
+  .foot-cta-btns { padding: 16px 20px 20px; }
+  .foot-cta-btns .btn-ghost-light { display: none; }
+
+  /* why trust it: four short labels, two to a row */
+  .site-footer .foot-trust { grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 0; padding: 0 0 22px; }
+  .site-footer .foot-trust li { align-items: center; gap: 9px; }
+  .foot-trust small { display: none; }
+  .ft-ico { width: 30px; height: 30px; border-radius: 8px; }
+  .ft-ico svg { width: 17px; height: 17px; }
+  .foot-trust b { margin: 0; font-size: .86rem; font-weight: 600; line-height: 1.25; }
+
+  /* the name, one line, the address to write to, then eight links */
+  .site-footer .foot-grid { display: block; padding-top: 22px; }
+  .site-footer .foot-brand { margin-bottom: 18px; }
+  .site-footer .foot-brand p { margin: 10px 0 12px; max-width: none; font-size: .9rem; }
+  .site-footer .foot-sec { display: none; }
+  .foot-mini { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; padding: 8px 0 6px; border-top: 1px solid rgba(255, 255, 255, .1); }
+  .site-footer .foot-mini a { display: flex; align-items: center; min-height: 44px; font-size: .95rem; color: #dbe3ec; }
+  .site-footer .foot-base { margin-top: 0; padding-top: 12px; gap: 0; }
+  .foot-legal .fl-m { display: inline-flex; }
 }

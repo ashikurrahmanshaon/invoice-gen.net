@@ -14,8 +14,8 @@ def txt(id_, label, value="", hint="", ph="", attrs=""):
     attrs = attrs.replace(" hidden", "")
     return f'<label class="cf"{hid}><span class="cf-l">{label}</span><span class="cf-in"><input class="in" id="{id_}" value="{value}" placeholder="{ph}" autocomplete="off"{attrs}></span>{h}</label>'
 
-def sel(id_, label, options, hint=""):
-    o = "".join(f'<option value="{v}">{t}</option>' for v, t in options)
+def sel(id_, label, options, hint="", default=None):
+    o = "".join(f'<option value="{v}"{" selected" if v == default else ""}>{t}</option>' for v, t in options)
     h = f'<small class="cf-hint">{hint}</small>' if hint else ""
     return f'<label class="cf"><span class="cf-l">{label}</span><select class="in" id="{id_}">{o}</select>{h}</label>'
 
@@ -118,7 +118,7 @@ CALCS = [
          desc="Free Net 30 calculator: find an invoice due date from its date and payment terms, including Net 15, Net 60, Net 90, Net 10th, end of month and business days.",
          h1="Net 30 calculator: invoice due date", lead="Pick the invoice date and the payment terms (Net 30, Net 60, Net 10th, EOM and more) to get the exact due date and how many days are left.",
          form='<label class="cf"><span class="cf-l">Invoice date</span><input class="in" id="dDate" type="date"></label>' +
-              sel("dTerms", "Payment terms", [("0", "Due on receipt"), ("7", "Net 7"), ("10", "Net 10"), ("14", "Net 14"), ("15", "Net 15"), ("30", "Net 30"), ("45", "Net 45"), ("60", "Net 60"), ("90", "Net 90"), ("10th", "Net 10th (10th of next month)"), ("eom", "End of month (EOM) / net monthly"), ("eom30", "30 days after end of month"), ("custom", "Other number of days")]) +
+              sel("dTerms", "Payment terms", [("0", "Due on receipt"), ("7", "Net 7"), ("10", "Net 10"), ("14", "Net 14"), ("15", "Net 15"), ("30", "Net 30"), ("45", "Net 45"), ("60", "Net 60"), ("90", "Net 90"), ("10th", "Net 10th (10th of next month)"), ("eom", "End of month (EOM) / net monthly"), ("eom30", "30 days after end of month"), ("custom", "Other number of days")], default="30") +
               num("dCustom", "Number of days", "21", attrs=" hidden") +
               '<label class="cf cf-check"><input type="checkbox" id="dBiz"> Count business days only (skip weekends)</label>',
          results=out([("dLeft", "Days from today"), ("dWeek", "Day of the week")], ("dMain", "Due date")),

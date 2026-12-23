@@ -185,17 +185,22 @@
     setTimeout(() => { try { if (document.activeElement === el) el.setSelectionRange(0, el.value.length); } catch (_) {} }, 0);
   });
 
-  /* footer link groups fold on phones only; on wider screens their headings are plain headings */
-  const footPhone = window.matchMedia ? window.matchMedia("(max-width: 640px)") : { matches: false };
-  const footSync = () => document.querySelectorAll(".foot-sec").forEach((d) => {
-    if (!footPhone.matches) d.open = true;
-    const s = d.querySelector("summary"); if (s) s.tabIndex = footPhone.matches ? 0 : -1;
-  });
-  document.addEventListener("click", (e) => { if (!footPhone.matches && e.target.closest(".foot-sec > summary")) e.preventDefault(); });
-  if (footPhone.addEventListener) footPhone.addEventListener("change", () => { document.querySelectorAll(".foot-sec").forEach((d) => { d.open = !footPhone.matches; }); footSync(); });
+
+  /* phones show the page's own colour when you pull past an edge: white behind the header at the top,
+     the footer's colour behind the footer at the bottom, instead of a white strip under a dark footer */
+  (function () {
+    const root = document.documentElement; let dark = false, queued = false;
+    const check = () => {
+      queued = false;
+      const foot = document.querySelector(".site-footer"); if (!foot) return;
+      const d = window.scrollY > 120 && window.scrollY + window.innerHeight > root.scrollHeight - 320;
+      if (d === dark) return;
+      dark = d; root.style.backgroundColor = d ? getComputedStyle(foot).backgroundColor : "";
+    };
+    window.addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(check); } }, { passive: true });
+  })();
 
   document.addEventListener("DOMContentLoaded", () => {
     IG.headerReady = IG.initHeader();
-    footSync();
   });
 })();
