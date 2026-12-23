@@ -173,7 +173,29 @@
     else window.prompt("Copy this link:", b.dataset.copy);
   });
 
+  /* phones: tapping a number box selects what is in it, so typing replaces the 0 (or the 1) instead of adding to it.
+     With a mouse this only happens for a box that holds 0, so a click can still place the cursor inside a number. */
+  document.addEventListener("focusin", (e) => {
+    const el = e.target;
+    if (!el || el.tagName !== "INPUT" || el.readOnly || !el.value) return;
+    const im = el.getAttribute("inputmode");
+    if (im !== "decimal" && im !== "numeric") return;
+    const touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (!touch && parseFloat(el.value) !== 0) return;
+    setTimeout(() => { try { if (document.activeElement === el) el.setSelectionRange(0, el.value.length); } catch (_) {} }, 0);
+  });
+
+  /* footer link groups fold on phones only; on wider screens their headings are plain headings */
+  const footPhone = window.matchMedia ? window.matchMedia("(max-width: 640px)") : { matches: false };
+  const footSync = () => document.querySelectorAll(".foot-sec").forEach((d) => {
+    if (!footPhone.matches) d.open = true;
+    const s = d.querySelector("summary"); if (s) s.tabIndex = footPhone.matches ? 0 : -1;
+  });
+  document.addEventListener("click", (e) => { if (!footPhone.matches && e.target.closest(".foot-sec > summary")) e.preventDefault(); });
+  if (footPhone.addEventListener) footPhone.addEventListener("change", () => { document.querySelectorAll(".foot-sec").forEach((d) => { d.open = !footPhone.matches; }); footSync(); });
+
   document.addEventListener("DOMContentLoaded", () => {
     IG.headerReady = IG.initHeader();
+    footSync();
   });
 })();

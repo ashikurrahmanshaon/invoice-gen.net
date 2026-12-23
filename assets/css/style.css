@@ -2847,3 +2847,171 @@ h1, .gen-head h1, .page-head h1 { font-weight: 700; letter-spacing: -0.03em; }
   /* a phone held sideways has little height: the bar keeps only its buttons */
   nav.mobile-bar .next-step { display: none; }
 }
+
+/* ===== Phones, second pass: easier to tap, shorter to scroll, one look for every list ===== */
+
+/* things that open and close share one chevron */
+.chev { width: 18px; height: 18px; flex: none; transition: transform .2s var(--ease-out); }
+details[open] > summary .chev { transform: rotate(180deg); }
+
+/* contents list inside an article (screens without the sidebar): one line until tapped, so the text starts at once */
+.article .toc-inline { padding: 0; overflow: hidden; }
+.toc-inline summary { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 14px 0 16px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.toc-inline summary::-webkit-details-marker { display: none; }
+.toc-inline summary:focus-visible { outline: 2px solid var(--brand); outline-offset: -3px; border-radius: var(--r-card); }
+.article .toc-inline .toc-h { margin: 0; font-size: .95rem; font-weight: 650; color: var(--ink); }
+.toc-inline .toc-n { margin-left: auto; font-size: .82rem; color: var(--muted); }
+.toc-inline .chev { color: var(--muted); }
+.article .toc-inline ol { list-style: none; margin: 0; padding: 0 16px 4px; border-top: 1px solid var(--line); counter-reset: toc; }
+.article .toc-inline li { margin: 0; padding: 0; font-size: .95rem; counter-increment: toc; }
+.article .toc-inline li + li { border-top: 1px solid var(--line); }
+.article .toc-inline li a { display: flex; align-items: baseline; gap: 10px; min-height: 44px; padding: 11px 0; line-height: 1.35; }
+.article .toc-inline li a::before { content: counter(toc); flex: none; min-width: 1.5em; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* tables of figures sit in a box that scrolls sideways when the screen is too narrow, so no column is ever cut off */
+.article > .tbl-wrap:not(table):not(.cta-box) { max-width: 100%; }  /* as wide as the table was: tables are not held to the text's line length */
+.tbl-wrap { max-width: 100%; margin-bottom: 1.4em; border: 1px solid var(--rule, #e5e7eb); border-radius: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.article .tbl-wrap > table.tbl { display: table; width: 100%; margin: 0; border: 0; border-radius: 0; overflow: visible; }
+.article .tbl-wrap > table.tbl td:first-child:nth-last-child(n+4) { min-width: 7em; }  /* a description beside three or more figures keeps room to be read */
+.calc-card { min-width: 0; }
+
+/* footer link groups: plain headings on wide screens, folding rows on phones */
+.foot-sec > summary { display: block; list-style: none; cursor: default; }
+.foot-sec > summary::-webkit-details-marker { display: none; }
+.foot-sec > summary .chev { display: none; }
+
+/* pages that offer a file: the download sits under the heading */
+.ph-dl .ph-alt { font-size: .92rem; font-weight: 600; color: var(--brand-ink); text-underline-offset: 3px; }
+
+@media (max-width: 860px) {
+  /* --- tap sizes: nothing a thumb has to aim at is under 44px --- */
+  .site-header .brand { min-height: 44px; }
+  .page-head .crumbs a { display: inline-block; padding: 14px 6px; margin: -14px -6px; }
+  .foot-legal { flex-wrap: wrap; gap: 0 16px; }
+  .foot-legal a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+  .foot-legal a:first-child { margin-left: -4px; }
+  .ex-btn, #create .sheet .items-hint .ex-btn { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
+  .fx-foot small a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+  .cf input[type="checkbox"] { width: 22px; height: 22px; }
+  .article .dl-alt { display: inline-block; padding: 11px 0; margin: -6px 0; }
+  .cc-mail { display: inline-flex; align-items: center; min-height: 44px; }
+  .tabs button { min-height: 44px; }
+  .auth-links a { display: inline-block; padding: 11px 0; margin: -11px 0; }
+  .pw-eye { width: 44px; height: 44px; }
+
+  /* --- menu: every row is a full-height row, title and note do not touch --- */
+  .nav .mm-panel a { min-height: 44px; padding: 8px 10px; }
+  /* the menu's own rows (Invoice generator, Tools, Templates, Guides, Log in) are a full finger tall */
+  .nav a.nav-top, .nav .nav-actions > a:not(.btn):not(.nav-avatar) { display: flex; align-items: center; min-height: 44px; }
+  .nav .nav-actions > a.btn, .site-header .nav .nav-actions > a.btn { min-height: 46px; }
+  .nav .mm-panel .mm-item b, .nav .mm-panel .mm-item small { line-height: 1.3; }
+  .nav .mm-panel .mm-item small { margin-top: 2px; }
+  .nav .mm-panel .mm-h { padding: 12px 10px 4px; }
+
+  /* --- editor --- */
+  #create .doc-switch .chip { min-height: 40px; padding: 8px 13px; }
+  #create .doc-switch select.chip { padding-right: 30px; }
+  /* a long title takes its own line and the number goes under it, so neither is cut short */
+  #create .meta-sum.ms-long .ms-main { white-space: normal; overflow: visible; }
+  #create .meta-sum.ms-long .ms-main b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #create .meta-sum.ms-long .ms-main span { display: block; min-height: 1.3em; margin: 1px 0 0; font-size: .9rem; line-height: 1.3; }
+  #create .sheet .add-line { display: flex; justify-content: center; width: 100%; min-height: 46px; margin-top: 14px; font-size: .92rem; }
+  #create .sheet .item-row .ir-x, #create .sheet .ts-row .tr-act .ir-x { width: 44px; height: 44px; }
+  #create .sheet .sh-meta .mf-x { right: 1px; width: 44px; height: 44px; }
+  #create .sheet .sh-meta .mf-v .fi { padding-right: 46px; }
+  #create .sheet .sh-totals .seg { padding: 2px; }
+  #create .sheet .sh-totals .seg button { min-width: 30px; min-height: 38px; padding: 6px 7px; font-size: .78rem; }
+  #create .sheet .pf-l em { font-size: .75rem; }
+  #create .sh-brand .add-logo span { font-size: .6875rem; line-height: 1.1; }
+  nav.mobile-bar .mb-btn span { font-size: .75rem; }
+  .ledger .st { font-size: .8rem; }
+
+  /* --- options sheet: rows and boxes the same size as the form's --- */
+  .side-panel #spClose { min-height: 44px; padding-inline: 18px; }
+  .side-panel .spp-list > li > button { min-height: 44px; }
+  .side-panel .swatches { gap: 10px; }
+  .side-panel .swatch { width: 38px; height: 38px; }
+  .side-panel .sp-field .in, .side-panel select.in { min-height: 46px; }
+  .side-panel .sp-mini { font-size: .78rem; }
+  .side-panel .sp-note a { display: inline-block; padding: 8px 0; margin: -8px 0; }
+  .side-panel #regCheckCount { font-size: .78rem; }
+  #create .sheet .ship-to span, #create .sheet .ship-to small, #create .accept-box small, #create .ts-svc span, #create .ts-rate span { font-size: .8rem; }
+}
+
+@media (max-width: 640px) {
+  /* --- link lists are one card with a line between rows (the look of the Guides list on the home page) --- */
+  .tool-grid { gap: 0; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--paper); overflow: hidden; }
+  .tool-grid > li + li { border-top: 1px solid var(--line); }
+  .tool-grid .tc, .tool-grid-sm .tc { height: auto; min-height: 64px; padding: 12px 10px 12px 14px; gap: 12px; border-radius: 0; box-shadow: none; }
+  .tool-grid .tc:hover { transform: none; box-shadow: none; background: var(--desk); }
+  .tool-grid .tc-ico { width: 40px; height: 40px; border-radius: var(--r-tile); }
+  .tool-grid .tc-t small { margin-top: 2px; }
+  .tool-grid .tc-go { width: 24px; height: 24px; }
+
+  /* --- blog list: more posts per screen --- */
+  .blog-grid { gap: 10px; }
+  .blog-card a { padding: 16px; gap: 6px; }
+  .blog-card h2 { font-size: 1.08rem; line-height: 1.3; letter-spacing: -.01em; }
+  .blog-card p { font-size: .9rem; }
+  .blog-card span { margin-top: 2px; }
+
+  /* --- footer: five folding groups in place of forty links --- */
+  .site-footer .foot-grid { display: block; }
+  .site-footer .foot-brand { margin-bottom: 22px; }
+  .foot-sec { border-top: 1px solid rgba(255, 255, 255, .1); }
+  .foot-sec > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .foot-sec > summary h2 { margin: 0; font-size: .95rem; }
+  .foot-sec > summary .chev { display: block; color: #94a3b8; }
+  .foot-sec > summary:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 2px; border-radius: 6px; }
+  .site-footer .foot-sec > ul { gap: 0; padding: 0 0 10px; }
+  .site-footer .foot-sec > ul a { display: flex; align-items: center; min-height: 42px; }
+  .site-footer .foot-base { margin-top: 0; }
+
+  /* --- calculators and converter --- */
+  .article ul.chips-links, ul.chips-links { padding-left: 0; }
+  .seg-full button { min-height: 42px; }
+  /* a calculator's form may never be wider than its card (a long row of choices used to push it off the screen) */
+  .calc-card { grid-template-columns: minmax(0, 1fr); }
+  .calc-form, .calc-out { min-width: 0; }
+  .calc-out, .calc-out .em-out, .calc-out .em-l, .calc-out .co-big { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  /* a full-width button with a long label goes onto two lines on a narrow phone instead of running out of the button */
+  .btn.btn-block { white-space: normal; text-align: center; line-height: 1.25; padding-inline: 14px; }
+  /* tables of figures on a phone: a little tighter, so most fit without scrolling sideways */
+  .article .tbl-wrap > table.tbl th, .article .tbl-wrap > table.tbl td { padding-inline: 10px; }
+  .article .tbl-wrap > table.tbl th { white-space: normal; vertical-align: bottom; }
+  .article .tbl-wrap > table.tbl { font-size: .92rem; }
+}
+@media (max-width: 420px) {
+  /* three choices side by side on a narrow phone: a little less padding, so a short label stays on one line */
+  .seg-full button { padding-inline: 4px; }
+  .tabs button { padding-inline: 6px; }
+  .em-btns { grid-template-columns: minmax(0, 1fr); }  /* Copy email and Open in email app: one under the other */
+}
+@media (max-width: 350px) {
+  /* five kinds of email on the smallest phones: two to a row, the last one across */
+  #eType { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #eType button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 340px) {
+  /* the smallest phones: "Monthly %" and "Create account" stay on one line */
+  .seg-full button { font-size: .8rem; letter-spacing: -.01em; }
+  .tabs button { font-size: .84rem; padding-inline: 3px; letter-spacing: -.01em; }
+}
+
+@media (max-width: 560px) {
+  /* converter: each currency on its own line so its name can be read; swap sits between them */
+  .fx-row { grid-template-columns: 1fr; gap: 10px; }
+  .fx-swap { justify-self: end; width: 44px; height: 44px; margin: -2px 0 -34px; position: relative; z-index: 1; }
+  .fx-swap svg { transform: rotate(90deg); }
+  .fx-swap:hover { transform: none; }
+  .ph-dl { gap: 6px 14px; }
+  .ph-dl .ph-alt { display: inline-block; padding: 9px 0; }
+}
+
+/* scroll reveals on phones: quick, and never one after another (a single column has no row to stagger) */
+@media (max-width: 700px) {
+  .rv { transform: translateY(8px); transition-duration: .3s, .36s; transition-delay: 0s; }
+  .bill.rv tbody tr, .bill.rv tfoot tr { transition-duration: .25s; transition-delay: calc(40ms + var(--i, 4) * 18ms); }
+}

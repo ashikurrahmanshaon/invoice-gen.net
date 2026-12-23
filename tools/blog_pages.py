@@ -124,7 +124,7 @@ dict(slug="credit-note-vs-invoice", date="2026-11-27",
  h1="Credit note vs invoice",
  body="""<p class="lede">An invoice asks for money. A credit note reduces or cancels money owed on an invoice you already sent. You never delete a sent invoice; you issue a credit note against it.</p>
 <h2>The difference at a glance</h2>
-<table class="tbl"><thead><tr><th></th><th>Invoice</th><th>Credit note</th></tr></thead><tbody>
+<table><thead><tr><th></th><th>Invoice</th><th>Credit note</th></tr></thead><tbody>
 <tr><td>Purpose</td><td>Asks the client to pay</td><td>Reduces what the client owes</td></tr>
 <tr><td>Amounts</td><td>Positive</td><td>Shown as a credit (negative)</td></tr>
 <tr><td>Number</td><td>INV-0042</td><td>Own sequence, e.g. CN-0005</td></tr>

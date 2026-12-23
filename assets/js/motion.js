@@ -36,11 +36,14 @@
      and without this script (or with reduced motion) the page simply shows everything. */
   function reveals() {
     if (reduce || !("IntersectionObserver" in window)) return;
-    const els = $$(".how > li, .bill, .ledger, .faq > .qa, .guides > li, .tool-grid > li, .blog-grid > li, .foot-cta, .foot-trust > li");
+    // phones: lists are simply there (rows fading in one by one inside a card read as slow); only the set pieces move,
+    // and they start as they enter the screen, so nothing is still faint when the eye reaches it
+    const phone = window.matchMedia("(max-width: 700px)").matches;
+    const els = $$(phone ? ".how > li, .bill, .ledger, .foot-cta" : ".how > li, .bill, .ledger, .faq > .qa, .guides > li, .tool-grid > li, .blog-grid > li, .foot-cta, .foot-trust > li");
     if (!els.length) return;
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    }, phone ? { rootMargin: "0px 0px 4% 0px", threshold: 0 } : { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     // measure first, change afterwards: mixing the two would make the browser lay the page out again for every block
     const vh = window.innerHeight;
     const below = els.filter((e) => e.getBoundingClientRect().top >= vh); // blocks already on screen are left alone

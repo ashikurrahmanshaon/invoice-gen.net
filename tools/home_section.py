@@ -143,7 +143,7 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
             <button type="button" class="add-logo" id="addLogo">{I(ICONS["image"])}<span>Add logo</span><small>optional</small></button>
             <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
           </div>
-          <button type="button" class="meta-sum" id="metaSum" aria-expanded="{"true" if meta_open else "false"}" aria-controls="shTitle">
+          <button type="button" class="meta-sum{" ms-long" if len(doc or "Invoice") >= 11 else ""}" id="metaSum" aria-expanded="{"true" if meta_open else "false"}" aria-controls="shTitle">
             <span class="ms-main"><b id="msTitle">{doc or "Invoice"}</b> <span id="msNo"></span></span>
             <span class="ms-sub"><span id="msDate">Number and dates</span> <span id="msDue"></span></span>
             <span class="ms-edit"><span id="msEdit">{"Done" if meta_open else "Edit"}</span>{I(ICONS["chev"])}</span>

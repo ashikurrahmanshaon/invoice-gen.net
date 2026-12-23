@@ -25,7 +25,7 @@ PUB_ISO = "%%PUB_ISO%%"
 # own content, so they never count as a change: sidebar, contents list, date line, button under the
 # heading, share buttons, and anything that is code or drawing rather than text.
 _SKIP = (r"<(script|style|svg|template)\b.*?</\1>", r"<aside\b.*?</aside>", r'<nav class="toc\b.*?</nav>',
-         r'<p class="art-meta">.*?</p>', r'<p class="ph-cta">.*?</p>', r'<div class="share-bar">.*?</div>')
+         r'<p class="art-meta">.*?</p>', r'<p class="ph-cta[^"]*">.*?</p>', r'<div class="share-bar">.*?</div>')
 
 
 def page_text(doc):

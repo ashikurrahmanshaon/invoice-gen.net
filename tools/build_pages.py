@@ -113,6 +113,7 @@ TOOLS_MENU = ('<div class="np-col"><span class="np-h">Documents</span>' +
     "".join(f'<a href="{u}">{n.replace(" invoice", "")}</a>' for u, n in INDUSTRY[:8]) +
     '<a class="np-all" href="/guides/">All guides →</a></div>')
 # ---------------------------------------------------------------- header menus (desktop dropdowns, mobile sections)
+_CHEV_ICO = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
 _CHEV = '<svg class="mm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
 _MI = {
     "doc": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
@@ -304,37 +305,38 @@ FOOT = '''<footer class="site-footer">
       <p>Professional invoices, quotes and receipts for freelancers and small businesses around the world.</p>
       <a class="foot-mail" href="mailto:support@invoice-gen.net">''' + _svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>') + '''support@invoice-gen.net</a>
     </div>
-    <div>
-      <h2>Tools</h2>
+    <details class="foot-sec" open>
+      <summary><h2>Tools</h2>''' + _CHEV_ICO + '''</summary>
       <ul><li><a href="/invoice-tools/">All tools</a></li>''' + "".join(f'<li><a href="{u}">{n}</a></li>' for u, n, d in TOOLS) + '''<li><a href="/currency-converter/">Currency converter</a></li><li><a href="/vat-calculator/">VAT calculator</a></li><li><a href="/hourly-rate-calculator/">Hourly rate calculator</a></li></ul>
-    </div>
-    <div>
-      <h2>By business</h2>
+    </details>
+    <details class="foot-sec" open>
+      <summary><h2>By business</h2>''' + _CHEV_ICO + '''</summary>
       <ul>''' + "".join(f'<li><a href="{u}">{n}</a></li>' for u, n in INDUSTRY[:8]) + '''<li><a href="/invoice-tools/">All templates</a></li></ul>
-    </div>
-    <div>
-      <h2>By country</h2>
+    </details>
+    <details class="foot-sec" open>
+      <summary><h2>By country</h2>''' + _CHEV_ICO + '''</summary>
       <ul>''' + "".join(f'<li><a href="{u}">{n}</a></li>' for u, n, d in COUNTRY) + '''</ul>
-    </div>
-    <div>
-      <h2>Guides</h2>
+    </details>
+    <details class="foot-sec" open>
+      <summary><h2>Guides</h2>''' + _CHEV_ICO + '''</summary>
       <ul>''' + "".join(f'<li><a href="{u}">{n}</a></li>' for u, n in GUIDES[:6]) + '''<li><a href="/blog/">Blog</a></li></ul>
-    </div>
-    <div>
-      <h2>Company</h2>
+    </details>
+    <details class="foot-sec" open>
+      <summary><h2>Company</h2>''' + _CHEV_ICO + '''</summary>
       <ul>
         <li><a href="/about/">About</a></li>
         <li><a href="/contact/">Contact</a></li>
         <li><a href="/privacy/">Privacy policy</a></li>
         <li><a href="/terms/">Terms of use</a></li>
       </ul>
-    </div>
+    </details>
   </div>
   <div class="wrap foot-base">
     <span>&copy; <span data-year>2026</span> invoice-gen.net. All rights reserved.</span>
     <nav class="foot-legal" aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></nav>
   </div>
 </footer>
+<script>if(window.matchMedia&&matchMedia("(max-width:640px)").matches)for(var _f=document.querySelectorAll(".foot-sec"),_i=0;_i<_f.length;_i++)_f[_i].removeAttribute("open")</script>
 '''
 
 BASE_JS = f'''<script src="/assets/js/config.js?v={V}" defer></script>
@@ -379,6 +381,8 @@ def page(path, title, desc, main, scripts="", ld=None, noindex=False, chrome=Tru
         h = h.replace("</head>", '<link rel="preconnect" href="https://qmzwikvsmvdzirurzkxb.supabase.co" crossorigin>\n<link rel="preload" href="/assets/vendor/supabase.js?v=2.45.4" as="script">\n</head>', 1)
     html = h + '<main id="main">\n' + main + "\n</main>\n" + (FOOT.replace("<!--CTA-->", FOOT_CTA if cta else "") if chrome else "") + BASE_JS + scripts + "</body>\n</html>\n"
     html = _btn_icons(html)
+    # tables of figures get a box that scrolls sideways, so on a narrow phone a column is never cut off
+    html = re.sub(r'(<table class="tbl">.*?</table>)', r'<div class="tbl-wrap">\1</div>', html, flags=re.S)
     html = PD.stamp(path, html, PAGE_DATES, SEEN_DATES)
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
     if path.endswith(".html"):
@@ -723,6 +727,12 @@ page("/app/", "Invoice editor | invoice-gen.net", "Create and edit invoices in y
 import datetime
 def _head_cta(body):
     """Pages that end with a call to action also get it under the heading, so visitors from search can start at once."""
+    dl = re.search(r'<div class="dl-card">.*?<p class="dl-meta">(.*?)</p>\s*<a class="btn btn-primary btn-icon" href="([^"]+)" download>(.*?)</a>\s*<a class="dl-alt" href="([^"]+)">(.*?)</a>', body, re.S)
+    if dl:
+        # the file is what the visitor came for: same button, same words and same link as the card further down
+        label = re.sub(r"<[^>]+>", "", re.sub(r"<svg\b.*?</svg>", "", dl.group(3), flags=re.S)).strip()
+        return (f'\n    <p class="ph-cta ph-dl"><a class="btn btn-primary btn-icon" href="{dl.group(2)}" download>{ICON_DL}<span class="bl">{label}</span></a>'
+                f'<span>{dl.group(1)}</span><a class="ph-alt" href="{dl.group(4)}">{dl.group(5)}</a></p>')
     m = re.search(r'<div class="cta-box">.*?<a class="btn btn-primary" href="([^"]+)">(.*?)</a>', body, re.S)
     if not m:
         return ""
@@ -746,6 +756,15 @@ def _toc(body):
         return body, ""
     lis = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in items)
     return body, f'<nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol>{lis}</ol></nav>'
+
+def _toc_inline(toc):
+    """The contents list inside the article, for screens with no sidebar: one line until tapped, so the text starts at once."""
+    if not toc:
+        return ""
+    ol = toc[toc.index("<ol>"):toc.index("</ol>") + 5]
+    n = ol.count("<li>")
+    return ('<nav class="toc toc-inline" aria-label="On this page"><details><summary><span class="toc-h">On this page</span>'
+            f'<span class="toc-n">{n} sections</span>{_CHEV_ICO}</summary>{ol}</details></nav>')
 
 def _more(path, n=5):
     """A few other guides and articles for the sidebar, different on each page, so every guide gets links."""
@@ -791,7 +810,7 @@ def article(path, title, desc, h1, crumbs_name, body, ld=None):
 </section>
 <div class="art-wrap{' has-side' if side else ''}">
 <article class="article">
-{toc.replace('class="toc"', 'class="toc toc-inline"') if toc else ''}
+{_toc_inline(toc)}
 {body}
 {share_bar(path, h1) if not plain else ""}
 </article>
@@ -1262,7 +1281,7 @@ def blog_post(b):
 </section>
 <div class="art-wrap{' has-side' if side else ''}">
 <article class="article">
-{toc.replace('class="toc"', 'class="toc toc-inline"') if toc else ''}
+{_toc_inline(toc)}
 {body}
 <h2 id="{q_id}">Questions</h2>
 {FX.faq_html(b["faq"])}

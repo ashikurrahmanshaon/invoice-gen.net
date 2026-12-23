@@ -164,6 +164,8 @@
       }
       if (ts !== isTs()) setMode(ts ? "timesheet" : "standard", true);
       docApply(); update(); changed();
+      // phones: a long title ("Proforma Invoice") gets the number on a line of its own, so neither is cut short
+      const ms = $("#metaSum"); if (ms) ms.classList.toggle("ms-long", String(inv.title || "").length >= 11);
     };
     if (!reduce() && document.startViewTransition) document.startViewTransition(go); else go();
     if (ts) IG.toast("Timesheet: add each shift and the hours are worked out for you.", "ok");
@@ -300,10 +302,10 @@
       const row = document.createElement("div");
       row.className = "item-row";
       row.innerHTML =
-        '<label class="ir-desc"><span class="ir-l">Item ' + (i + 1) + '</span><textarea class="fi" rows="1" data-i="' + i + '" data-k="desc" placeholder="Description of item or service"></textarea></label>' +
+        '<label class="ir-desc"><span class="ir-l">Item ' + (i + 1) + '</span><textarea class="fi" rows="1" data-i="' + i + '" data-k="desc" enterkeyhint="next" placeholder="Description of item or service"></textarea></label>' +
         '<label class="ir-code"><span class="ir-l">' + esc(IG.R(inv).code || "Code") + '</span><input class="fi" data-i="' + i + '" data-k="code" placeholder="' + esc(IG.R(inv).code || "") + '" aria-label="Code, item ' + (i + 1) + '"></label>' +
-        '<label class="ir-qty"><span class="ir-l">Qty</span><input class="fi" inputmode="decimal" data-i="' + i + '" data-k="qty" aria-label="Quantity, item ' + (i + 1) + '"></label>' +
-        '<label class="ir-rate"><span class="ir-l">Rate</span><input class="fi" inputmode="decimal" data-i="' + i + '" data-k="rate" placeholder="0.00" aria-label="Rate, item ' + (i + 1) + '"></label>' +
+        '<label class="ir-qty"><span class="ir-l">Qty</span><input class="fi" inputmode="decimal" enterkeyhint="next" data-i="' + i + '" data-k="qty" aria-label="Quantity, item ' + (i + 1) + '"></label>' +
+        '<label class="ir-rate"><span class="ir-l">Rate</span><input class="fi" inputmode="decimal" enterkeyhint="next" data-i="' + i + '" data-k="rate" placeholder="0.00" aria-label="Rate, item ' + (i + 1) + '"></label>' +
         '<span class="ir-amt"><span class="ir-l">Amount</span><b data-amount="' + i + '"></b></span>' +
         '<button type="button" class="ir-x" data-remove="' + i + '" aria-label="Remove item ' + (i + 1) + '" title="Remove line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
       box.appendChild(row);
