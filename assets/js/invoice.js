@@ -417,14 +417,26 @@
     }
   };
 
+  /* a price per unit keeps the decimals it was typed with (72.5 cents a mile is $0.725, not $0.73), up to four */
+  IG.unitPrice = function (amount, currency) {
+    const n = Number(amount) || 0, c = currency || "USD", loc = (IG.REGIONS[IG.region] || IG.REGIONS.us).locale;
+    try {
+      const o = { style: "currency", currency: c, currencyDisplay: "narrowSymbol" }, d = new Intl.NumberFormat(loc, o).resolvedOptions().maximumFractionDigits;
+      if (d >= 4 || Math.abs(n - Number(n.toFixed(d))) < 1e-9) return IG.money(n, c);
+      return new Intl.NumberFormat(loc, Object.assign(o, { minimumFractionDigits: d, maximumFractionDigits: 4 })).format(n);
+    } catch (e) {
+      return IG.money(n, c);
+    }
+  };
+
   /* PDF fonts only cover Latin-1 + €, so swap other symbols for the ISO code */
-  IG.moneyPdf = function (amount, currency) {
-    const s = IG.money(amount, currency).replace("\uFFE5", "\u00A5");
+  IG.moneyPdf = function (amount, currency, perUnit) {
+    const s = (perUnit ? IG.unitPrice : IG.money)(amount, currency).replace("\uFFE5", "\u00A5");
     // eslint-disable-next-line no-control-regex
     if (/^[\u0000-ÿ€\s\-−.,0-9]*$/.test(s)) return s.replace("−", "-");
     let fd = 2;
     try { fd = new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits; } catch (e) { /* keep 2 */ }
-    const digits = new Intl.NumberFormat((IG.REGIONS[IG.region] || IG.REGIONS.us).locale, { minimumFractionDigits: fd, maximumFractionDigits: fd }).format(Math.abs(amount || 0));
+    const digits = new Intl.NumberFormat((IG.REGIONS[IG.region] || IG.REGIONS.us).locale, { minimumFractionDigits: fd, maximumFractionDigits: perUnit ? Math.max(fd, 4) : fd }).format(Math.abs(amount || 0));
     const sym = { INR: "Rs.", PKR: "Rs.", NPR: "Rs.", LKR: "Rs." }[currency] || currency;
     return (amount < 0 ? "-" : "") + sym + " " + digits;
   };

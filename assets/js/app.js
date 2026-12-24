@@ -997,11 +997,11 @@
     let tb;
     if (ts) {
       const sh = inv.shifts.filter((x) => IG.shiftHours(x) > 0);
-      tb = "<tr><th>Date</th><th>Work</th><th>Hours</th></tr>" + (sh.length ? sh.map((x) => "<tr><td>" + esc(x.date ? IG.prettyDate(x.date) : "") + "</td><td>" + esc(x.type || "") + "</td><td>" + esc(IG.fmtHours(IG.shiftHours(x))) + "</td></tr>").join("") + '<tr class="tsum"><td colspan="2">' + esc((inv.service || "").trim() || "Hours worked") + ", " + esc(IG.fmtHours(IG.totalHours(inv))) + " h x " + M(+inv.hourRate || 0) + "</td><td>" + M(t.lines[0] || 0) + "</td></tr>" : '<tr class="gh"><td>Your shifts</td><td></td><td>0</td></tr>');
+      tb = "<tr><th>Date</th><th>Work</th><th>Hours</th></tr>" + (sh.length ? sh.map((x) => "<tr><td>" + esc(x.date ? IG.prettyDate(x.date) : "") + "</td><td>" + esc(x.type || "") + "</td><td>" + esc(IG.fmtHours(IG.shiftHours(x))) + "</td></tr>").join("") + '<tr class="tsum"><td colspan="2">' + esc((inv.service || "").trim() || "Hours worked") + ", " + esc(IG.fmtHours(IG.totalHours(inv))) + " h x " + IG.unitPrice(+inv.hourRate || 0, inv.currency) + "</td><td>" + M(t.lines[0] || 0) + "</td></tr>" : '<tr class="gh"><td>Your shifts</td><td></td><td>0</td></tr>');
     } else {
       const it = inv.items.map((x, i) => [x, t.lines[i]]).filter((x) => String(x[0].desc).trim() || Number(x[0].rate) > 0);
       tb = "<tr><th>Item</th>" + (code ? "<th>" + esc(R.code) + "</th>" : "") + "<th>" + U.q + "</th><th>" + U.r + "</th><th>Amount</th></tr>" +
-        (it.length ? it.map((x) => "<tr><td>" + nl(x[0].desc) + "</td>" + (code ? "<td>" + esc(x[0].code || "") + "</td>" : "") + "<td>" + esc(x[0].qty) + "</td><td>" + M(+x[0].rate || 0) + "</td><td>" + M(x[1] || 0) + "</td></tr>").join("")
+        (it.length ? it.map((x) => "<tr><td>" + nl(x[0].desc) + "</td>" + (code ? "<td>" + esc(x[0].code || "") + "</td>" : "") + "<td>" + esc(x[0].qty) + "</td><td>" + IG.unitPrice(+x[0].rate || 0, inv.currency) + "</td><td>" + M(x[1] || 0) + "</td></tr>").join("")
           : '<tr class="gh"><td>Your items</td>' + (code ? "<td></td>" : "") + "<td>1</td><td>" + M(0) + "</td><td>" + M(0) + "</td></tr>");
     }
     const sum = [["Subtotal", M(t.subtotal)]];

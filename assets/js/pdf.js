@@ -96,7 +96,7 @@
     UNI = IG.pdfNeedsFont(inv) && useUnicodeFont(doc);
     const t = IG.calc(inv);
     const cur = inv.currency;
-    const M = (v) => IG.moneyPdf(v, cur);
+    const M = (v) => IG.moneyPdf(v, cur), U = (v) => IG.moneyPdf(v, cur, true); // U: price per unit
     const W = doc.internal.pageSize.getWidth();
     const H = doc.internal.pageSize.getHeight();
     const L = 18, R = W - 18;
@@ -231,7 +231,7 @@
     const body = inv.items
       .filter((it) => String(it.desc).trim() || Number(it.rate) || Number(it.qty) !== 1)
       .map((it, i) => {
-        const r = [clean(it.desc || "-"), String(it.qty || 0), M(Number(it.rate) || 0), M(t.lines[inv.items.indexOf(it)] || 0)];
+        const r = [clean(it.desc || "-"), String(it.qty || 0), U(Number(it.rate) || 0), M(t.lines[inv.items.indexOf(it)] || 0)];
         if (CODE) r.splice(1, 0, clean(it.code || ""));
         return r;
       });
@@ -408,6 +408,7 @@
   /* Timesheet invoice: header, Bill to | Ship to, a one-line summary, then the
      shift table on the left with the totals and notes beside it */
   function buildTimesheet(doc, inv, t, M, accent) {
+    const U = (v) => IG.moneyPdf(v, inv.currency, true);
     const W = doc.internal.pageSize.getWidth();
     const H = doc.internal.pageSize.getHeight();
     const L = 15, R = W - 15;
@@ -500,7 +501,7 @@
       startY: y,
       margin: { left: L, right: W - R },
       head: [["Item", "Quantity", "Rate", "Amount"]],
-      body: [[clean((inv.service || "").trim() || "Hours worked"), H2(totalH), M(rate), M(t.lines[0] || 0)]],
+      body: [[clean((inv.service || "").trim() || "Hours worked"), H2(totalH), U(rate), M(t.lines[0] || 0)]],
       theme: "plain",
       styles: { font: "helvetica", fontSize: 9.5, textColor: ink, cellPadding: { top: 3, bottom: 3, left: 3, right: 3 }, lineColor: rule, lineWidth: { bottom: 0.3 } },
       headStyles: { fillColor: head, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 9, lineWidth: 0 },
@@ -557,7 +558,7 @@
     };
     const divider = () => { doc.setDrawColor(...rule); doc.setLineWidth(0.35); doc.line(RX, ry - 3, R, ry - 3); ry += 2.6; };
     line("Total Hours:", H2(totalH) + " h");
-    line("Rate:", M(rate) + " / h");
+    line("Rate:", U(rate) + " / h");
     line("Subtotal:", M(t.subtotal));
     if (t.discount) line("Discount" + (inv.discountType === "%" ? " (" + inv.discount + "%)" : "") + ":", "-" + M(t.discount));
     if (Number(inv.taxRate) > 0) IG.taxLines(inv, t).forEach(([k, v]) => line(k + ":", M(v)));

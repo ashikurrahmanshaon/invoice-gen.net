@@ -419,3 +419,9 @@ for _b in POSTS:
         _i = _b["body"].rfind('<p><a class="btn btn-primary"')
         _b["body"] = (_b["body"][:_i] + _x + "\n" + _b["body"][_i:]) if _i >= 0 else _b["body"] + "\n" + _x
 POSTS = _MORE + POSTS
+
+# small questions people search for: new posts, and fresh text for two older ones
+from blog_questions import POSTS as _Q, UPDATES as _UP
+for _b in POSTS:
+    _b.update(_UP.get(_b["slug"], {}))
+POSTS = _Q + POSTS
