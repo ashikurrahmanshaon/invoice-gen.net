@@ -170,7 +170,7 @@ input[type="date"].in, input[type="date"].fi, input[type="time"].fi { min-width:
 .quick-row .btn { flex: none; min-height: 48px; }
 .quick-msg { min-height: 24px; margin: 8px 0 0; color: var(--text); font-size: .95rem; line-height: 1.5; }
 .quick-msg.is-bad { color: #9f1d1d; }
-.quick-msg .link-btn { display: inline; min-height: 0; padding: 10px 0; font-size: inherit; line-height: inherit; }
+.quick-msg .link-btn { display: inline; min-height: 0; padding: 10px 0; margin: -10px 0; font-size: inherit; line-height: inherit; }
 .ed-form { padding: 6px 28px 22px; min-width: 0; }
 .ed-view { min-width: 0; padding: 26px; border-left: 1px solid var(--line); border-radius: 0 0 var(--r-2) 0; background: var(--ground); }
 .ed-view .paper { position: sticky; top: 94px; }
