@@ -361,6 +361,7 @@
   /* a box that is tucked away is brought out before it is pointed at */
   function reveal(el) {
     if (!el) return;
+    stpOpenFor(el);
     if (el.closest("#shTitle")) { metaTouched = true; metaFold(true); }
     const p = el.closest(".pf-more"); if (p) { p.parentElement.classList.add("is-more"); partyMore(false); }
   }
@@ -394,8 +395,9 @@
     }
     if (!el) return;
     if (document.documentElement.classList.contains("sheet-open")) closeOptions();
-    el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "center" });
-    setTimeout(() => el.focus({ preventScroll: true }), 250);
+    stpOpenFor(el);
+    if (!el.closest(".stp-dlg")) el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "center" });
+    if (el.closest(".stp-dlg")) el.focus(); else setTimeout(() => el.focus({ preventScroll: true }), 250);
   }
   function update() {
     docLabels();
@@ -425,7 +427,7 @@
     const bal = $("#tBal"), nb = M(t.balance);
     if (bal.textContent && bal.textContent !== nb && !reduce()) { const r = bal.parentElement; r.classList.remove("bump"); void r.offsetWidth; r.classList.add("bump"); }
     bal.textContent = nb;
-    $("#stamp").hidden = inv.status !== "paid";
+    const st = $("#stamp"); if (st) st.hidden = inv.status !== "paid";
     const R = IG.R(inv);
     const sp = $("#tSplit");
     if (sp) {
@@ -437,6 +439,7 @@
     const ti = $("#tIncl"); if (ti) { ti.hidden = !R.inclNote || !t.tax; ti.textContent = R.inclNote ? "Total includes " + (inv.taxLabel || R.tax) + " of " + M(t.tax) : ""; }
     const tn = $("#tNote"); if (tn) { tn.hidden = !inv.taxNote; tn.textContent = inv.taxNote ? IG.TAX_NOTES[inv.taxNote] : ""; }
     renderCheck();
+    stpDraw(t);
     return t;
   }
 
@@ -444,7 +447,7 @@
   function setAccent(color, save) {
     inv.accent = color;
     if (save) inv.accentPicked = true;
-    $("#sheet").style.setProperty("--accent", color);
+    if (STP()) $$(".paper").forEach((x) => x.style.setProperty("--accent", color)); else $("#sheet").style.setProperty("--accent", color);
     $$("button.swatch").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.color === color)));
     // a colour that is not one of the six is the person's own: the picker shows it
     const pick = $("#accentPick");
@@ -468,8 +471,8 @@
     if (IG.TEMPLATES.indexOf(t) < 0) t = "classic";
     inv.template = t;
     if (save) inv.tplPicked = true;
-    const sheet = $("#sheet");
-    IG.TEMPLATES.forEach((k) => sheet.classList.toggle("t-" + k, k === t));
+    const show = STP() ? $$(".paper") : [$("#sheet")];
+    show.forEach((x) => IG.TEMPLATES.forEach((k) => x.classList.toggle((STP() ? "p-" : "t-") + k, k === t)));
     $$(".tpl-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.template === t)));
     if (save) changed();
   }
@@ -503,7 +506,7 @@
         c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         inv.logo = c.toDataURL("image/png"); inv.logoW = c.width; inv.logoH = c.height;
-        showLogo(); changed();
+        showLogo(); update(); changed();
         IG.toast("Logo added.", "ok");
       };
       img.onerror = () => IG.toast("That image could not be read. Try another file.", "err");
@@ -517,14 +520,15 @@
   function flag(el, msg) {
     if (!el) return;
     reveal(el);
-    el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "center" });
+    if (!el.closest(".stp-dlg")) el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "center" });
     el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake", "invalid");
-    setTimeout(() => el.focus({ preventScroll: true }), 300);
-    IG.toast(msg, "err");
+    if (el.closest(".stp-dlg")) el.focus(); else setTimeout(() => el.focus({ preventScroll: true }), 300);
+    const m = el.closest(".stp-dlg") && $(".stp-msg", el.closest(".stp-dlg"));
+    if (m) { m.textContent = msg; m.hidden = false; } else IG.toast(msg, "err");
   }
   function checkReady() {
-    if (!inv.from.name.trim()) { flag($('[data-f="from.name"]'), "Add your business name under From."); return false; }
-    if (!inv.to.name.trim()) { flag($('[data-f="to.name"]'), "Add who the invoice is for under Bill to."); return false; }
+    if (!inv.from.name.trim()) { flag($('[data-f="from.name"]'), "Add your business name."); return false; }
+    if (!inv.to.name.trim()) { flag($('[data-f="to.name"]'), "Add who this is for."); return false; }
     if (isTs() && !(Number(inv.hourRate) > 0)) { flag($("#f-hourRate"), "Add your rate per hour."); return false; }
     if (isTs() && !(IG.totalHours(inv) > 0)) { flag($('[data-s="0"][data-sk="start"]'), "Add at least one shift with a start and end time."); return false; }
     if (!itemsDone()) {
@@ -612,7 +616,7 @@
     if (document.documentElement.classList.contains("sheet-open")) closeOptions();
     fillFields();
     changed();
-    const sh = $("#sheet"); if (sh) sh.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" });
+    const sh = STP() ? null : $("#sheet"); if (sh) sh.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" });
     IG.toast("Example filled in. Change anything you like, or press New to start blank.", "ok");
   }
 
@@ -825,6 +829,139 @@
     document.documentElement.classList.remove("sheet-open");
   }
 
+  /* ---------- the simple page: three things to fill in, each in its own small window, and the invoice beside it ---------- */
+  const STP = () => !!document.getElementById("stpList");
+  function stpOpen(name) {
+    const d = $("#stp-" + name); if (!d) return null;
+    if (!d.open) {
+      const other = $("#sheet dialog[open]"); if (other) stpClose(other);
+      closeOptions();
+      if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+      document.documentElement.classList.add("stp-open");
+      const m = $(".stp-msg", d); if (m) m.hidden = true;
+      $$("textarea", d).forEach(autosize);
+    }
+    return d;
+  }
+  function stpOpenFor(el) {
+    const d = el && el.closest && el.closest("#sheet .stp-dlg");
+    if (d && !d.open) stpOpen(d.id.slice(4));
+  }
+  function stpClose(d) { if (typeof d.close === "function") d.close(); else { d.removeAttribute("open"); stpClosed(d); } }
+  function stpClosed(d) {
+    if (!$("dialog.stp-dlg[open]")) document.documentElement.classList.remove("stp-open");
+    if (d.id !== "stp-items" || isTs()) return;
+    // lines that were opened and left empty are dropped again
+    const kept = inv.items.filter((it) => String(it.desc).trim() || Number(it.rate) > 0);
+    if (kept.length !== inv.items.length && !(kept.length === 0 && inv.items.length === 1)) {
+      inv.items = kept.length ? kept : [{ id: IG.uid(), desc: "", qty: 1, rate: 0 }];
+      renderItems(); changed();
+    }
+  }
+  function stpItem(i) {
+    if (!isTs() && i === "new") {
+      const last = inv.items[inv.items.length - 1];
+      if (last && (String(last.desc).trim() || Number(last.rate) > 0)) { stpOpen("items"); $("#addLine").click(); $("#stp-items .item-row:last-child").scrollIntoView({ block: "nearest" }); return; }
+      i = inv.items.length - 1;
+    }
+    stpOpen("items");
+    const f = isTs() ? (Number(inv.hourRate) > 0 ? $('[data-s="0"][data-sk="start"]') : $("#f-service")) : $('[data-i="' + i + '"][data-k="desc"]');
+    if (f) { f.focus(); f.scrollIntoView({ block: "nearest" }); }
+  }
+  function stpBind() {
+    if (!STP()) return;
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-stp]"), c = e.target.closest("[data-stp-close]");
+      if (c) return stpClose(c.closest("dialog"));
+      if (b) {
+        if (b.dataset.stp === "items") return stpItem(b.hasAttribute("data-add") ? "new" : +b.dataset.n || 0);
+        const d = stpOpen(b.dataset.stp), f = d && $$(".fi", d).find((x) => x.offsetParent);
+        // the first empty box is ready to type in; a finished part just opens
+        if (f && !String(f.value).trim()) f.focus();
+        return;
+      }
+      if (e.target.matches("dialog.stp-dlg")) { // a tap beside the window
+        const r = e.target.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) stpClose(e.target);
+      }
+    });
+    $$("dialog.stp-dlg").forEach((d) => d.addEventListener("close", () => stpClosed(d)));
+    // the foil shifts colour as the hand moves, like the strip on a bank note
+    const wrap = $(".paper-wrap");
+    if (wrap && window.matchMedia && matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches)
+      $("#create").addEventListener("pointermove", (e) => { wrap.style.setProperty("--hx", Math.round((e.clientX / innerWidth) * 100) + "%"); wrap.style.setProperty("--hy", Math.round((e.clientY / innerHeight) * 100) + "%"); }, { passive: true });
+    $("#mPreview").addEventListener("click", () => { $("#stpSee").showModal(); document.documentElement.classList.add("stp-open"); });
+  }
+  const PLUS = '<i class="stp-ico" aria-hidden="true"></i>';
+  function stpRow(b, done, title, sub, next) {
+    b.classList.toggle("is-done", !!done); b.classList.toggle("is-next", !!next);
+    const t = $("b", b), s = $("small", b);
+    if (t.textContent !== title) t.textContent = title;
+    if (s.textContent !== sub) s.textContent = sub;
+  }
+  function stpDraw(t) {
+    if (!STP()) return;
+    const D = IG.doc(inv.title), R = IG.R(inv), ts = isTs(), from = inv.from.name.trim(), to = inv.to.name.trim(), done = itemsDone();
+    const buyer = !/vendor|supplier/i.test(D.to || "");
+    stpRow($('[data-stp="from"]'), from, from || "Add your business", from ? inv.from.email || "Your business" : "Your name or company", !from);
+    stpRow($('[data-stp="to"]'), to, to || (buyer ? "Add your client" : "Add the supplier"), to ? inv.to.email || (buyer ? "Your client" : "The supplier") : buyer ? "Who is paying you" : "Who you are ordering from", from && !to);
+    $("#stp-to-h").textContent = buyer ? "Your client" : "The supplier";
+    $("#stp-items-h").textContent = ts ? "Your shifts" : "Work or products";
+    const row = (attr, cls, a, b) => '<button type="button" class="stp-row ' + cls + '" data-stp="items" ' + attr + ">" + PLUS + "<span><b>" + esc(a) + "</b><small>" + esc(b) + "</small></span><em>Edit</em></button>";
+    let h = "";
+    if (ts) h = done ? row('data-n="0"', "is-done", (inv.service || "").trim() || "Hours worked", IG.fmtHours(IG.totalHours(inv)) + " h x " + M(+inv.hourRate || 0) + " = " + M(t.lines[0] || 0)) : row("data-add", from && to ? "is-next" : "", "Add your shifts", "Hours and rate per hour");
+    else {
+      inv.items.forEach((it, i) => { if (String(it.desc).trim() || Number(it.rate) > 0) h += row('data-n="' + i + '"', "is-done", String(it.desc).trim() || "Item " + (i + 1), (it.qty || 0) + " x " + M(+it.rate || 0) + " = " + M(t.lines[i] || 0)); });
+      h += row("data-add", from && to && !done ? "is-next" : "", h ? "Add another item" : "Add work or products", "Description and price");
+    }
+    const box = $("#stpItems"); if (box.innerHTML !== h && box.dataset.h !== h) { box.innerHTML = h; box.dataset.h = h; }
+    const bl = IG.docLabels(inv.title).bal, rec = D.receipt, big = M(rec ? t.total : t.balance);
+    ["#stpTotal", "#mTotal"].forEach((x) => { $(x).textContent = big; $(x).classList.toggle("is-long", big.length > 10); });
+    ["#stpTotalL", "#mTotalL"].forEach((x) => { $(x).textContent = rec ? "Total" : bl; });
+    stpPaper(t, D, R, ts);
+  }
+  /* the invoice as it will look; the same facts and words as the PDF */
+  let stpLast = "";
+  function stpPaper(t, D, R, ts) {
+    const L = IG.docLabels(inv.title), gh = (v, g) => (String(v || "").trim() ? "<b>" + esc(v) + "</b>" : '<b class="gh">' + g + "</b>");
+    const nl = (v) => esc(String(v || "").trim()).replace(/\n/g, "<br>");
+    const lines = (a) => a.filter((x) => String(x || "").trim()).map((x) => "<p>" + nl(x) + "</p>").join("");
+    const meta = [[L.no, inv.number], [D.issue || "Issue date", inv.issueDate && IG.prettyDate(inv.issueDate)], D.receipt ? null : [L.due, inv.dueDate && IG.prettyDate(inv.dueDate)], [D.ref || "PO / ref.", inv.poNumber],
+      $("#f-supply").hidden ? null : ["Date of supply", inv.supplyDate && IG.prettyDate(inv.supplyDate)], D.receipt ? ["Paid by", inv.payMethod] : null, D.receipt ? ["Reference", inv.payRef] : null, $("#f-pos").hidden ? null : ["Place of supply", inv.placeOfSupply]]
+      .concat((inv.fields || []).map((f) => [f.label, f.value])).filter((m) => m && String(m[1] || "").trim());
+    const U = IG.UNITS[inv.unit] || IG.UNITS.qty, code = R.code && !ts;
+    let tb;
+    if (ts) {
+      const sh = inv.shifts.filter((x) => IG.shiftHours(x) > 0);
+      tb = "<tr><th>Date</th><th>Work</th><th>Hours</th></tr>" + (sh.length ? sh.map((x) => "<tr><td>" + esc(x.date ? IG.prettyDate(x.date) : "") + "</td><td>" + esc(x.type || "") + "</td><td>" + esc(IG.fmtHours(IG.shiftHours(x))) + "</td></tr>").join("") + '<tr class="tsum"><td colspan="2">' + esc((inv.service || "").trim() || "Hours worked") + ", " + esc(IG.fmtHours(IG.totalHours(inv))) + " h x " + M(+inv.hourRate || 0) + "</td><td>" + M(t.lines[0] || 0) + "</td></tr>" : '<tr class="gh"><td>Your shifts</td><td></td><td>0</td></tr>');
+    } else {
+      const it = inv.items.map((x, i) => [x, t.lines[i]]).filter((x) => String(x[0].desc).trim() || Number(x[0].rate) > 0);
+      tb = "<tr><th>Item</th>" + (code ? "<th>" + esc(R.code) + "</th>" : "") + "<th>" + U.q + "</th><th>" + U.r + "</th><th>Amount</th></tr>" +
+        (it.length ? it.map((x) => "<tr><td>" + nl(x[0].desc) + "</td>" + (code ? "<td>" + esc(x[0].code || "") + "</td>" : "") + "<td>" + esc(x[0].qty) + "</td><td>" + M(+x[0].rate || 0) + "</td><td>" + M(x[1] || 0) + "</td></tr>").join("")
+          : '<tr class="gh"><td>Your items</td>' + (code ? "<td></td>" : "") + "<td>1</td><td>" + M(0) + "</td><td>" + M(0) + "</td></tr>");
+    }
+    const sum = [["Subtotal", M(t.subtotal)]];
+    if (t.discount) sum.push(["Discount", "-" + M(t.discount)]);
+    const split = R.split && t.tax ? IG.taxLines(inv, t) : [];
+    if (split.length) split.forEach((x) => sum.push([x[0], M(x[1])])); else if (t.tax) sum.push([(inv.taxLabel || R.tax || "Tax") + " " + inv.taxRate + "%", M(t.tax)]);
+    if (t.shipping) sum.push(["Shipping", M(t.shipping)]);
+    sum.push(["Total", M(t.total)]);
+    if (t.paid) sum.push([D.paid || "Amount paid", "-" + M(t.paid)]);
+    const h = '<div class="pa-top"><div>' + (inv.logo ? '<img alt="Your logo" src="' + esc(inv.logo) + '">' : "") + gh(inv.from.name, "Your business") + lines([inv.from.address, inv.from.email, inv.from.phone, inv.from.taxId ? (R.taxId || "Tax ID") + ": " + inv.from.taxId : ""]) + "</div>" +
+      '<div class="pa-doc"><strong>' + esc((inv.title || "").trim() || "Invoice") + "</strong><dl>" + meta.map((m) => "<dt>" + esc(m[0]) + "</dt><dd>" + esc(m[1]) + "</dd>").join("") + "</dl></div></div>" +
+      '<div class="pa-to"><div><small>' + esc($("#toWord").textContent) + "</small>" + gh(inv.to.name, "Your client") + lines([inv.to.address, inv.to.email, inv.to.phone, inv.to.taxId ? (R.clientTaxId || R.taxId || "Tax ID") + ": " + inv.to.taxId : ""]) + "</div>" + (String(inv.shipTo || "").trim() ? "<div><small>Ship to</small><p>" + nl(inv.shipTo) + "</p></div>" : "") + "</div>" +
+      '<table class="' + (ts ? "is-tst" : "") + '">' + tb + "</table>" +
+      '<dl class="pa-sum">' + sum.map((x) => "<dt>" + esc(x[0]) + "</dt><dd>" + x[1] + "</dd>").join("") + '<dt class="big">' + esc(L.bal) + '</dt><dd class="big">' + M(t.balance) + "</dd>" + (D.deposit && t.deposit ? "<dt>Deposit " + esc(inv.deposit) + "%</dt><dd>" + M(t.deposit) + "</dd>" : "") + "</dl>" +
+      (inv.status === "paid" ? '<span class="pa-paid">Paid</span>' : "") +
+      '<div class="pa-end">' + ["#tWords", "#tIncl", "#tNote", "#tDocNote"].map((q) => $(q)).filter((x) => x && !x.hidden && x.textContent).map((x) => "<p>" + esc(x.textContent) + "</p>").join("") + (String(inv.notes || "").trim() ? "<small>Notes</small><p>" + nl(inv.notes) + "</p>" : "") + (String(inv.terms || "").trim() ? "<small>Terms</small><p>" + nl(inv.terms) + "</p>" : "") + (D.accept ? '<p class="pa-acc">Accepted by</p>' : "") + "</div>";
+    if (h === stpLast) return;
+    $$(".paper").forEach((x) => {
+      x.innerHTML = h;
+      if (stpLast && !x.classList.contains("is-new")) { x.classList.add("is-new"); setTimeout(() => x.classList.remove("is-new"), 780); }
+    });
+    stpLast = h;
+  }
+
   function newInvoice() {
     if (!window.confirm("Start a new " + docWord() + "? Your business details and logo stay; the client and items are cleared.")) return;
     IG.bumpNumber(inv.number);
@@ -837,7 +974,7 @@
     window.history.replaceState(null, "", url);
     fillFields();
     changed();
-    $('[data-f="to.name"]').focus();
+    if (!STP()) $('[data-f="to.name"]').focus();
     IG.toast("New " + docWord() + " " + inv.number + " started.", "ok");
   }
 
@@ -1150,7 +1287,7 @@
     brand.addEventListener("drop", (e) => { e.preventDefault(); brand.classList.remove("drag"); readLogo(e.dataTransfer.files[0]); });
     drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#logoFile").click(); } });
     $("#logoFile").addEventListener("change", (e) => { readLogo(e.target.files[0]); e.target.value = ""; });
-    $("#logoRemove").addEventListener("click", () => { inv.logo = null; inv.logoW = 0; inv.logoH = 0; showLogo(); changed(); });
+    $("#logoRemove").addEventListener("click", () => { inv.logo = null; inv.logoW = 0; inv.logoH = 0; showLogo(); update(); changed(); });
 
     // side panel
     const cur = $("#currency");
@@ -1245,7 +1382,8 @@
       const li = e.target.closest(".spp-list li");
       if (li) focusStep(li.dataset.step);
     });
-    $("#nextStep").addEventListener("click", (e) => focusStep(e.currentTarget.dataset.step));
+    const nsb = $("#nextStep"); if (nsb) nsb.addEventListener("click", (e) => focusStep(e.currentTarget.dataset.step));
+    stpBind();
     // typing on a phone: hide the next-step hint, and Enter moves to the next box
     const root = document.documentElement;
     sheet.addEventListener("focusin", (e) => { if (e.target.matches(".fi")) root.classList.add("is-typing"); });
@@ -1257,6 +1395,7 @@
       const all = $$("#sheet .fi").filter((x) => x.offsetParent !== null && !x.disabled);
       const nx = all[all.indexOf(el) + 1];
       if (nx) { e.preventDefault(); nx.focus(); }
+      else if (el.closest(".stp-dlg")) { e.preventDefault(); stpClose(el.closest(".stp-dlg")); }
     });
     $("#mDownload").addEventListener("click", downloadPdf);
     $("#sendBtn").addEventListener("click", openSend);

@@ -256,7 +256,8 @@ def head(title, desc, path, extra_ld=None, noindex=False):
 <meta name="apple-mobile-web-app-title" content="invoice-gen.net">
 <meta name="msapplication-TileColor" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
-<link rel="preload" href="/assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Figtree-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Unbounded-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/style.min.css?v={V}">
 {SESSION_JS}
 <script src="/assets/js/consent.js?v={V}" defer></script>
@@ -721,7 +722,7 @@ for _p in seo_pages.COUNTRY_PAGES + seo_pages.TRADE_PAGES:
 
 # ---------------------------------------------------------------- app editor (logged in)
 _ed = home_section.build(FAQ, ICON_DL, ICON_SEND)
-_a = _ed.index('<div class="wrap gen-head">'); _b = _ed.index('<div class="wrap gen-grid">')
+_a = _ed.index('<div class="gen-head">'); _b = _ed.index('<!--/head-->') + len('<!--/head-->')
 _ed = _ed[:_a] + _ed[_b:]
 _ed = _ed[:_ed.index('<section class="band', _ed.index('</dialog>'))]
 _ed = _ed.replace('aria-labelledby="gen-title"', 'aria-labelledby="wsTitle"')

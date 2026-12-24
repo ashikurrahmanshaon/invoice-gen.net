@@ -113,62 +113,43 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
     faq_html = "\n".join(f'          <details class="qa"><summary>{q}</summary><div class="qa-body"><p>{a}</p></div></details>' for q, a in FAQ)
 
     return f"""<section class="gen" id="create" aria-labelledby="gen-title"{(' data-doc="' + doc + '"') if doc else ""}{(' data-mode="' + mode + '"') if mode else ""}{(' data-unit="' + unit + '"') if unit else ""}{(' data-region="' + region + '"') if region else ""}>
-  <div class="wrap gen-head">
-    <div>
-      <span class="gen-pill"><b>Free</b> No sign-up, no watermark</span>
-      <h1 id="gen-title">{h1}</h1>
-      <p class="gen-lead">{lead}</p>
-      <p class="gen-lead-m">Free, no sign-up, no watermark. Fill it in below and download a PDF.</p>
-    </div>
-    <ul class="gen-ticks" aria-label="What you get">
-      <li>{I(ICONS["check"])} PDF in one click</li>
-      <li>{I(ICONS["check"])} 150+ currencies</li>
-      <li>{I(ICONS["check"])} Private by default</li>
-    </ul>
-  </div>
-
   <div class="wrap gen-grid">
     <div class="sheet-col">
+      <div class="gen-head">
+        <h1 id="gen-title">{h1}</h1>
+        <p class="gen-lead">{lead}</p>
+        <p class="gen-lead-m">Free, no sign-up, no watermark. Fill it in below and download a PDF.</p>
+      </div><!--/head-->
       <div class="doc-switch" id="docSwitch" role="group" aria-label="Document type">{doc_chips}</div>
+      <div class="stp-list" id="stpList">
+        <button type="button" class="stp-row is-next" data-stp="from"><i class="stp-ico" aria-hidden="true"></i><span><b>Add your business</b><small>Your name or company</small></span><em>Edit</em></button>
+        <button type="button" class="stp-row" data-stp="to"><i class="stp-ico" aria-hidden="true"></i><span><b>Add your client</b><small>Who is paying you</small></span><em>Edit</em></button>
+        <div id="stpItems"><button type="button" class="stp-row" data-stp="items" data-add><i class="stp-ico" aria-hidden="true"></i><span><b>{"Add your shifts" if kind == "timesheet" else "Add work or products"}</b><small>{"Hours and rate per hour" if kind == "timesheet" else "Description and price"}</small></span><em>Edit</em></button></div>
+      </div>
+      <div class="stp-more">
+        <button type="button" class="link-btn" data-stp="meta">Number and dates</button>
+        <button type="button" class="link-btn" data-stp="totals">Tax and discount</button>
+        <button type="button" class="link-btn" data-stp="notes">Notes and terms</button>
+        <button type="button" class="link-btn" id="mOptions" aria-controls="sidePanel" aria-expanded="false">Design and currency</button>
+      </div>
+      <div class="stp-bar">
+        <div class="stp-total"><small id="stpTotalL">Balance due</small><b id="stpTotal">$0.00</b></div>
+        <button class="btn btn-white btn-lg" id="sendBtn" type="button">{ICON_SEND} Send</button>
+        <button class="btn btn-primary btn-lg" id="downloadBtn" type="button">{ICON_DL} Download PDF</button>
+      </div>
+      <div class="stp-acts">
+        <button class="link-btn" id="saveBtn" type="button">{I(ICONS["save"])}<span>Save</span></button>
+        <button class="link-btn" id="previewBtn" type="button">{I(ICONS["eye"])}<span>Open PDF</span></button>
+        <button class="link-btn" id="printBtn" type="button">{I(ICONS["print"])}<span>Print</span></button>
+        <button class="link-btn" id="newBtn" type="button">{I(ICONS["plus"])}<span>New</span></button>
+        <button class="link-btn" data-example type="button">{I(ICONS["sparkle"]) if "sparkle" in ICONS else ""}<span>See an example</span></button>
+      </div>
+      <p class="sp-note" id="cloudNote">Nothing is stored until you download it.</p>
       <div class="sheet t-classic" id="sheet">
-        <div class="stamp" id="stamp" aria-hidden="true" hidden>Paid</div>
-        <div class="sh-top{"" if meta_open else " is-folded"}" id="shTop">
-          <div class="sh-brand" id="shBrand">
-            <div class="logo-drop" id="logoDrop" role="button" tabindex="0" aria-label="Change your logo" hidden>
-              <img id="logoImg" alt="Your logo" hidden>
-              <span class="logo-empty" id="logoHint" hidden></span>
-            </div>
-            <button type="button" class="logo-remove" id="logoRemove" hidden>Remove logo</button>
-            <button type="button" class="brand-word" id="brandWord" aria-label="Edit your business name"><b id="brandName">Your business</b></button>
-            <button type="button" class="add-logo" id="addLogo">{I(ICONS["image"])}<span>Add logo</span><small>optional</small></button>
-            <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
-          </div>
-          <button type="button" class="meta-sum{" ms-long" if len(doc or "Invoice") >= 11 else ""}" id="metaSum" aria-expanded="{"true" if meta_open else "false"}" aria-controls="shTitle">
-            <span class="ms-main"><b id="msTitle">{doc or "Invoice"}</b> <span id="msNo"></span></span>
-            <span class="ms-sub"><span id="msDate">Number and dates</span> <span id="msDue"></span></span>
-            <span class="ms-edit"><span id="msEdit">{"Done" if meta_open else "Edit"}</span>{I(ICONS["chev"])}</span>
-          </button>
-          <div class="sh-title" id="shTitle">
-            {fi("title", "Invoice", "Document title", cls="fi-doc")}
-            <div class="sh-meta">
-              <label for="f-number">Invoice no.</label>{fi("number", "INV-0001", "Invoice number", extra=' id="f-number" autocomplete="off"')}
-              <label for="f-issue">Date</label>{fi("issueDate", "", "Issue date", "date", extra=' id="f-issue"')}
-              <label for="f-due">Due date</label>{fi("dueDate", "", "Due date", "date", extra=' id="f-due"')}
-              <label for="f-po">PO / ref.</label>{fi("poNumber", "Optional", "PO or reference", extra=' id="f-po"')}
-              <div class="meta-region" id="metaRegion">
-                <span class="mr-pair"><label for="f-supply" class="reg-supply" hidden>Date of supply</label>{fi("supplyDate", "", "Date of supply", "date", cls="reg-supply", extra=' id="f-supply" hidden')}</span>
-                <span class="mr-pair"><label for="f-pay" class="doc-pay"{pay_h}>Paid by</label>{fi("payMethod", "Card, cash, bank transfer…", "Payment method", cls="doc-pay", extra=' id="f-pay" list="payMethods" autocomplete="off"' + pay_h)}</span>
-                <span class="mr-pair"><label for="f-payref" class="doc-pay"{pay_h}>Reference</label>{fi("payRef", "Transaction or cheque no.", "Payment reference", cls="doc-pay", extra=' id="f-payref" autocomplete="off"' + pay_h)}</span>
-                <span class="mr-pair"><label for="f-pos" class="reg-pos"{pos_h}>Place of supply</label>{fi("placeOfSupply", "State, e.g. Maharashtra (27)", "Place of supply", cls="reg-pos", extra=' id="f-pos"' + pos_h)}</span>
-              </div>
-              <div class="meta-extra" id="metaExtra"{' data-rows="4"' if kind == "commercial" else ""}></div>
-              <datalist id="payMethods"></datalist>
-            </div>
-            <button type="button" class="add-field" id="addField">+ Add field</button>
-          </div>
-        </div>
-
-        <div class="sh-parties">
+        <dialog class="stp-dlg" id="stp-from" aria-labelledby="stp-from-h">
+          <div class="stp-top"><h2 id="stp-from-h">Your business</h2></div>
+          <p class="stp-msg" role="alert" hidden></p>
+          <div class="stp-body">
           <div class="party" data-section="from">
             <span class="sh-label"><span class="sh-step"><i>1</i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>From <small>your business</small></span>
             {pf("Business or your name", fi("from.name", "e.g. Northline Studio", "Your business name", cls="fi-strong", extra=' autocomplete="organization" data-req'), True)}
@@ -181,6 +162,23 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
             </div>
             <div class="reg-bank" hidden>{pf("Bank details", ta("from.bank", "IBAN, BIC and bank name", "Bank details"))}</div>
           </div>
+          <div class="sh-brand" id="shBrand">
+            <div class="logo-drop" id="logoDrop" role="button" tabindex="0" aria-label="Change your logo" hidden>
+              <img id="logoImg" alt="Your logo" hidden>
+              <span class="logo-empty" id="logoHint" hidden></span>
+            </div>
+            <button type="button" class="logo-remove" id="logoRemove" hidden>Remove logo</button>
+            <button type="button" class="brand-word" id="brandWord" aria-label="Edit your business name"><b id="brandName">Your business</b></button>
+            <button type="button" class="add-logo" id="addLogo">{I(ICONS["image"])}<span>Add logo</span><small>optional</small></button>
+            <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+          </div>
+          <div class="stp-foot"><button type="button" class="btn btn-primary btn-lg btn-block" data-stp-close>Done</button></div>
+        </dialog>
+        <dialog class="stp-dlg" id="stp-to" aria-labelledby="stp-to-h">
+          <div class="stp-top"><h2 id="stp-to-h">Your client</h2></div>
+          <p class="stp-msg" role="alert" hidden></p>
+          <div class="stp-body">
           <div class="party" data-section="to">
             <span class="sh-label"><span class="sh-step"><i>2</i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span id="toWord">Bill to</span> <small>your client</small></span>
             <div class="client-pick" id="clientPick" hidden><select class="fi" id="clientSelect" aria-label="Choose a saved client"></select></div>
@@ -194,8 +192,13 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
             <div class="reg-ctax" hidden>{pf("Client VAT ID", fi("to.taxId", "Needed for business clients", "Client tax number", extra=' autocomplete="off"'))}</div>
             <label class="ship-to"><span id="shipLabel">Work address <small>shown as Ship to</small></span>{ta("shipTo", "Where the work was done (optional)", "Work address")}</label>
           </div>
-        </div>
-
+          </div>
+          <div class="stp-foot"><button type="button" class="btn btn-primary btn-lg btn-block" data-stp-close>Done</button></div>
+        </dialog>
+        <dialog class="stp-dlg" id="stp-items" aria-labelledby="stp-items-h">
+          <div class="stp-top"><h2 id="stp-items-h">{"Your shifts" if kind == "timesheet" else "Work or products"}</h2></div>
+          <p class="stp-msg" role="alert" hidden></p>
+          <div class="stp-body">
         <div class="sh-items std-only" data-section="items">
           <span class="sh-label"><span class="sh-step"><i>3</i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Items <small>what you are charging for</small></span>
           <div class="items-head" aria-hidden="true"><span>Item</span><span class="h-code" id="hCode">HSN/SAC</span><span id="hQty">Qty</span><span id="hRate">Rate</span><span>Amount</span><span></span></div>
@@ -220,19 +223,38 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
           </div>
         </div>
 
-        <div class="sh-bottom">
-          <div class="sh-notes">
-            <span class="sh-label">Notes</span>
-            {ta("notes", "Payment details, bank account or a thank-you note", "Notes", 3)}
-            <div class="note-chips" role="group" aria-label="Insert payment details">
-              <button type="button" class="chip" data-insert="bank">+ Bank transfer</button>
-              <button type="button" class="chip" data-insert="online">+ PayPal / Wise</button>
-              <button type="button" class="chip" data-insert="link">+ Payment link</button>
-            </div>
-            <span class="sh-label">Terms</span>
-            {ta("terms", "Payment terms", "Terms", 2)}
-            <div class="accept-box" id="acceptBox" hidden><span>Accepted by</span><i></i><small>Name, signature and date. This box also prints on the PDF so your client can sign and send it back.</small></div>
           </div>
+          <div class="stp-foot"><button type="button" class="btn btn-primary btn-lg btn-block" data-stp-close>Done</button></div>
+        </dialog>
+        <dialog class="stp-dlg" id="stp-meta" aria-labelledby="stp-meta-h">
+          <div class="stp-top"><h2 id="stp-meta-h">Number and dates</h2></div>
+          <p class="stp-msg" role="alert" hidden></p>
+          <div class="stp-body">
+          <div class="sh-title" id="shTitle">
+            {fi("title", "Invoice", "Document title", cls="fi-doc")}
+            <div class="sh-meta">
+              <label for="f-number">Invoice no.</label>{fi("number", "INV-0001", "Invoice number", extra=' id="f-number" autocomplete="off"')}
+              <label for="f-issue">Date</label>{fi("issueDate", "", "Issue date", "date", extra=' id="f-issue"')}
+              <label for="f-due">Due date</label>{fi("dueDate", "", "Due date", "date", extra=' id="f-due"')}
+              <label for="f-po">PO / ref.</label>{fi("poNumber", "Optional", "PO or reference", extra=' id="f-po"')}
+              <div class="meta-region" id="metaRegion">
+                <span class="mr-pair"><label for="f-supply" class="reg-supply" hidden>Date of supply</label>{fi("supplyDate", "", "Date of supply", "date", cls="reg-supply", extra=' id="f-supply" hidden')}</span>
+                <span class="mr-pair"><label for="f-pay" class="doc-pay"{pay_h}>Paid by</label>{fi("payMethod", "Card, cash, bank transfer…", "Payment method", cls="doc-pay", extra=' id="f-pay" list="payMethods" autocomplete="off"' + pay_h)}</span>
+                <span class="mr-pair"><label for="f-payref" class="doc-pay"{pay_h}>Reference</label>{fi("payRef", "Transaction or cheque no.", "Payment reference", cls="doc-pay", extra=' id="f-payref" autocomplete="off"' + pay_h)}</span>
+                <span class="mr-pair"><label for="f-pos" class="reg-pos"{pos_h}>Place of supply</label>{fi("placeOfSupply", "State, e.g. Maharashtra (27)", "Place of supply", cls="reg-pos", extra=' id="f-pos"' + pos_h)}</span>
+              </div>
+              <div class="meta-extra" id="metaExtra"{' data-rows="4"' if kind == "commercial" else ""}></div>
+              <datalist id="payMethods"></datalist>
+            </div>
+            <button type="button" class="add-field" id="addField">+ Add field</button>
+          </div>
+          </div>
+          <div class="stp-foot"><button type="button" class="btn btn-primary btn-lg btn-block" data-stp-close>Done</button></div>
+        </dialog>
+        <dialog class="stp-dlg" id="stp-totals" aria-labelledby="stp-totals-h">
+          <div class="stp-top"><h2 id="stp-totals-h">Tax, discount and payments</h2></div>
+          <p class="stp-msg" role="alert" hidden></p>
+          <div class="stp-body">
           <div class="sh-totals" aria-live="polite">
             <div class="t-row"><span>Subtotal</span><b id="tSub"></b></div>
             <div class="t-row t-adj"><span>Discount</span><span class="t-in">{fi("discount", "0", "Discount", extra=' inputmode="decimal"')}<span class="seg seg-xs" role="group" aria-label="Discount type"><button type="button" data-disc="%">%</button><button type="button" data-disc="flat">Fixed</button></span></span><b id="tDisc"></b></div>
@@ -248,34 +270,34 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
             <p class="t-note" id="tNote" hidden></p>
             <p class="t-docnote" id="tDocNote" hidden></p>
           </div>
-        </div>
+          </div>
+          <div class="stp-foot"><button type="button" class="btn btn-primary btn-lg btn-block" data-stp-close>Done</button></div>
+        </dialog>
+        <dialog class="stp-dlg" id="stp-notes" aria-labelledby="stp-notes-h">
+          <div class="stp-top"><h2 id="stp-notes-h">Notes and terms</h2></div>
+          <p class="stp-msg" role="alert" hidden></p>
+          <div class="stp-body">
+          <div class="sh-notes">
+            <span class="sh-label">Notes</span>
+            {ta("notes", "Payment details, bank account or a thank-you note", "Notes", 3)}
+            <div class="note-chips" role="group" aria-label="Insert payment details">
+              <button type="button" class="chip" data-insert="bank">+ Bank transfer</button>
+              <button type="button" class="chip" data-insert="online">+ PayPal / Wise</button>
+              <button type="button" class="chip" data-insert="link">+ Payment link</button>
+            </div>
+            <span class="sh-label">Terms</span>
+            {ta("terms", "Payment terms", "Terms", 2)}
+            <div class="accept-box" id="acceptBox" hidden><span>Accepted by</span><i></i><small>Name, signature and date. This box also prints on the PDF so your client can sign and send it back.</small></div>
+          </div>
+          </div>
+          <div class="stp-foot"><button type="button" class="btn btn-primary btn-lg btn-block" data-stp-close>Done</button></div>
+        </dialog>
       </div>
     </div>
+    <div class="paper-col"><div class="paper-wrap"><div class="paper" id="paper" role="region" aria-label="Your invoice, as it will look"></div></div></div>
 
     <aside class="side-panel" id="sidePanel" aria-label="Invoice options">
-      <div class="sp-sheet-head"><span class="sp-grab" aria-hidden="true"></span><b>Invoice options</b><button type="button" class="btn btn-ink btn-sm" id="spClose">Done</button></div>
-      <div class="sp-card sp-progress" aria-live="polite">
-        <div class="spp-head"><b>Your progress</b><span id="progText">0 of 3 done</span></div>
-        <div class="spp-bar"><i id="progBar"></i></div>
-        <ul class="spp-list">
-          <li data-step="from"><button type="button"><span class="spp-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Your business name</button></li>
-          <li data-step="to"><button type="button"><span class="spp-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Who it's for</button></li>
-          <li data-step="items"><button type="button"><span class="spp-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="std-only">An item with a price</span><span class="ts-only">Shifts and a rate per hour</span></button></li>
-        </ul>
-        <button type="button" class="link-btn sp-example ex-btn" data-example>{I(ICONS["sparkle"]) if "sparkle" in ICONS else ""}Fill in a realistic example</button>
-      </div>
-      <div class="sp-card sp-actions">
-        <button class="btn btn-primary btn-lg btn-block" id="downloadBtn" type="button">{ICON_DL} Download PDF</button>
-        <button class="btn btn-white btn-block" id="sendBtn" type="button">{ICON_SEND} Send by email</button>
-        <div class="sp-row">
-          <button class="sp-mini" id="saveBtn" type="button">{I(ICONS["save"])}<span>Save</span></button>
-          <button class="sp-mini" id="previewBtn" type="button">{I(ICONS["eye"])}<span>Preview</span></button>
-          <button class="sp-mini" id="printBtn" type="button">{I(ICONS["print"])}<span>Print</span></button>
-          <button class="sp-mini" id="newBtn" type="button">{I(ICONS["plus"])}<span>New</span></button>
-        </div>
-        <p class="sp-note" id="cloudNote">Nothing is stored until you download it.</p>
-      </div>
-
+      <div class="sp-sheet-head"><span class="sp-grab" aria-hidden="true"></span><b>Design and currency</b><button type="button" class="btn btn-ink btn-sm" id="spClose">Done</button></div>
       <div class="sp-card">
         <h2 class="sp-h std-only" id="tplLabel">Design</h2>
         <p class="sp-sub ts-only ts-design">Timesheet invoices use one clear layout: a summary line, the shift table and the totals side by side.</p>
@@ -330,11 +352,17 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
 
 <div class="sp-scrim" id="spScrim" hidden></div>
 <nav class="mobile-bar" aria-label="Invoice actions">
-  <button type="button" class="next-step" id="nextStep" hidden><span class="ns-n" id="nsNum">1</span><span class="ns-t"><small>Next step</small><b id="nsText">Add your business name</b></span>{I(ICONS["arrow"])}</button>
-  <button class="mb-btn" id="mOptions" type="button" aria-controls="sidePanel" aria-expanded="false">{I(ICONS["sliders"])}<span>Options</span></button>
+  <div class="stp-total"><small id="mTotalL">Balance due</small><b id="mTotal">$0.00</b></div>
+  <button class="mb-btn" id="mPreview" type="button">{I(ICONS["eye"])}<span>Preview</span></button>
   <button class="mb-btn" id="mSend" type="button">{ICON_SEND}<span>Send</span></button>
-  <button class="btn btn-primary mb-main" id="mDownload" type="button">{ICON_DL} Download PDF</button>
+  <button class="btn btn-primary mb-main" id="mDownload" type="button">{ICON_DL} <span>Download<span class="mb-x"> PDF</span></span></button>
 </nav>
+
+<dialog class="stp-dlg stp-see" id="stpSee" aria-labelledby="stpSeeH">
+  <div class="stp-top"><h2 id="stpSeeH">Preview</h2></div>
+  <div class="stp-body"><div class="paper" id="paper2"></div></div>
+  <div class="stp-foot"><button type="button" class="btn btn-primary btn-lg btn-block" data-stp-close>Back to editing</button></div>
+</dialog>
 
 <dialog class="modal ready" id="pdfReady" aria-labelledby="readyTitle">
   <div class="modal-body">
@@ -387,7 +415,7 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
   <div class="wrap">
     <h2 id="how-title">How it works</h2>
     <ol class="how">
-      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 132 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="15" width="58" height="76" rx="6" fill="#a7f3d0"/><rect x="28" y="9" width="58" height="76" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/><rect x="37" y="19" width="18" height="6" rx="2" fill="#059669"/><path class="a-ln" style="--d:.1s" d="M37 36h40" stroke="#cbd5e1" stroke-width="3"/><path class="a-ln" style="--d:.25s" d="M37 45h40" stroke="#cbd5e1" stroke-width="3"/><path class="a-ln" style="--d:.4s" d="M37 54h22" stroke="#cbd5e1" stroke-width="3"/><rect class="a-ln" style="--d:.6s" x="37" y="66" width="40" height="10" rx="3" fill="#0f172a"/><g class="a-fly" style="--d:.15s"><path d="M80 59 103 36l9 9-23 23-12 3z" fill="#fff"/><path d="M83 62 106 39l9 9-23 23-12 3z" fill="#fbbf24"/><path d="M80 59 103 36l9 9-23 23-12 3zM97 42l9 9M80 59l9 9" stroke="#0f172a" stroke-width="2"/></g></svg></span><b>Fill it in</b><span>Type your business, your client and each item straight onto the page. Totals work themselves out.</span></li>
+      <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 132 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="15" width="58" height="76" rx="6" fill="#a7f3d0"/><rect x="28" y="9" width="58" height="76" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/><rect x="37" y="19" width="18" height="6" rx="2" fill="#059669"/><path class="a-ln" style="--d:.1s" d="M37 36h40" stroke="#cbd5e1" stroke-width="3"/><path class="a-ln" style="--d:.25s" d="M37 45h40" stroke="#cbd5e1" stroke-width="3"/><path class="a-ln" style="--d:.4s" d="M37 54h22" stroke="#cbd5e1" stroke-width="3"/><rect class="a-ln" style="--d:.6s" x="37" y="66" width="40" height="10" rx="3" fill="#0f172a"/><g class="a-fly" style="--d:.15s"><path d="M80 59 103 36l9 9-23 23-12 3z" fill="#fff"/><path d="M83 62 106 39l9 9-23 23-12 3z" fill="#fbbf24"/><path d="M80 59 103 36l9 9-23 23-12 3zM97 42l9 9M80 59l9 9" stroke="#0f172a" stroke-width="2"/></g></svg></span><b>Fill it in</b><span>Type your business, your client and each item. Totals work themselves out.</span></li>
       <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 132 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-9 46 52)"><rect x="22" y="17" width="50" height="66" rx="6" fill="#a7f3d0" stroke="#0f172a" stroke-width="2"/><path d="M30 30h16M30 41h30M30 50h30" stroke="#34d399" stroke-width="3"/></g><rect x="50" y="14" width="52" height="70" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/><path d="M51 21a6 6 0 0 1 6-6h38a6 6 0 0 1 6 6v11H51z" fill="#0f172a"/><path d="M58 23h14" stroke="#fff" stroke-width="3"/><path d="M58 44h36M58 53h36M58 62h20" stroke="#cbd5e1" stroke-width="3"/><circle class="a-pop" style="--d:.35s" cx="92" cy="82" r="10" fill="#059669" stroke="#0f172a" stroke-width="2"/><circle class="a-pop" style="--d:.5s" cx="107" cy="72" r="10" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/><circle class="a-pop" style="--d:.65s" cx="113" cy="89" r="10" fill="#fff" stroke="#0f172a" stroke-width="2"/></svg></span><b>Choose a look</b><span>Pick Classic, Modern or Minimal and a colour. Add your logo if you have one.</span></li>
       <li><span class="how-art" aria-hidden="true"><svg viewBox="0 0 132 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="21" width="52" height="68" rx="6" fill="#a7f3d0"/><rect x="20" y="15" width="52" height="68" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/><path d="M29 28h20M29 37h34" stroke="#cbd5e1" stroke-width="3"/><g class="a-pop" style="--d:.2s"><circle cx="46" cy="61" r="13" fill="#059669" stroke="#0f172a" stroke-width="2"/><path d="M46 54v13m0 0-5-5m5 5 5-5" stroke="#fff" stroke-width="2.4"/></g><path d="M78 67c5 7 11 10 18 10" stroke="#0f172a" stroke-width="2" stroke-dasharray="1 6"/><g class="a-fly" style="--d:.45s"><path d="M82 45 120 26 107 68l-9-13z" fill="#fff"/><path d="M85 48 123 29 110 71l-9-13z" fill="#fbbf24"/><path d="M82 45 120 26 107 68l-9-13zM98 55l22-29" stroke="#0f172a" stroke-width="2"/></g></svg></span><b>Download or send</b><span>Save the PDF, print it, or send it with Gmail, Outlook, WhatsApp or your own email app.</span></li>
     </ol>
