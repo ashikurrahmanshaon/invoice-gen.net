@@ -128,6 +128,11 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
           <button class="btn btn-primary" id="downloadBtn" type="button">{ICON_DL} Download PDF</button>
         </div>
       </div>
+      <form class="quick" id="quick" autocomplete="off">
+        <label for="quickIn">Write it in one line and the invoice fills itself in</label>
+        <div class="quick-row"><input class="in" id="quickIn" type="text" maxlength="400" enterkeyhint="done" autocapitalize="sentences" placeholder="Logo design 300 for Acme Ltd" aria-describedby="quickMsg"><button class="btn btn-primary" type="submit">Fill in</button></div>
+        <p class="quick-msg" id="quickMsg" role="status"><button type="button" class="link-btn" id="quickTry">Try: website 1200, hosting 5 x 20 for Acme Ltd, tax 10%, due in 14 days</button></p>
+      </form>
       <div class="ed-form" id="sheet">
         <div class="sec is-open" id="stp-from" role="group" aria-labelledby="stp-from-t">
           <button type="button" class="sec-h" data-sec="from" aria-expanded="true" aria-controls="stp-from-b"><i class="sec-n" aria-hidden="true">1</i><b id="stp-from-t">Your business</b><span class="sec-sum" id="sum-from"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>

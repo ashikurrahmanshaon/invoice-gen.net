@@ -612,12 +612,87 @@
     const keep = { title: inv.title, mode: inv.mode, region: inv.region, currency: inv.currency, template: inv.template, accent: inv.accent, accentPicked: inv.accentPicked, tplPicked: inv.tplPicked, taxLabel: inv.taxLabel, taxRate: inv.taxRate, terms: inv.terms, unit: inv.unit, logo: inv.logo, logoW: inv.logoW, logoH: inv.logoH, number: inv.number, issueDate: inv.issueDate, dueDate: inv.dueDate, id: inv.id };
     inv = Object.assign(IG.blankInvoice(), keep, exampleFor(kind), { isExample: true });
     exFrom = inv.from.name; exTo = inv.to.name;
+    quickReset();
     if (kind === "receipt") inv.status = "paid";
     if (document.documentElement.classList.contains("sheet-open")) closeOptions();
     fillFields();
     changed();
     const sh = STP() ? null : $("#sheet"); if (sh) sh.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" });
     IG.toast("Example filled in. Change anything you like, or choose Start a new one.", "ok");
+  }
+
+  /* ---------- one line in plain words fills the form (assets/js/quick.js, loaded when it is first used) ---------- */
+  let quickJs = null, quickSet = null; // quickSet: what the last line changed, so the next line starts clean
+  const QUICK_KEYS = ["title", "number", "currency", "taxRate", "taxLabel", "taxNote", "discount", "discountType", "shipping", "paid", "paidManual", "dueDate", "to"];
+  const quickLoad = () => quickJs || (quickJs = new Promise((ok, no) => {
+    const me = document.querySelector('script[src*="/js/app.js"]'), s = document.createElement("script");
+    s.src = me.getAttribute("src").replace("app.js", "quick.js"); s.onload = ok;
+    s.onerror = () => { quickJs = null; s.remove(); no(); };
+    document.head.appendChild(s);
+  }));
+  function quickMsg(text, undo, bad, set) {
+    const m = $("#quickMsg"); m.textContent = text; m.classList.toggle("is-bad", !!bad);
+    if (undo) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "link-btn"; b.textContent = "Undo";
+      b.addEventListener("click", () => { inv = undo; quickSet = set || null; lastKind = IG.docKind(inv.title); fillFields(); changed(); quickMsg("Undone. Your invoice is back as it was."); $("#quickIn").focus({ preventScroll: true }); });
+      m.append(" ", b);
+    }
+  }
+  const quickReset = () => { quickSet = null; const q = $("#quickIn"); if (q && q.value) { q.value = ""; quickMsg(""); } };
+  function quickFill(text) {
+    const r = IG.readLine(text, { currency: inv.currency, codes: IG.CURRENCIES.map((c) => c[0]) });
+    if (!r.ok) { quickMsg("Write the work, the price and who it is for. For example: Logo design 300 for Acme Ltd", null, true); return; }
+    const old = JSON.parse(JSON.stringify(inv)), oldSet = quickSet, said = [];
+    if (quickSet) QUICK_KEYS.forEach((k) => { const c = quickSet[k]; if (c && JSON.stringify(inv[k]) === c.now) inv[k] = c.was === undefined ? undefined : JSON.parse(c.was); });
+    if (inv.isExample) { // the example's people and lines go, the look stays
+      const b = IG.blankInvoice();
+      ["from", "to", "items", "fields", "notes", "poNumber", "shipTo", "deposit", "shipping", "payMethod", "payRef", "discount", "paid"].forEach((k) => { inv[k] = b[k]; });
+      delete inv.isExample;
+    }
+    const was = {}; QUICK_KEYS.forEach((k) => { was[k] = JSON.stringify(inv[k]); });
+    if (r.doc && IG.docKind(inv.title) !== r.doc) inv.title = IG.DOC_NAME[r.doc];
+    if (r.number) inv.number = r.number;
+    if (r.currency && r.currency !== inv.currency) { inv.currency = r.currency; said.push(r.currency); }
+    if (r.from) inv.from.name = r.from;
+    if (r.to.name) { if (inv.to.name && inv.to.name !== r.to.name) inv.to = { name: "", email: "", address: "", phone: "", taxId: "" }; inv.to.name = r.to.name; }
+    if (r.to.email) inv.to.email = r.to.email;
+    if (r.items.length) {
+      // lines typed by hand stay; lines from an earlier try are replaced
+      const own = inv.items.filter((it) => !it.quick && (String(it.desc).trim() || Number(it.rate) > 0));
+      inv.items = own.concat(r.items.map((it) => ({ id: IG.uid(), desc: it.desc, qty: it.qty, rate: it.rate, quick: true })));
+    }
+    if (r.taxRate != null) { inv.taxRate = String(r.taxRate); inv.taxNote = ""; if (r.taxLabel) inv.taxLabel = r.taxLabel; }
+    if (r.discount != null) { inv.discount = String(r.discount); inv.discountType = r.discountType; }
+    if (r.shipping != null) inv.shipping = String(r.shipping);
+    if (r.paid != null) { inv.paid = String(r.paid); inv.paidManual = true; }
+    fillFields();
+    if (r.dueDate) { inv.dueDate = r.dueDate < inv.issueDate ? inv.issueDate : r.dueDate; const d = $('[data-f="dueDate"]'); if (d) d.value = inv.dueDate; syncDueIn(); }
+    quickSet = {}; QUICK_KEYS.forEach((k) => { const now = JSON.stringify(inv[k]); if (now !== was[k]) quickSet[k] = { was: was[k], now }; });
+    update(); changed();
+    const n = r.items.length, free = inv.items.find((it) => it.quick && !(Number(it.rate) > 0));
+    if (n) said.unshift(n === 1 ? "1 line" : n + " lines");
+    if (r.to.name) said.push(r.to.name); else if (r.to.email) said.push(r.to.email);
+    if (r.taxRate != null) said.push((inv.taxLabel || "Tax") + " " + r.taxRate + "%");
+    if (r.discount != null) said.push("discount " + (r.discountType === "%" ? r.discount + "%" : IG.money(r.discount, inv.currency)));
+    if (r.shipping != null) said.push("shipping " + IG.money(r.shipping, inv.currency));
+    if (r.paid != null) said.push("paid " + IG.money(r.paid, inv.currency));
+    if (r.dueDate) said.push("due " + IG.prettyDate(inv.dueDate));
+    const next = free ? "items" : !inv.from.name.trim() ? "from" : !inv.to.name.trim() ? "to" : "";
+    const ask = { items: " Now add the price.", from: " Now add your business name below.", to: " Now add your client below.", "": " It is ready to download." }[next];
+    quickMsg("Filled in: " + said.join(", ") + "." + ask, old, false, oldSet);
+    if (STP()) { if (next) { if (!secOpen($("#stp-" + next))) { $$(".sec.is-open").forEach((o) => secSet(o, false)); secSet($("#stp-" + next), true); } } else $$(".sec.is-open").forEach((o) => secSet(o, false)); }
+    if (matchMedia("(pointer: coarse)").matches) $("#quickIn").blur(); // put the keyboard away so the result shows
+    IG.track("quick_fill", { lines: n });
+  }
+  function quickBind() {
+    const f = $("#quick"); if (!f) return;
+    const q = $("#quickIn"), go = () => {
+      if (!q.value.trim()) { q.focus(); return quickMsg("Write the work, the price and who it is for. For example: Logo design 300 for Acme Ltd", null, true); }
+      quickLoad().then(() => quickFill(q.value), () => quickMsg("That did not load. Check your connection and press Fill in again.", null, true));
+    };
+    q.addEventListener("focus", () => { quickLoad().catch(() => {}); }, { once: true });
+    f.addEventListener("submit", (e) => { e.preventDefault(); go(); });
+    $("#quickTry").addEventListener("click", (e) => { q.value = e.target.textContent.replace(/^Try: /, "").replace(/^w/, "W"); go(); });
   }
 
   /* ---------- logged-in app (/app/): title, save status, menu ---------- */
@@ -960,6 +1035,7 @@
     const url = new URL(window.location.href);
     url.searchParams.delete("id");
     window.history.replaceState(null, "", url);
+    quickReset();
     fillFields();
     changed();
     if (!STP()) $('[data-f="to.name"]').focus();
@@ -1130,6 +1206,7 @@
   /* ---------- wiring ---------- */
   function bind() {
     $$("[data-example]").forEach((b) => b.addEventListener("click", fillExample));
+    quickBind();
     const sheet = $("#sheet");
 
     sheet.addEventListener("input", (e) => {
@@ -1154,6 +1231,7 @@
       } else if (el.dataset.k) {
         const it = inv.items[+el.dataset.i];
         if (!it) return;
+        delete it.quick;
         it[el.dataset.k] = el.dataset.k === "desc" || el.dataset.k === "code" ? el.value : el.value.replace(",", ".").replace(/[^\d.]/g, "");
       } else return;
       update();
