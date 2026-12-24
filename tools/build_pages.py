@@ -52,7 +52,7 @@ GTM_JS = ('<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLay
           'gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"granted"});'
           'gtag("consent","default",{analytics_storage:"denied",region:' + json.dumps(_EEA).replace(" ", "") + '});'
           'try{var c=localStorage.getItem("ig-consent");if(c==="granted"||c==="denied")gtag("consent","update",{analytics_storage:c});}catch(e){}'
-          '(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","' + GTM_ID + '");</script>')
+          '(function(w,d,s,l,i){if(navigator.webdriver)return;w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","' + GTM_ID + '");</script>')
 GTM_NOSCRIPT = f'<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_ID}" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>'
 
 SPEC_JS = '<script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/login/*","/dashboard/*","/*\\\\?*"]}}]},"eagerness":"moderate"}]}</script>'
