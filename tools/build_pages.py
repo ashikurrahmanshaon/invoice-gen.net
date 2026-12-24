@@ -1282,7 +1282,8 @@ for _k, _hgt in EMBED:
 </body>
 </html>
 ''')
-# (the root .htaccess lets other sites frame /embed/ and nothing else)
+with open(os.path.join(ROOT, "embed", ".htaccess"), "w", encoding="utf-8") as f:
+    f.write("# these small pages are made to be shown inside other sites\n<IfModule mod_headers.c>\n  Header always unset X-Frame-Options\n  Header unset X-Frame-Options\n</IfModule>\n")
 
 def _snip(k, hgt):
     c = _CB[k]
