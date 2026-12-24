@@ -75,6 +75,16 @@
   /* the title each type gets when it is picked from the row of document types above the page */
   IG.DOC_NAME = { invoice: "Invoice", quote: "Quote", estimate: "Estimate", receipt: "Receipt", proforma: "Proforma Invoice", credit: "Credit Note", po: "Purchase Order", commercial: "Commercial Invoice" };
   IG.docLabels = function (title) { const d = IG.doc(title); return { no: d.no, due: d.due, bal: d.bal }; };
+  /* documents that ask for money can carry a "scan to pay" code (assets/js/pay.js, loaded when it is needed) */
+  IG.canPay = function (inv) { return ["invoice", "proforma", "commercial"].indexOf(IG.docKind(inv.title)) >= 0 && inv.status !== "paid"; };
+  let payP = null;
+  IG.loadPay = function () {
+    if (payP) return payP;
+    const me = document.querySelector('script[src*="/js/invoice.js"]');
+    const add = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("load failed")); }; document.head.appendChild(s); });
+    payP = Promise.all([add("/assets/vendor/qrcode.min.js?v=2.0.4"), add(me ? me.getAttribute("src").replace("invoice.js", "pay.js") : "/assets/js/pay.js")]).catch((e) => { payP = null; throw e; });
+    return payP;
+  };
   IG.isDefaultTerms = function (text) {
     const t = String(text || "").trim();
     return !t || Object.keys(IG.DOCS).some((k) => IG.DOCS[k].terms === t);
@@ -159,7 +169,8 @@
         address: p.address || "",
         phone: p.phone || "",
         taxId: p.taxId || "",
-        bank: p.bank || ""
+        bank: p.bank || "",
+        payTo: p.payTo || ""
       },
       to: { name: "", email: "", address: "", phone: "", taxId: "" },
       supplyDate: "",

@@ -351,7 +351,7 @@
   /* ---------- settings ---------- */
   function fillSettings() {
     const f = $("#profileForm");
-    ["name", "email", "phone", "address", "taxId", "taxLabel", "taxRate", "dueDays", "notes", "terms"].forEach((k) => { if (f[k]) f[k].value = profile[k] != null ? profile[k] : ""; });
+    ["name", "email", "phone", "address", "taxId", "taxLabel", "taxRate", "dueDays", "payTo", "notes", "terms"].forEach((k) => { if (f[k]) f[k].value = profile[k] != null ? profile[k] : ""; });
     $("#setCurrency").value = profile.currency || "USD";
   }
 
@@ -469,7 +469,7 @@
       e.preventDefault();
       const f = e.target;
       const p = Object.assign({}, profile);
-      ["name", "email", "phone", "address", "taxId", "taxLabel", "notes", "terms"].forEach((k) => (p[k] = f[k].value.trim()));
+      ["name", "email", "phone", "address", "taxId", "taxLabel", "payTo", "notes", "terms"].forEach((k) => (p[k] = f[k].value.trim()));
       p.currency = f.currency.value;
       p.taxRate = f.taxRate.value ? Number(f.taxRate.value) || 0 : 0;
       p.dueDays = f.dueDays.value ? Math.max(0, parseInt(f.dueDays.value, 10) || 0) : 14;

@@ -118,17 +118,8 @@
   function docApply() {
     const kind = IG.docKind(inv.title), D = IG.DOCS[kind];
     $("#create").dataset.kind = kind;
-    // the row of document types follows the title; Timesheet (an invoice billed by shifts) is one of the choices
-    const row = $("#docSwitch");
-    if (row) {
-      const now = isTs() ? "timesheet" : kind;
-      $$("[data-doc]", row).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.doc === now)));
-      // the less common types are in the "More" choice at the end of the row
-      const more = $("#docMore");
-      if (more) { const inMore = !!$('option[value="' + now + '"]', more); more.value = inMore ? now : ""; more.classList.toggle("is-on", inMore); }
-      const on = $('[aria-pressed="true"], .doc-more.is-on', row);
-      if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
-    }
+    // the document picker follows the title; Timesheet (an invoice billed by shifts) is one of the choices
+    const pick = $("#docType"); if (pick) pick.value = isTs() ? "timesheet" : kind;
     $$(".doc-pay").forEach((e) => (e.hidden = !D.receipt));
     $("#acceptBox").hidden = !D.accept;
     const dn = $("#tDocNote"); dn.hidden = !D.note; dn.textContent = D.note || "";
@@ -167,7 +158,7 @@
       // phones: a long title ("Proforma Invoice") gets the number on a line of its own, so neither is cut short
       const ms = $("#metaSum"); if (ms) ms.classList.toggle("ms-long", String(inv.title || "").length >= 11);
     };
-    if (!reduce() && document.startViewTransition) document.startViewTransition(go); else go();
+    go();
     if (ts) IG.toast("Timesheet: add each shift and the hours are worked out for you.", "ok");
   }
   /* switching type: swap in that type's standard terms and dates, keep anything the person wrote */
@@ -520,7 +511,7 @@
   function flag(el, msg) {
     if (!el) return;
     reveal(el);
-    el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "center" });
+    el.scrollIntoView({ behavior: "auto", block: "center" });
     el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake", "invalid");
     if (el.closest(".sec")) el.focus({ preventScroll: true }); else setTimeout(() => el.focus({ preventScroll: true }), 300);
     const m = el.closest(".sec") && $(".stp-msg", el.closest(".sec"));
@@ -538,6 +529,8 @@
       flag(el, "Add at least one item with a rate.");
       return false;
     }
+    const pr = IG.payInfo && IG.payInfo(inv, IG.calc(inv));
+    if (pr && pr.error) { flag($('[data-f="from.payTo"]'), pr.error + " Or clear the box to leave the code out."); return false; }
     if (!String(inv.number).trim()) { { const w = IG.docLabels(inv.title).no.replace(/\.$/, "").toLowerCase().replace(" no", " number"); flag($("#f-number"), "Add " + (/^[aeiou]/.test(w) ? "an " : "a ") + w + "."); } return false; }
     return true;
   }
@@ -680,7 +673,6 @@
     const next = free ? "items" : !inv.from.name.trim() ? "from" : !inv.to.name.trim() ? "to" : "";
     const ask = { items: " Now add the price.", from: " Now add your business name below.", to: " Now add your client below.", "": " It is ready to download." }[next];
     quickMsg("Filled in: " + said.join(", ") + "." + ask, old, false, oldSet);
-    if (STP()) { if (next) { if (!secOpen($("#stp-" + next))) { $$(".sec.is-open").forEach((o) => secSet(o, false)); secSet($("#stp-" + next), true); } } else $$(".sec.is-open").forEach((o) => secSet(o, false)); }
     if (matchMedia("(pointer: coarse)").matches) $("#quickIn").blur(); // put the keyboard away so the result shows
     IG.track("quick_fill", { lines: n });
   }
@@ -802,7 +794,7 @@
 
   async function saveProfile() {
     const p = Object.assign({}, IG.store.get("ig_profile", {}), {
-      name: inv.from.name, email: inv.from.email, address: inv.from.address, phone: inv.from.phone, taxId: inv.from.taxId, bank: inv.from.bank,
+      name: inv.from.name, email: inv.from.email, address: inv.from.address, phone: inv.from.phone, taxId: inv.from.taxId, bank: inv.from.bank, payTo: inv.from.payTo,
       currency: inv.currency, region: inv.region, accent: inv.accent, accentPicked: !!inv.accentPicked, template: inv.template, tplPicked: !!inv.tplPicked, logo: inv.logo, logoW: inv.logoW, logoH: inv.logoH,
       taxLabel: inv.taxLabel, taxRate: inv.taxRate, notes: inv.notes, terms: inv.terms, service: inv.service, hourRate: inv.hourRate
     });
@@ -906,54 +898,34 @@
 
   /* ---------- the maker: six parts under each other, one open at a time, with the invoice beside them ---------- */
   const STP = () => !!document.querySelector(".sec");
+  /* The three main parts are always open. The others open and close on their own, below the row that was
+     tapped, so nothing the person is looking at ever moves. */
   const secOpen = (d) => d.classList.contains("is-open");
   function secSet(d, open) {
+    const h = $("button.sec-h", d); if (!h) return;
     d.classList.toggle("is-open", open);
-    $(".sec-h", d).setAttribute("aria-expanded", String(open));
+    h.setAttribute("aria-expanded", String(open));
     $(".sec-b", d).inert = !open;
-    if (open) { $(".stp-msg", d).hidden = true; $$("textarea", d).forEach(autosize); } else if (d.id === "stp-items") dropEmpty();
-  }
-  function stpOpen(name) {
-    const d = $("#stp-" + name); if (!d) return null;
-    if (!secOpen(d)) {
-      $$(".sec.is-open").forEach((o) => secSet(o, false));
-      secSet(d, true);
-      // a part above may have folded away: keep this one where the eye is
-      setTimeout(() => { const y = d.getBoundingClientRect().top; if (y < 60 || y > innerHeight * 0.6) d.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" }); }, reduce() ? 0 : 230);
-    }
-    return d;
+    if (open) { $(".stp-msg", d).hidden = true; $$("textarea", d).forEach(autosize); }
   }
   function stpOpenFor(el) {
     const d = el && el.closest && el.closest(".sec");
-    if (d && !secOpen(d)) stpOpen(d.id.slice(4));
-  }
-  /* lines that were opened and left empty are dropped again */
-  function dropEmpty() {
-    if (isTs()) return;
-    const kept = inv.items.filter((it) => String(it.desc).trim() || Number(it.rate) > 0);
-    if (kept.length !== inv.items.length && !(kept.length === 0 && inv.items.length === 1)) {
-      inv.items = kept.length ? kept : [{ id: IG.uid(), desc: "", qty: 1, rate: 0 }];
-      renderItems(); changed();
-    }
-  }
-  function goSec(name) {
-    const d = stpOpen(name); if (!d) return;
-    const f = $$(".fi", d).find((x) => x.offsetParent);
-    if (f && !String(f.value).trim()) f.focus({ preventScroll: true }); else $(".sec-h", d).focus({ preventScroll: true });
+    if (d && !secOpen(d)) secSet(d, true);
   }
   function stpBind() {
     if (!STP()) return;
-    $("#sheet").addEventListener("click", (e) => {
-      if (e.target.closest("[data-options]")) return openOptions();
-      const h = e.target.closest(".sec-h"), n = e.target.closest("[data-next]");
-      if (n) return goSec(n.dataset.next);
-      if (!h) return;
-      const d = h.closest(".sec");
-      if (secOpen(d)) secSet(d, false); else stpOpen(h.dataset.sec);
+    const sheet = $("#sheet");
+    sheet.addEventListener("click", (e) => {
+      const h = e.target.closest("button.sec-h[data-sec]"); if (!h) return;
+      const d = h.closest(".sec"); secSet(d, !secOpen(d));
     });
+    // a message goes away as soon as the person starts fixing it
+    sheet.addEventListener("input", (e) => { const d = e.target.closest(".sec"), m = d && $(".stp-msg", d); if (m) m.hidden = true; });
     const see = $("#stpSee");
-    $("#mPreview").addEventListener("click", () => { see.showModal(); document.documentElement.classList.add("sheet-open"); });
+    $("#mPreview").addEventListener("click", () => { see.showModal(); $(".see-body", see).scrollTop = 0; see.scrollTop = 0; document.documentElement.classList.add("sheet-open"); });
     $("#seeClose").addEventListener("click", () => see.close());
+    $("#mSend").addEventListener("click", () => { see.close(); openSend(); });
+    $("#seeDown").addEventListener("click", () => { see.close(); downloadPdf(); });
     see.addEventListener("close", () => document.documentElement.classList.remove("sheet-open"));
   }
   function stpDraw(t) {
@@ -963,15 +935,13 @@
     const put = (k, ok, text, title) => {
       const d = $("#stp-" + k), s = $("#sum-" + k), b = $("#stp-" + k + "-t");
       d.classList.toggle("is-done", !!ok);
-      if (s.textContent !== text) s.textContent = text;
+      if (s && s.textContent !== text) s.textContent = text;
       if (title && b.textContent !== title) b.textContent = title;
     };
     const n = inv.items.filter((it) => String(it.desc).trim() || Number(it.rate) > 0).length;
     put("from", inv.from.name.trim(), inv.from.name.trim());
     put("to", inv.to.name.trim(), inv.to.name.trim(), buyer ? "Your client" : "The supplier");
-    const nx = $('[data-next="to"]'); if (nx) nx.textContent = buyer ? "Next: your client" : "Next: the supplier";
     put("items", done, ts ? (done ? IG.fmtHours(IG.totalHours(inv)) + " hours, " + M(t.lines[0] || 0) : "") : n ? (n === 1 ? "1 item, " : n + " items, ") + M(t.subtotal) : "", ts ? "Your shifts" : "Work or products");
-    const ni = $('[data-next="items"]'); if (ni) ni.textContent = ts ? "Next: your shifts" : "Next: work or products";
     put("meta", 0, inv.number + (inv.dueDate && !D.receipt ? ", " + IG.docLabels(inv.title).due.toLowerCase() + " " + IG.prettyDate(inv.dueDate) : inv.issueDate ? ", " + IG.prettyDate(inv.issueDate) : ""));
     const bits = [];
     if (t.tax) bits.push((inv.taxLabel || R.tax || "Tax") + " " + inv.taxRate + "%");
@@ -979,16 +949,44 @@
     if (t.shipping) bits.push("shipping " + M(t.shipping));
     if (t.paid) bits.push("paid " + M(t.paid));
     put("totals", 0, bits.join(", ") || "None added");
+    const pay = payDraw(t);
     put("notes", 0, [inv.notes, inv.terms].map((x) => String(x || "").trim().split("\n")[0]).filter(Boolean)[0] || "Payment details, thanks");
     const look = $("#sum-look"), tp = isTs() ? "" : (inv.template || "classic"); if (look) look.textContent = (tp ? tp.charAt(0).toUpperCase() + tp.slice(1) + ", " : "") + inv.currency;
     const rec = D.receipt, big = M(rec ? t.total : t.balance);
     $("#mTotal").textContent = big; $("#mTotal").classList.toggle("is-long", big.length > 10);
     $("#mTotalL").textContent = rec ? "Total" : IG.docLabels(inv.title).bal;
-    stpPaper(t, D, R, ts);
+    stpPaper(t, D, R, ts, pay);
   }
+  /* "scan to pay": what was typed becomes a code, with a plain word on what it does */
+  let payLast = "";
+  function payDraw(t) {
+    const part = $("#stp-pay"); if (!part) return null;
+    const raw = String(inv.from.payTo || "").trim(), out = $("#payOut"), sum = $("#sum-pay");
+    part.hidden = !IG.canPay(inv);
+    const show = (html, s) => { if (sum.textContent !== s) sum.textContent = s; if (html !== payLast) { out.innerHTML = payLast = html; } out.hidden = !html; };
+    if (part.hidden || !raw) { show("", "Let clients scan and pay"); return null; }
+    if (!IG.payInfo) { IG.loadPay().then(update, () => {}); show("", ""); return null; }
+    const r = IG.payInfo(inv, t);
+    if (!r.text) {
+      const typing = r.error && document.activeElement === $('[data-f="from.payTo"]');
+      show(typing ? "" : '<p class="' + (r.error ? "is-bad" : "") + '">' + esc(r.error || r.off) + "</p>", r.error ? "Needs a fix" : "Not shown yet");
+      return null;
+    }
+    const money = M(r.amount), what = r.brand === "UPI" ? "Opens your client's UPI app with " + money + " filled in."
+      : r.brand === "Bank transfer" ? "Fills in your IBAN, " + money + " and the invoice number in your client's banking app. Banks in Germany, Austria, Belgium, Finland and the Netherlands read these codes, among others."
+      : r.filled ? "Opens your PayPal page with " + money + " filled in."
+      : "Opens your " + (r.brand ? r.brand + " page" : "payment page") + ". The amount is printed next to the code.";
+    show('<span class="pay-qr">' + IG.qrSvg(r.text) + "</span><p><b>Your code is ready</b>" + esc(what) + " Scan it with your own phone once before you send the invoice.</p>", (r.brand || r.line.split("/")[0]) + ", " + money);
+    return r;
+  }
+  const payHtml = (r) => {
+    if (!r) return "";
+    const inner = IG.qrSvg(r.text) + "<span><b>Scan to pay" + (r.deposit ? " the deposit" : "") + "</b><b>" + M(r.amount) + "</b><small>" + (r.brand === "Bank transfer" ? "IBAN " : r.brand === "UPI" ? "UPI " : "") + esc(r.line) + "</small></span>";
+    return r.url ? '<a class="pa-pay" href="' + esc(r.url) + '" target="_blank" rel="noopener">' + inner + "</a>" : '<div class="pa-pay">' + inner + "</div>";
+  };
   /* the invoice as it will look; the same facts and words as the PDF */
   let stpLast = "";
-  function stpPaper(t, D, R, ts) {
+  function stpPaper(t, D, R, ts, pay) {
     const L = IG.docLabels(inv.title), gh = (v, g) => (String(v || "").trim() ? "<b>" + esc(v) + "</b>" : '<b class="gh">' + g + "</b>");
     const nl = (v) => esc(String(v || "").trim()).replace(/\n/g, "<br>");
     const lines = (a) => a.filter((x) => String(x || "").trim()).map((x) => "<p>" + nl(x) + "</p>").join("");
@@ -1017,7 +1015,7 @@
       '<div class="pa-doc"><strong>' + esc((inv.title || "").trim() || "Invoice") + "</strong><dl>" + meta.map((m) => "<dt>" + esc(m[0]) + "</dt><dd>" + esc(m[1]) + "</dd>").join("") + "</dl></div></div>" +
       '<div class="pa-to"><div><small>' + esc(D.to || "Bill to") + "</small>" + gh(inv.to.name, "Your client") + lines([inv.to.address, inv.to.email, inv.to.phone, inv.to.taxId ? (R.clientTaxId || R.taxId || "Tax ID") + ": " + inv.to.taxId : ""]) + "</div>" + (String(inv.shipTo || "").trim() ? "<div><small>Ship to</small><p>" + nl(inv.shipTo) + "</p></div>" : "") + "</div>" +
       '<table class="' + (ts ? "is-tst" : "") + '">' + tb + "</table>" +
-      '<dl class="pa-sum">' + sum.map((x) => "<dt>" + esc(x[0]) + "</dt><dd>" + x[1] + "</dd>").join("") + '<dt class="big">' + esc(L.bal) + '</dt><dd class="big">' + M(t.balance) + "</dd>" + (D.deposit && t.deposit ? "<dt>Deposit " + esc(inv.deposit) + "%</dt><dd>" + M(t.deposit) + "</dd>" : "") + "</dl>" +
+      '<div class="pa-mid">' + payHtml(pay) + '<dl class="pa-sum">' + sum.map((x) => "<dt>" + esc(x[0]) + "</dt><dd>" + x[1] + "</dd>").join("") + '<dt class="big">' + esc(L.bal) + '</dt><dd class="big">' + M(t.balance) + "</dd>" + (D.deposit && t.deposit ? "<dt>Deposit " + esc(inv.deposit) + "%</dt><dd>" + M(t.deposit) + "</dd>" : "") + "</dl></div>" +
       (inv.status === "paid" ? '<span class="pa-paid">Paid</span>' : "") +
       '<div class="pa-end">' + ["#tWords", "#tIncl", "#tNote", "#tDocNote"].map((q) => $(q)).filter((x) => x && !x.hidden && x.textContent).map((x) => "<p>" + esc(x.textContent) + "</p>").join("") + (String(inv.notes || "").trim() ? "<small>Notes</small><p>" + nl(inv.notes) + "</p>" : "") + (String(inv.terms || "").trim() ? "<small>Terms</small><p>" + nl(inv.terms) + "</p>" : "") + (D.accept ? '<p class="pa-acc">Accepted by</p>' : "") + "</div>";
     if (h === stpLast) return;
@@ -1090,11 +1088,11 @@
   function openSend() {
     if (!checkReady()) return;
     closeOptions();
-    const t = IG.calc(inv), w = docWord();
+    const t = IG.calc(inv), w = docWord(), pay = IG.payInfo && IG.payInfo(inv, t);
     $("#sendTo").value = inv.to.email || "";
     $("#sendSubject").value = (inv.title || "Invoice") + " " + inv.number + " from " + inv.from.name;
     $("#sendMsg").value = "Hi " + (inv.to.name || "there") + ",\n\nPlease find attached " + w + " " + inv.number +
-      " for " + IG.money(t.balance, inv.currency) + (inv.dueDate ? ", due on " + IG.prettyDate(inv.dueDate) : "") + ".\n\nThank you,\n" + inv.from.name;
+      " for " + IG.money(t.balance, inv.currency) + (inv.dueDate ? ", due on " + IG.prettyDate(inv.dueDate) : "") + "." + (pay && pay.url ? "\n\nPay online: " + pay.url : "") + "\n\nThank you,\n" + inv.from.name;
     $("#sendTitle").textContent = "Send this " + w;
     $("#sendNow").lastChild.textContent = " Send " + w;
     // sending from our servers needs the email service; without it your own mail or chat app does the job
@@ -1207,6 +1205,7 @@
   function bind() {
     $$("[data-example]").forEach((b) => b.addEventListener("click", fillExample));
     quickBind();
+    const pt = $('[data-f="from.payTo"]'); if (pt) { pt.addEventListener("focus", () => { IG.loadPay().catch(() => {}); }, { once: true }); pt.addEventListener("blur", () => update()); }
     const sheet = $("#sheet");
 
     sheet.addEventListener("input", (e) => {
@@ -1451,20 +1450,31 @@
     stpBind();
     // typing on a phone: hide the next-step hint, and Enter moves to the next box
     const root = document.documentElement;
-    sheet.addEventListener("focusin", (e) => { if (e.target.matches(".fi")) root.classList.add("is-typing"); });
-    sheet.addEventListener("focusout", () => setTimeout(() => { if (!sheet.contains(document.activeElement)) root.classList.remove("is-typing"); }, 60));
+    // phones: while the keyboard is up, the bar at the bottom steps aside. The size of the visible page tells
+    // whether it is up; the cursor does not, because Android can close the keyboard and leave the cursor in the box.
+    const vv = window.visualViewport;
+    if (vv) {
+      let full = 0, wide = 0;
+      const typing = () => {
+        const h = vv.height * vv.scale, w = Math.round(vv.width * vv.scale);
+        if (w !== wide) { wide = w; full = 0; }
+        full = Math.max(full, h);
+        const a = document.activeElement;
+        root.classList.toggle("is-typing", full - h > 140 && !!a && a.matches("input, textarea"));
+      };
+      typing(); vv.addEventListener("resize", typing); document.addEventListener("focusout", () => setTimeout(typing, 250));
+    }
     $$('#sheet input.fi[data-f]').forEach((el) => el.setAttribute("enterkeyhint", "next"));
     sheet.addEventListener("keydown", (e) => {
       const el = e.target;
       if (e.key !== "Enter" || el.tagName !== "INPUT" || !el.dataset.f || e.isComposing) return;
-      const all = $$("#sheet .fi").filter((x) => x.offsetParent !== null && !x.disabled && !x.closest("[inert]"));
+      const all = $$("#sheet .fi").filter((x) => x.offsetParent !== null && !x.disabled && !x.closest("[inert]") && !x.closest(".client-pick"));
       const nx = all[all.indexOf(el) + 1];
       if (nx) { e.preventDefault(); nx.focus(); }
-      else { const k = (el.closest(".sec") || {}).id; e.preventDefault(); if (k === "stp-from") goSec("to"); else if (k === "stp-to") goSec("items"); else if (el.closest(".sec")) secSet(el.closest(".sec"), false); }
+      else { e.preventDefault(); el.blur(); }
     });
     $("#mDownload").addEventListener("click", downloadPdf);
     $("#sendBtn").addEventListener("click", openSend);
-    $("#mSend").addEventListener("click", openSend);
     $("#saveBtn").addEventListener("click", () => saveCloud(false));
     $("#printBtn").addEventListener("click", () => { if (checkReady()) { closeOptions(); window.print(); } });
     $("#previewBtn").addEventListener("click", previewPdf);
@@ -1494,8 +1504,7 @@
     on("#sendShare", "click", shareOut);
     on("#sendBlockedLink", "click", () => setTimeout(closeSend, 300));
     on("#readyNext", "click", () => setTimeout(closeReady, 400));
-    on("#docSwitch", "click", (e) => { const b = e.target.closest("[data-doc]"); if (b) setDoc(b.dataset.doc); });
-    on("#docMore", "change", (e) => { if (e.target.value) setDoc(e.target.value); else docApply(); });
+    on("#docType", "change", (e) => setDoc(e.target.value));
     $("#sendLoginLink").addEventListener("click", () => IG.draft.set(inv));
 
     document.addEventListener("keydown", (e) => {

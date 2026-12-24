@@ -66,6 +66,7 @@ TOOLS = [
     ("/proforma-invoice/", "Proforma invoice", "Send a preliminary bill"),
     ("/estimate-maker/", "Estimate maker", "Give a rough cost upfront"),
     ("/timesheet-invoice/", "Timesheet invoice", "Bill shifts and hours worked"),
+    ("/invoice-with-qr-code/", "Invoice with QR code", "Clients scan the code and pay"),
     ("/credit-note-generator/", "Credit note generator", "Refund or correct an invoice"),
     ("/purchase-order-generator/", "Purchase order generator", "Order goods from a supplier"),
     ("/commercial-invoice-generator/", "Commercial invoice generator", "Ship goods abroad, clear customs"),
@@ -93,7 +94,7 @@ GUIDES = [
     ("/payment-reminder/", "Payment reminder emails"),
 ] + [(x[0], x[1]) for x in seo_pages.GUIDE_PAGES]
 TOOL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'
-TOOL_PATHS = {x[0] for x in seo_pages.COUNTRY_PAGES + seo_pages.TRADE_PAGES} | {"/quote-generator/", "/receipt-generator/", "/proforma-invoice/", "/estimate-maker/", "/timesheet-invoice/", "/contractor-invoice/", "/cleaning-invoice/", "/consulting-invoice/", "/photography-invoice/", "/self-employed-invoice/", "/invoice-template/", "/freelance-invoice/", "/credit-note-generator/", "/purchase-order-generator/", "/commercial-invoice-generator/"}
+TOOL_PATHS = {x[0] for x in seo_pages.COUNTRY_PAGES + seo_pages.TRADE_PAGES} | {"/quote-generator/", "/receipt-generator/", "/proforma-invoice/", "/estimate-maker/", "/timesheet-invoice/", "/invoice-with-qr-code/", "/contractor-invoice/", "/cleaning-invoice/", "/consulting-invoice/", "/photography-invoice/", "/self-employed-invoice/", "/invoice-template/", "/freelance-invoice/", "/credit-note-generator/", "/purchase-order-generator/", "/commercial-invoice-generator/"}
 def _svg(path):
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>'
 TOOL_ICONS = {
@@ -103,6 +104,7 @@ TOOL_ICONS = {
     "/proforma-invoice/": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 15h.01M12 15h.01M15 15h.01"/>',
     "/estimate-maker/": '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18.5h6"/>',
     "/timesheet-invoice/": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    "/invoice-with-qr-code/": '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2M20 17v3M14 20h3"/>',
     "/credit-note-generator/": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6"/>',
     "/purchase-order-generator/": '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="17" cy="20" r="1"/>',
     "/commercial-invoice-generator/": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
@@ -137,6 +139,7 @@ MENUS = {
      _mi("/proforma-invoice/", "Proforma invoice", "For customs or payment in advance", "doc"),
      _mi("/estimate-maker/", "Estimate maker", "An approximate price for a job", "doc"),
      _mi("/timesheet-invoice/", "Timesheet invoice", "Bill hours and shifts", "doc"),
+     _mi("/invoice-with-qr-code/", "Invoice with QR code", "Clients scan it to pay", "doc"),
      _mi("/credit-note-generator/", "Credit note", "Refund or correct an invoice", "doc"),
      _mi("/purchase-order-generator/", "Purchase order", "Order from a supplier", "doc"),
      _mi("/commercial-invoice-generator/", "Commercial invoice", "For export and customs", "doc")]) +
@@ -476,7 +479,7 @@ def tool_page(path, doc, title, desc, h1, lead, guide, faq, mode="standard", uni
     crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
         {"@type": "ListItem", "position": 2, "name": h1, "item": SITE + path}]}
-    main = home_section.build(faq, ICON_DL, ICON_SEND, h1=h1, lead=lead, doc=doc, extra=guide_band(*guide) + related_band(path), mode=mode, unit=unit, region=region)
+    main = home_section.build(faq, ICON_DL, ICON_SEND, h1=h1, lead=lead, doc=doc, extra=guide_band(*guide) + related_band(path), mode=mode, unit=unit, region=region, first="pay" if path == "/invoice-with-qr-code/" else "")
     page(path, title, desc, main, GEN_JS, [ld_app, ld_faq, crumb])
 
 tool_page("/timesheet-invoice/", "Invoice",
@@ -603,6 +606,25 @@ tool_page("/cleaning-invoice/", "Invoice",
      ("How often should I invoice regular clients?", "Weekly or monthly is common. Add all visits in the period to one invoice so your client pays once."),
      ("Is it free?", "Yes. Cleaning invoices are free to make and download, with no watermark.")],
     mode="timesheet")
+
+tool_page("/invoice-with-qr-code/", "Invoice",
+    "Invoice with QR Code: Free Payment QR Invoice Generator",
+    "Make an invoice with a payment QR code. Paste a PayPal, Stripe or Wise link, a euro IBAN or a UPI ID and your client scans to pay. Free PDF, no sign-up.",
+    "Invoice with QR Code",
+    "Add a code your client can scan with a phone to pay you. Paste your PayPal, Stripe or Wise link, a euro IBAN or a UPI ID, and the code prints next to the total on your PDF.",
+    ("What the code does", "One box takes any of these and makes the right kind of code. The money goes straight to your account.", [
+        ("PayPal.Me link", "Opens your PayPal page with the balance and currency filled in."),
+        ("Stripe, Wise or another payment page", "Opens your page. The amount is printed next to the code."),
+        ("Euro IBAN", "A bank transfer code (EPC, also called GiroCode) with your IBAN, the amount and the invoice number."),
+        ("UPI ID", "Opens the client's UPI app with the amount in rupees filled in."),
+        ("On screen", "The code on the PDF is also a link for payment pages, so clients reading on a computer can click it."),
+        ("Always up to date", "Change an item, the tax or a deposit and the code changes with the balance.")]),
+    [("How do I add a QR code to an invoice?", "Fill in the invoice, open Payment QR code and paste your payment link, IBAN or UPI ID. The code appears next to the total and prints on the PDF."),
+     ("Does my client need an app to scan it?", "For PayPal, Stripe, Wise and other payment pages, the phone's camera is enough. Bank transfer codes are scanned inside a banking app, and UPI codes inside a UPI app."),
+     ("Which banks read the IBAN code?", "It follows the European Payments Council standard for euro transfers, used by banking apps in countries such as Germany, Austria, Belgium, Finland and the Netherlands. Not every bank supports it, so the IBAN is printed next to the code too."),
+     ("Is this the tax QR code my country requires?", "No. It is a payment code. It does not replace the Swiss QR-bill, the ZATCA code in Saudi Arabia or the signed code on Indian e-invoices, which come from official systems."),
+     ("Do you take a fee?", "No. We never touch the money. PayPal, Stripe or your bank may charge their usual fees."),
+     ("Is it free?", "Yes. Make and download invoices with a QR code for free, with no sign-up and no watermark.")])
 
 tool_page("/credit-note-generator/", "Credit Note",
     "Credit Note Generator: Free Credit Note Template (PDF)",

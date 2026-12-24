@@ -188,6 +188,7 @@ def dash_markup(LOGO_SVG, WORDMARK):
             <label class="f"><span class="f-label">Tax name</span><input class="in" name="taxLabel" placeholder="VAT"></label>
             <label class="f"><span class="f-label">Default tax rate (%)</span><input class="in" name="taxRate" inputmode="decimal"></label>
             <label class="f"><span class="f-label">Payment due after (days)</span><input class="in" name="dueDays" inputmode="numeric" placeholder="14"></label>
+            <label class="f span-2"><span class="f-label">Payment link, IBAN or UPI ID (for the QR code clients scan to pay)</span><input class="in" name="payTo" placeholder="paypal.me/yourname" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
             <label class="f span-2"><span class="f-label">Default notes (payment details)</span><textarea class="in" name="notes" rows="3"></textarea></label>
             <label class="f span-2"><span class="f-label">Default terms</span><textarea class="in" name="terms" rows="2"></textarea></label>
           </div>

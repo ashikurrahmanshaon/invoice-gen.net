@@ -14,6 +14,7 @@ PAGES = {
     "/proforma-invoice/": ("Free proforma maker", "Proforma invoice", "Request payment in advance with a professional proforma invoice PDF.", "Proforma Invoice", "$5,900.00", "Ready to send"),
     "/estimate-maker/": ("Free estimate maker", "Job estimate maker", "Price a job before you start. Labour, materials and a clear total.", "Estimate", "$2,760.00", "Estimate sent"),
     "/timesheet-invoice/": ("Hours and shifts", "Timesheet invoice", "Add each shift with start, end and break. Hours and totals work out for you.", "Invoice", "$1,032.00", "38.5 hours"),
+    "/invoice-with-qr-code/": ("Scan to pay", "Invoice with QR code", "Paste your PayPal, Stripe or Wise link, IBAN or UPI ID. Clients scan the code and pay.", "Invoice", "$1,250.00", "Paid by QR code"),
     "/invoice-tools/": ("All free tools", "Invoicing tools", "Invoice, quote, receipt, estimate and proforma, all free, with PDF download.", "Invoice", "$1,250.00", "PDF ready"),
     "/invoice-template/": ("Free template", "Invoice template", "Fill in online, pick a design and download a polished PDF invoice.", "Invoice", "$1,250.00", "PDF downloaded"),
     "/freelance-invoice/": ("For freelancers", "Freelance invoice", "Bill clients by the hour or project and get paid faster.", "Invoice", "$2,400.00", "Paid in full"),

@@ -17,7 +17,7 @@
 <meta property="og:title" content="Invoice editor | invoice-gen.net">
 <meta property="og:description" content="Create and edit invoices in your invoice-gen.net account.">
 <meta property="og:url" content="https://invoice-gen.net/app/">
-<meta property="og:image" content="https://invoice-gen.net/assets/img/og-image.png?v=44083659">
+<meta property="og:image" content="https://invoice-gen.net/assets/img/og-image.png?v=6ff8f612">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="Invoice editor | invoice-gen.net">
 <meta property="og:image:width" content="1200">
@@ -25,23 +25,23 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Invoice editor | invoice-gen.net">
 <meta name="twitter:description" content="Create and edit invoices in your invoice-gen.net account.">
-<meta name="twitter:image" content="https://invoice-gen.net/assets/img/og-image.png?v=44083659">
+<meta name="twitter:image" content="https://invoice-gen.net/assets/img/og-image.png?v=6ff8f612">
 <meta name="twitter:image:alt" content="Invoice editor | invoice-gen.net">
-<link rel="icon" href="/favicon.ico?v=44083659" sizes="48x48">
-<link rel="icon" href="/favicon.svg?v=44083659" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png?v=44083659" sizes="32x32" type="image/png">
-<link rel="icon" href="/assets/img/favicon-16.png?v=44083659" sizes="16x16" type="image/png">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=44083659">
-<link rel="mask-icon" href="/assets/brand/safari-pinned-tab.svg?v=44083659" color="#059669">
-<link rel="manifest" href="/site.webmanifest?v=44083659">
+<link rel="icon" href="/favicon.ico?v=6ff8f612" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=6ff8f612" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=6ff8f612" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/img/favicon-16.png?v=6ff8f612" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=6ff8f612">
+<link rel="mask-icon" href="/assets/brand/safari-pinned-tab.svg?v=6ff8f612" color="#059669">
+<link rel="manifest" href="/site.webmanifest?v=6ff8f612">
 <meta name="application-name" content="invoice-gen.net">
 <meta name="apple-mobile-web-app-title" content="invoice-gen.net">
 <meta name="msapplication-TileColor" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
 <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/style.min.css?v=44083659">
+<link rel="stylesheet" href="/assets/css/style.min.css?v=6ff8f612">
 <script>(function(d){d.classList.add("js");try{for(var i=0;i<localStorage.length;i++){if(/^sb-.+-auth-token$/.test(localStorage.key(i))){d.classList.add("has-session");break;}}}catch(e){}})(document.documentElement);</script>
-<script src="/assets/js/consent.js?v=44083659" defer></script>
+<script src="/assets/js/consent.js?v=6ff8f612" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "invoice-gen.net", "alternateName": ["InvoiceGen", "invoice-gen", "Invoice Gen", "Invoice Generator"], "url": "https://invoice-gen.net/", "inLanguage": "en", "publisher": {"@id": "https://invoice-gen.net/#org"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://invoice-gen.net/#org", "name": "invoice-gen.net", "url": "https://invoice-gen.net/", "logo": {"@type": "ImageObject", "url": "https://invoice-gen.net/assets/img/icon-512.png", "width": 512, "height": 512}, "email": "support@invoice-gen.net", "description": "Free online invoice generator: invoices, quotes, receipts, estimates and proforma invoices as PDF."}</script>
 <script>if(!document.documentElement.classList.contains("has-session"))location.replace("/login/?next="+encodeURIComponent(location.pathname+location.search+location.hash));</script>
@@ -84,9 +84,8 @@
       
     <div class="ed">
       <div class="ed-bar">
-        <div class="doc-switch" id="docSwitch" role="group" aria-label="Document type"><button type="button" class="chip" data-doc="invoice" style="--n:0" aria-pressed="true">Invoice</button><button type="button" class="chip" data-doc="timesheet" style="--n:1" aria-pressed="false" aria-label="Timesheet invoice: bill by shifts and hours" title="Timesheet invoice: bill by shifts and hours">Timesheet</button><button type="button" class="chip" data-doc="quote" style="--n:2" aria-pressed="false">Quote</button><button type="button" class="chip" data-doc="estimate" style="--n:3" aria-pressed="false">Estimate</button><button type="button" class="chip" data-doc="receipt" style="--n:4" aria-pressed="false">Receipt</button><select class="chip doc-more" id="docMore" style="--n:5" aria-label="More document types"><option value="" selected>More</option><option value="proforma">Proforma invoice</option><option value="credit">Credit note</option><option value="po">Purchase order</option><option value="commercial">Commercial invoice</option></select></div>
+        <div class="doc-switch"><label for="docType">Document</label><select class="in" id="docType"><option value="invoice" selected>Invoice</option><option value="timesheet">Timesheet invoice</option><option value="quote">Quote</option><option value="estimate">Estimate</option><option value="receipt">Receipt</option><option value="proforma">Proforma invoice</option><option value="credit">Credit note</option><option value="po">Purchase order</option><option value="commercial">Commercial invoice</option></select></div>
         <div class="ed-tools">
-          <button type="button" class="btn btn-white" id="mOptions" aria-controls="sidePanel" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Design and currency</span></button>
           <button class="btn btn-white" id="sendBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg> Send</button>
           <button class="btn btn-primary" id="downloadBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg> Download PDF</button>
         </div>
@@ -97,8 +96,8 @@
         <p class="quick-msg" id="quickMsg" role="status"><button type="button" class="link-btn" id="quickTry">Try: website 1200, hosting 5 x 20 for Acme Ltd, tax 10%, due in 14 days</button></p>
       </form>
       <div class="ed-form" id="sheet">
-        <div class="sec is-open" id="stp-from" role="group" aria-labelledby="stp-from-t">
-          <button type="button" class="sec-h" data-sec="from" aria-expanded="true" aria-controls="stp-from-b"><i class="sec-n" aria-hidden="true">1</i><b id="stp-from-t">Your business</b><span class="sec-sum" id="sum-from"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="sec sec-main is-open" id="stp-from" role="group" aria-labelledby="stp-from-t">
+          <div class="sec-h"><i class="sec-n" aria-hidden="true">1</i><b id="stp-from-t">Your business</b></div>
           <div class="sec-b" id="stp-from-b"><div class="sec-in">
           <p class="stp-msg" role="alert" hidden></p>
           <div class="party" data-section="from">
@@ -121,12 +120,11 @@
             <button type="button" class="add-logo" id="addLogo"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Add logo</span><small>optional</small></button>
             <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
           </div>
-          <button type="button" class="btn btn-white sec-next" data-next="to">Next: your client</button>
           </div></div>
         </div>
-        <div class="sec" id="stp-to" role="group" aria-labelledby="stp-to-t">
-          <button type="button" class="sec-h" data-sec="to" aria-expanded="false" aria-controls="stp-to-b"><i class="sec-n" aria-hidden="true">2</i><b id="stp-to-t">Your client</b><span class="sec-sum" id="sum-to"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div class="sec-b" id="stp-to-b" inert><div class="sec-in">
+        <div class="sec sec-main is-open" id="stp-to" role="group" aria-labelledby="stp-to-t">
+          <div class="sec-h"><i class="sec-n" aria-hidden="true">2</i><b id="stp-to-t">Your client</b></div>
+          <div class="sec-b" id="stp-to-b"><div class="sec-in">
           <p class="stp-msg" role="alert" hidden></p>
           <div class="party" data-section="to">
             <div class="client-pick" id="clientPick" hidden><select class="fi" id="clientSelect" aria-label="Choose a saved client"></select></div>
@@ -140,12 +138,11 @@
             <div class="reg-ctax" hidden><label class="pf"><span class="pf-l">Client VAT ID</span><input class="fi " data-f="to.taxId" placeholder="Needed for business clients" aria-label="Client tax number" autocomplete="off"></label></div>
             <label class="ship-to"><span id="shipLabel">Work address <small>shown as Ship to</small></span><textarea class="fi " rows="2" data-f="shipTo" placeholder="Where the work was done (optional)" aria-label="Work address"></textarea></label>
           </div>
-          <button type="button" class="btn btn-white sec-next" data-next="items">Next: work or products</button>
           </div></div>
         </div>
-        <div class="sec" id="stp-items" role="group" aria-labelledby="stp-items-t">
-          <button type="button" class="sec-h" data-sec="items" aria-expanded="false" aria-controls="stp-items-b"><i class="sec-n" aria-hidden="true">3</i><b id="stp-items-t">Work or products</b><span class="sec-sum" id="sum-items"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div class="sec-b" id="stp-items-b" inert><div class="sec-in">
+        <div class="sec sec-main is-open" id="stp-items" role="group" aria-labelledby="stp-items-t">
+          <div class="sec-h"><i class="sec-n" aria-hidden="true">3</i><b id="stp-items-t">Work or products</b></div>
+          <div class="sec-b" id="stp-items-b"><div class="sec-in">
           <p class="stp-msg" role="alert" hidden></p>
         <div class="sh-items std-only" data-section="items">
           <div class="items-head" aria-hidden="true"><span>Item</span><span class="h-code" id="hCode">HSN/SAC</span><span id="hQty">Qty</span><span id="hRate">Rate</span><span>Amount</span><span></span></div>
@@ -215,6 +212,15 @@
           </div>
           </div></div>
         </div>
+        <div class="sec sec-opt" id="stp-pay" role="group" aria-labelledby="stp-pay-t">
+          <button type="button" class="sec-h" data-sec="pay" aria-expanded="false" aria-controls="stp-pay-b"><b id="stp-pay-t">Payment QR code</b><span class="sec-sum" id="sum-pay"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="sec-b" id="stp-pay-b" inert><div class="sec-in">
+          <p class="stp-msg" role="alert" hidden></p>
+          <label class="pf"><span class="pf-l">Your payment link, IBAN or UPI ID</span><input class="fi " data-f="from.payTo" placeholder="paypal.me/yourname" aria-label="Your payment link, IBAN or UPI ID" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" aria-describedby="payHelp"></label>
+          <p class="pay-help" id="payHelp">Paste a link from PayPal, Stripe, Wise or any payment page. Your client scans the code with a phone and pays you directly.</p>
+          <div class="pay-out" id="payOut" aria-live="polite" hidden></div>
+          </div></div>
+        </div>
         <div class="sec sec-opt" id="stp-notes" role="group" aria-labelledby="stp-notes-t">
           <button type="button" class="sec-h" data-sec="notes" aria-expanded="false" aria-controls="stp-notes-b"><b id="stp-notes-t">Notes and terms</b><span class="sec-sum" id="sum-notes"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <div class="sec-b" id="stp-notes-b" inert><div class="sec-in">
@@ -233,7 +239,7 @@
           </div>
           </div></div>
         </div>
-        <button type="button" class="sec-h sec-look" data-options aria-controls="sidePanel"><b>Design and currency</b><span class="sec-sum" id="sum-look"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" class="sec-h sec-look" id="mOptions" aria-controls="sidePanel" aria-expanded="false"><b>Design and currency</b><span class="sec-sum" id="sum-look"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <div class="ed-acts">
           <button class="link-btn" data-example type="button">See an example</button>
           <button class="link-btn" id="saveBtn" type="button">Save</button>
@@ -303,14 +309,14 @@
 <div class="sp-scrim" id="spScrim" hidden></div>
 <nav class="mobile-bar" aria-label="Invoice actions">
   <div class="bar-total"><small id="mTotalL">Balance due</small><b id="mTotal">$0.00</b></div>
-  <button class="mb-btn" id="mPreview" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview</span></button>
-  <button class="mb-btn" id="mSend" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg><span>Send</span></button>
+  <button class="btn btn-white" id="mPreview" type="button">Preview</button>
   <button class="btn btn-primary mb-main" id="mDownload" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg> <span>Download<span class="mb-x"> PDF</span></span></button>
 </nav>
 
 <dialog class="see" id="stpSee" aria-labelledby="stpSeeH">
   <div class="see-top"><h2 id="stpSeeH">Preview</h2><button type="button" class="btn btn-white" id="seeClose">Back to editing</button></div>
   <div class="see-body"><div class="paper" id="paper2"></div></div>
+  <div class="see-foot"><button type="button" class="btn btn-white" id="mSend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg> Send</button><button type="button" class="btn btn-primary" id="seeDown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg> Download</button></div>
 </dialog>
 
 <dialog class="modal ready" id="pdfReady" aria-labelledby="readyTitle">
@@ -364,11 +370,11 @@
   </div>
 </div>
 </main>
-<script src="/assets/js/config.js?v=44083659" defer></script>
-<script src="/assets/js/core.js?v=44083659" defer></script>
-<script src="/assets/js/motion.js?v=44083659" defer></script>
-<script src="/assets/js/invoice.js?v=44083659" defer></script>
-<script src="/assets/js/pdf.js?v=44083659" defer></script>
-<script src="/assets/js/app.js?v=44083659" defer></script>
+<script src="/assets/js/config.js?v=6ff8f612" defer></script>
+<script src="/assets/js/core.js?v=6ff8f612" defer></script>
+<script src="/assets/js/motion.js?v=6ff8f612" defer></script>
+<script src="/assets/js/invoice.js?v=6ff8f612" defer></script>
+<script src="/assets/js/pdf.js?v=6ff8f612" defer></script>
+<script src="/assets/js/app.js?v=6ff8f612" defer></script>
 </body>
 </html>

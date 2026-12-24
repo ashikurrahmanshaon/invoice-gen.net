@@ -49,9 +49,8 @@ def ta(path, ph, aria, rows=2, cls=""):
 TPLS = [("classic", "Classic"), ("modern", "Modern"), ("minimal", "Minimal")]
 
 # the row of document types above the page; the names match IG.DOC_NAME in assets/js/invoice.js
-DOC_CHIPS = [("invoice", "Invoice", ""), ("timesheet", "Timesheet", "Timesheet invoice: bill by shifts and hours"), ("quote", "Quote", ""), ("estimate", "Estimate", ""), ("receipt", "Receipt", "")]
-# the less common types sit in one more choice at the end of the row
-DOC_MORE = [("proforma", "Proforma invoice"), ("credit", "Credit note"), ("po", "Purchase order"), ("commercial", "Commercial invoice")]
+DOC_TYPES = [("invoice", "Invoice"), ("timesheet", "Timesheet invoice"), ("quote", "Quote"), ("estimate", "Estimate"), ("receipt", "Receipt"),
+             ("proforma", "Proforma invoice"), ("credit", "Credit note"), ("po", "Purchase order"), ("commercial", "Commercial invoice")]
 
 def doc_kind(title):
     """Which document type a title means: the same rules as IG.docKind in assets/js/invoice.js."""
@@ -90,20 +89,14 @@ BILL = [
     ("Paid and overdue tracking", "See what's been invoiced, paid and still owed.", "Free account"),
 ]
 
-def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a professional invoice in seconds. Add your logo, then download a polished PDF or send it with Gmail, Outlook or WhatsApp.", doc="Invoice", extra="", mode="", unit="", region=""):
+def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a professional invoice in seconds. Add your logo, then download a polished PDF or send it with Gmail, Outlook or WhatsApp.", doc="Invoice", extra="", mode="", unit="", region="", first=""):
     kind = "timesheet" if mode == "timesheet" else doc_kind(doc)
     # phones: the number and dates start as one line, except where the page is about those boxes
     meta_open = kind in ("receipt", "commercial") or region == "sa"
     # the boxes those pages always show are in the page from the start, so nothing jumps when the script runs
     pay_h = "" if kind == "receipt" else " hidden"
     pos_h = "" if region == "sa" else " hidden"
-    doc_chips = "".join(
-        f'<button type="button" class="chip" data-doc="{k}" style="--n:{i}" aria-pressed="{"true" if k == kind else "false"}"{(' aria-label="' + full + '" title="' + full + '"') if full else ""}>{n}</button>'
-        for i, (k, n, full) in enumerate(DOC_CHIPS))
-    more_on = kind in dict(DOC_MORE)
-    doc_chips += (f'<select class="chip doc-more{" is-on" if more_on else ""}" id="docMore" style="--n:{len(DOC_CHIPS)}" aria-label="More document types">'
-                  + f'<option value=""{"" if more_on else " selected"}>More</option>'
-                  + "".join(f'<option value="{k}"{" selected" if k == kind else ""}>{n}</option>' for k, n in DOC_MORE) + '</select>')
+    doc_opts = "".join(f'<option value="{k}"{" selected" if k == kind else ""}>{n}</option>' for k, n in DOC_TYPES)
     bill_rows = "\n".join(
         f'        <tr{"" if c == "Free" else ' class="is-acct"'}><td><div class="bill-item"><b><span class="bill-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{ico}</svg></span>{a}</b><span>{b}</span></div></td><td>{c}</td></tr>'
         for (a, b, c), ico in zip(BILL, BILL_ICONS))
@@ -112,7 +105,7 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
         for k, n in TPLS)
     faq_html = "\n".join(f'          <details class="qa"><summary>{q}</summary><div class="qa-body"><p>{a}</p></div></details>' for q, a in FAQ)
 
-    return f"""<section class="gen" id="create" aria-labelledby="gen-title"{(' data-doc="' + doc + '"') if doc else ""}{(' data-mode="' + mode + '"') if mode else ""}{(' data-unit="' + unit + '"') if unit else ""}{(' data-region="' + region + '"') if region else ""}>
+    out = f"""<section class="gen" id="create" aria-labelledby="gen-title"{(' data-doc="' + doc + '"') if doc else ""}{(' data-mode="' + mode + '"') if mode else ""}{(' data-unit="' + unit + '"') if unit else ""}{(' data-region="' + region + '"') if region else ""}>
   <div class="wrap">
       <div class="gen-head">
         <h1 id="gen-title">{h1}</h1>
@@ -121,9 +114,8 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
       </div><!--/head-->
     <div class="ed">
       <div class="ed-bar">
-        <div class="doc-switch" id="docSwitch" role="group" aria-label="Document type">{doc_chips}</div>
+        <div class="doc-switch"><label for="docType">Document</label><select class="in" id="docType">{doc_opts}</select></div>
         <div class="ed-tools">
-          <button type="button" class="btn btn-white" id="mOptions" aria-controls="sidePanel" aria-expanded="false">{I(ICONS["sliders"])}<span>Design and currency</span></button>
           <button class="btn btn-white" id="sendBtn" type="button">{ICON_SEND} Send</button>
           <button class="btn btn-primary" id="downloadBtn" type="button">{ICON_DL} Download PDF</button>
         </div>
@@ -134,8 +126,8 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
         <p class="quick-msg" id="quickMsg" role="status"><button type="button" class="link-btn" id="quickTry">Try: website 1200, hosting 5 x 20 for Acme Ltd, tax 10%, due in 14 days</button></p>
       </form>
       <div class="ed-form" id="sheet">
-        <div class="sec is-open" id="stp-from" role="group" aria-labelledby="stp-from-t">
-          <button type="button" class="sec-h" data-sec="from" aria-expanded="true" aria-controls="stp-from-b"><i class="sec-n" aria-hidden="true">1</i><b id="stp-from-t">Your business</b><span class="sec-sum" id="sum-from"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="sec sec-main is-open" id="stp-from" role="group" aria-labelledby="stp-from-t">
+          <div class="sec-h"><i class="sec-n" aria-hidden="true">1</i><b id="stp-from-t">Your business</b></div>
           <div class="sec-b" id="stp-from-b"><div class="sec-in">
           <p class="stp-msg" role="alert" hidden></p>
           <div class="party" data-section="from">
@@ -158,12 +150,11 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
             <button type="button" class="add-logo" id="addLogo">{I(ICONS["image"])}<span>Add logo</span><small>optional</small></button>
             <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
           </div>
-          <button type="button" class="btn btn-white sec-next" data-next="to">Next: your client</button>
           </div></div>
         </div>
-        <div class="sec" id="stp-to" role="group" aria-labelledby="stp-to-t">
-          <button type="button" class="sec-h" data-sec="to" aria-expanded="false" aria-controls="stp-to-b"><i class="sec-n" aria-hidden="true">2</i><b id="stp-to-t">Your client</b><span class="sec-sum" id="sum-to"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div class="sec-b" id="stp-to-b" inert><div class="sec-in">
+        <div class="sec sec-main is-open" id="stp-to" role="group" aria-labelledby="stp-to-t">
+          <div class="sec-h"><i class="sec-n" aria-hidden="true">2</i><b id="stp-to-t">Your client</b></div>
+          <div class="sec-b" id="stp-to-b"><div class="sec-in">
           <p class="stp-msg" role="alert" hidden></p>
           <div class="party" data-section="to">
             <div class="client-pick" id="clientPick" hidden><select class="fi" id="clientSelect" aria-label="Choose a saved client"></select></div>
@@ -177,12 +168,11 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
             <div class="reg-ctax" hidden>{pf("Client VAT ID", fi("to.taxId", "Needed for business clients", "Client tax number", extra=' autocomplete="off"'))}</div>
             <label class="ship-to"><span id="shipLabel">Work address <small>shown as Ship to</small></span>{ta("shipTo", "Where the work was done (optional)", "Work address")}</label>
           </div>
-          <button type="button" class="btn btn-white sec-next" data-next="items">{"Next: your shifts" if kind == "timesheet" else "Next: work or products"}</button>
           </div></div>
         </div>
-        <div class="sec" id="stp-items" role="group" aria-labelledby="stp-items-t">
-          <button type="button" class="sec-h" data-sec="items" aria-expanded="false" aria-controls="stp-items-b"><i class="sec-n" aria-hidden="true">3</i><b id="stp-items-t">{"Your shifts" if kind == "timesheet" else "Work or products"}</b><span class="sec-sum" id="sum-items"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div class="sec-b" id="stp-items-b" inert><div class="sec-in">
+        <div class="sec sec-main is-open" id="stp-items" role="group" aria-labelledby="stp-items-t">
+          <div class="sec-h"><i class="sec-n" aria-hidden="true">3</i><b id="stp-items-t">{"Your shifts" if kind == "timesheet" else "Work or products"}</b></div>
+          <div class="sec-b" id="stp-items-b"><div class="sec-in">
           <p class="stp-msg" role="alert" hidden></p>
         <div class="sh-items std-only" data-section="items">
           <div class="items-head" aria-hidden="true"><span>Item</span><span class="h-code" id="hCode">HSN/SAC</span><span id="hQty">Qty</span><span id="hRate">Rate</span><span>Amount</span><span></span></div>
@@ -252,6 +242,15 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
           </div>
           </div></div>
         </div>
+        <div class="sec sec-opt" id="stp-pay" role="group" aria-labelledby="stp-pay-t">
+          <button type="button" class="sec-h" data-sec="pay" aria-expanded="false" aria-controls="stp-pay-b"><b id="stp-pay-t">Payment QR code</b><span class="sec-sum" id="sum-pay"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="sec-b" id="stp-pay-b" inert><div class="sec-in">
+          <p class="stp-msg" role="alert" hidden></p>
+          {pf("Your payment link, IBAN or UPI ID", fi("from.payTo", "paypal.me/yourname", "Your payment link, IBAN or UPI ID", extra=' autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" aria-describedby="payHelp"'))}
+          <p class="pay-help" id="payHelp">Paste a link from PayPal, Stripe, Wise or any payment page. Your client scans the code with a phone and pays you directly.</p>
+          <div class="pay-out" id="payOut" aria-live="polite" hidden></div>
+          </div></div>
+        </div>
         <div class="sec sec-opt" id="stp-notes" role="group" aria-labelledby="stp-notes-t">
           <button type="button" class="sec-h" data-sec="notes" aria-expanded="false" aria-controls="stp-notes-b"><b id="stp-notes-t">Notes and terms</b><span class="sec-sum" id="sum-notes"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <div class="sec-b" id="stp-notes-b" inert><div class="sec-in">
@@ -270,7 +269,7 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
           </div>
           </div></div>
         </div>
-        <button type="button" class="sec-h sec-look" data-options aria-controls="sidePanel"><b>Design and currency</b><span class="sec-sum" id="sum-look"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" class="sec-h sec-look" id="mOptions" aria-controls="sidePanel" aria-expanded="false"><b>Design and currency</b><span class="sec-sum" id="sum-look"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <div class="ed-acts">
           <button class="link-btn" data-example type="button">See an example</button>
           <button class="link-btn" id="saveBtn" type="button">Save</button>
@@ -340,14 +339,14 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
 <div class="sp-scrim" id="spScrim" hidden></div>
 <nav class="mobile-bar" aria-label="Invoice actions">
   <div class="bar-total"><small id="mTotalL">Balance due</small><b id="mTotal">$0.00</b></div>
-  <button class="mb-btn" id="mPreview" type="button">{I(ICONS["eye"])}<span>Preview</span></button>
-  <button class="mb-btn" id="mSend" type="button">{ICON_SEND}<span>Send</span></button>
+  <button class="btn btn-white" id="mPreview" type="button">Preview</button>
   <button class="btn btn-primary mb-main" id="mDownload" type="button">{ICON_DL} <span>Download<span class="mb-x"> PDF</span></span></button>
 </nav>
 
 <dialog class="see" id="stpSee" aria-labelledby="stpSeeH">
   <div class="see-top"><h2 id="stpSeeH">Preview</h2><button type="button" class="btn btn-white" id="seeClose">Back to editing</button></div>
   <div class="see-body"><div class="paper" id="paper2"></div></div>
+  <div class="see-foot"><button type="button" class="btn btn-white" id="mSend">{ICON_SEND} Send</button><button type="button" class="btn btn-primary" id="seeDown">{ICON_DL} Download</button></div>
 </dialog>
 
 <dialog class="modal ready" id="pdfReady" aria-labelledby="readyTitle">
@@ -480,3 +479,9 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
   </div>
 </section>
 '''
+    if first == "pay":  # the page about payment codes: that part comes first, already open
+        a = out.index('        <div class="sec sec-opt" id="stp-pay"'); b = out.index('        <div class="sec sec-opt" id="stp-notes"')
+        part = out[a:b]; out = out[:a] + out[b:]
+        part = part.replace('class="sec sec-opt"', 'class="sec sec-opt is-open"').replace('aria-expanded="false"', 'aria-expanded="true"', 1).replace(' id="stp-pay-b" inert', ' id="stp-pay-b"')
+        out = out.replace('        <div class="sec sec-main is-open" id="stp-from"', part + '        <div class="sec sec-main is-open" id="stp-from"', 1)
+    return out

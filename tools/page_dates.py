@@ -27,7 +27,7 @@ PUB_ISO = "%%PUB_ISO%%"
 _SKIP = (r"<(script|style|svg|template)\b.*?</\1>", r"<aside\b.*?</aside>", r'<nav class="toc\b.*?</nav>',
          r'<p class="art-meta">.*?</p>', r'<p class="ph-cta[^"]*">.*?</p>', r'<div class="share-bar">.*?</div>',
          # the invoice maker itself: buttons, boxes and the preview are the tool, not the page's text
-         r'<div class="doc-switch".*?</section>', r'<span class="gen-pill".*?</span>', r'<ul class="gen-ticks".*?</ul>', r'<p class="gen-lead-m".*?</p>')
+         r'<div class="doc-switch".*?</section>', r'<nav class="mobile-bar".*?</nav>', r'<dialog\b.*?</dialog>', r'<span class="gen-pill".*?</span>', r'<ul class="gen-ticks".*?</ul>', r'<p class="gen-lead-m".*?</p>')
 
 
 def page_text(doc):

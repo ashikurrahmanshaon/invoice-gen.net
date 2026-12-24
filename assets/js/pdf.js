@@ -71,6 +71,23 @@
     return IG._pdfP;
   };
 
+  // the "scan to pay" code needs its own small library, fetched along with this one
+  const core = IG.loadPdf;
+  IG.loadPdf = function () { return Promise.all([core(), IG.loadPay().catch(() => {})]); };
+  function payFor(inv, t) {
+    if (!String((inv.from && inv.from.payTo) || "").trim() || !IG.canPay(inv)) return null;
+    if (!IG.payInfo) throw new Error("The payment code did not load. Check your internet connection and try again.");
+    const r = IG.payInfo(inv, t);
+    return r && r.text ? r : null;
+  }
+  /* draws the code as sharp squares, black on white, and makes it a link for people reading on a screen */
+  function drawQr(doc, r, x, y, size) {
+    const q = IG.qrRuns(r.text), m = size / q.n;
+    doc.setFillColor(0, 0, 0);
+    q.runs.forEach((k) => doc.rect(x + k[1] * m, y + k[0] * m, k[2] * m + 0.01, m + 0.01, "F"));
+    if (r.url) doc.link(x, y, size, size, { url: r.url });
+  }
+
   IG.buildPdf = function (inv) {
     if (!window.jspdf || !window.jspdf.jsPDF) throw new Error("The PDF tool did not load. Check your internet connection and reload the page.");
     const { jsPDF } = window.jspdf;
@@ -246,6 +263,19 @@
     const needed = rows.length * 6 + 30;
     if (y + needed > H - BOTTOM - 2) { doc.addPage(); y = 20; }
     const TX = R - 78;
+    const pay = payFor(inv, t), payY = y - 3, PQ = 29;
+    if (pay) {
+      drawQr(doc, pay, L, payY, PQ);
+      const px = L + PQ + 6, pw = TX - 8 - px;
+      let py = payY + 7;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(...ink);
+      doc.text("Scan to pay" + (pay.deposit ? " the deposit" : ""), px, py); py += 6;
+      doc.setFontSize(13); doc.text(M(pay.amount), px, py); py += 5.5;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...soft);
+      const pl = doc.splitTextToSize(clean((pay.brand === "Bank transfer" ? "IBAN " : pay.brand === "UPI" ? "UPI " : "") + pay.line), pw).slice(0, 3);
+      doc.text(pl, px, py);
+      if (pay.url) doc.link(px, payY, pw, py - payY + pl.length * 3.6, { url: pay.url });
+    }
     const RA = R - 3; // amounts line up with the table's Amount column; the balance box stays inside the margin
     doc.setFontSize(9.5);
     rows.forEach(([k, v]) => {
@@ -288,6 +318,7 @@
       doc.text(dl, TX, y); doc.text(M(t.deposit), RA, y, { align: "right" });
       y += 7;
     }
+    if (pay) y = Math.max(y, payY + PQ + 7);
     // regional lines under the totals
     const after = [];
     if (RG.inclNote && t.tax) after.push("Total includes " + (inv.taxLabel || RG.tax) + " of " + M(t.tax));
@@ -543,6 +574,16 @@
       ry += 8;
     }
     divider();
+    const pay = payFor(inv, t);
+    if (pay) {
+      const lines = doc.setFontSize(8.5).splitTextToSize(clean((pay.brand === "Bank transfer" ? "IBAN " : pay.brand === "UPI" ? "UPI " : "") + pay.line), RW).slice(0, 3);
+      room(40 + lines.length * 4);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(...ink);
+      doc.text("Scan to pay " + M(pay.amount), RX, ry + 1); ry += 4;
+      drawQr(doc, pay, RX, ry, 28); ry += 32.5;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...soft);
+      doc.text(lines, RX, ry); ry += lines.length * 4 + 4;
+    }
     const block = (label, text) => {
       if (!String(text || "").trim()) return;
       room(10);
