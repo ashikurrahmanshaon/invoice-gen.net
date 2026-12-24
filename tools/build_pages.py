@@ -231,7 +231,7 @@ def head(title, desc, path, extra_ld=None, noindex=False):
 {'' if path == "/404.html" else f'<link rel="canonical" href="{url}">'}
 <link rel="alternate" type="application/rss+xml" title="invoice-gen.net blog" href="{SITE}/rss.xml">
 {SPEC_JS}
-<meta name="theme-color" content="#0b3a2b">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="{'article' if extra_ld and any(x.get("@type") == "Article" for x in extra_ld) else 'website'}">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="invoice-gen.net">
@@ -1137,8 +1137,9 @@ GUIDE_DESC = {
 }
 GUIDE_DESC.update({x[0]: x[2] for x in seo_pages.GUIDE_PAGES})
 ARROW_SVG = _svg('<path d="M5 12h14m-5-5 5 5-5 5"/>')
+import card_icons as CARD
 def _card(u, n, d, icon=""):
-    ico = f'<span class="tc-ico">{_svg(icon)}</span>' if icon else ""
+    ico = CARD.icon(u, _svg, icon)
     return f'<li><a class="tc" href="{u}">{ico}<span class="tc-t"><b>{n}</b><small>{d}</small></span><span class="tc-go" aria-hidden="true">{ARROW_SVG}</span></a></li>'
 
 TOOLS_MAIN = f"""<section class="page-head tools-head">

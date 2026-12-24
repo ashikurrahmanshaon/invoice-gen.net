@@ -77,7 +77,7 @@
   "/invoice-template-excel/": {"date": "2026-12-17", "first": "2026-12-17", "sig": "b15269306ddaf7e7"},
   "/invoice-template-word/": {"date": "2026-12-17", "first": "2026-12-17", "sig": "7e07be4adbd16262"},
   "/invoice-template/": {"date": "2026-12-22", "first": "2026-10-08", "sig": "14f2d0c7a6ad4f89"},
-  "/invoice-tools/": {"date": "2026-12-24", "first": "2026-10-12", "sig": "45799d657aecd4a3"},
+  "/invoice-tools/": {"date": "2026-12-24", "first": "2026-10-12", "sig": "70b029319e90f1ba"},
   "/invoice-vs-receipt/": {"date": "2026-12-17", "first": "2026-10-11", "sig": "bf6691d7051ae4a8"},
   "/invoice-with-qr-code/": {"date": "2026-12-24", "first": "2026-12-24", "sig": "0bcb4796dc525088"},
   "/landscaping-invoice/": {"date": "2026-12-22", "first": "2026-10-14", "sig": "9c298352a2f1ebdb"},

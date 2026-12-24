@@ -67,17 +67,17 @@ for _a, _b in _FX.PAIRS:
 PAGES["/calculator-widgets/"] = ("Free for any website", "Calculator widgets", "Put a VAT, GST or late fee calculator on your own site. Copy one line of code.", "Invoice", "$1,200.00", "")
 
 def html(pill, h1, sub, word, total, chip):
-    """The site's own look: the forest band, white type, and the white invoice lying across its edge."""
+    """The site's own look: the pale green panel, dark type, and the papers of a carbon-copy set."""
     big = 82 if len(h1) <= 22 else 68
     rows = "".join(f'<div class="row"><i style="width:{a}px"></i><i style="width:{c}px"></i></div>' for a, c in ((190, 62), (150, 62), (172, 62)))
     return f'''<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{{font-family:G;src:url(http://localhost:8767/assets/fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900}}
-*{{box-sizing:border-box}}body{{margin:0;width:1200px;height:630px;font-family:G;overflow:hidden;color:#fff;background:#0b3a2b}}
+*{{box-sizing:border-box}}body{{margin:0;width:1200px;height:630px;font-family:G;overflow:hidden;color:#0e1714;background:#dcf5e7}}
 .l{{position:absolute;left:72px;top:64px;width:620px;height:502px;display:flex;flex-direction:column}}
 .brand{{display:flex;align-items:center;gap:14px;font-weight:600;font-size:31px;letter-spacing:-.03em}}.brand svg{{width:58px;height:58px}}.brand em{{font-style:normal;font-weight:450;opacity:.72}}
 h1{{font-size:{big}px;line-height:1.02;letter-spacing:-.045em;font-weight:600;margin:auto 0 24px;text-wrap:balance}}
-p{{font-size:27px;color:#cfe3da;margin:0;line-height:1.42;max-width:26ch}}
-.inv{{position:absolute;right:72px;top:92px;width:396px;height:600px;background:#fff;color:#0e1714;border-radius:6px;padding:36px 32px;box-shadow:0 40px 80px -30px rgba(0,0,0,.55)}}
+p{{font-size:27px;color:#2f4a3e;margin:0;line-height:1.42;max-width:26ch}}
+.inv{{position:absolute;right:72px;top:92px;width:396px;height:600px;background:#fff;color:#0e1714;border-radius:14px;padding:92px 32px 36px;box-shadow:0 40px 80px -30px rgba(18,40,31,.4)}}.inv::before{{content:"";position:absolute;inset:0 0 auto;height:62px;border-radius:14px 14px 0 0;background:#0b8a5b}}.back{{position:absolute;right:44px;top:120px;width:396px;height:600px;border-radius:14px;background:#ffd866;transform:rotate(7deg)}}.back.b2{{right:104px;top:130px;background:#a9d3ff;transform:rotate(-7deg)}}
 .inv h2{{margin:0;text-align:right;font-size:{38 if len(word) < 12 else 30}px;letter-spacing:-.035em;font-weight:600}}
 .inv i{{display:block;height:9px;background:#dfe5e2;border-radius:2px}}
 .meta{{margin:18px 0 44px;display:flex;justify-content:space-between}}.meta div{{display:grid;gap:10px}}.meta div:last-child{{justify-items:end}}
@@ -85,7 +85,7 @@ p{{font-size:27px;color:#cfe3da;margin:0;line-height:1.42;max-width:26ch}}
 .tot{{margin-top:26px;display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:22px;white-space:nowrap}}.tot b{{font-size:{30 if len(total) < 13 else 23}px;letter-spacing:-.03em;font-weight:600}}
 </style></head><body>
 <div class="l"><div class="brand">{mark}<div>invoice-gen<em>.net</em></div></div><h1>{h1}</h1><p>{sub}</p></div>
-<div class="inv"><h2>{word}</h2><div class="meta"><div><i style="width:120px;background:#0e1714"></i><i style="width:96px"></i><i style="width:108px"></i></div><div><i style="width:104px"></i><i style="width:84px"></i><i style="width:94px"></i></div></div>
+<div class="back b2"></div><div class="back"></div><div class="inv"><h2>{word}</h2><div class="meta"><div><i style="width:120px;background:#0e1714"></i><i style="width:96px"></i><i style="width:108px"></i></div><div><i style="width:104px"></i><i style="width:84px"></i><i style="width:94px"></i></div></div>
 <div>{rows}</div><div class="tot"><span>Total</span><b>{total}</b></div></div>
 </body></html>'''
 

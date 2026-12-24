@@ -479,6 +479,11 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
   </div>
 </section>
 '''
+    # the guide list uses the same cards as every other list
+    import re as _re, card_icons as CARD
+    _svg = lambda i: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + i + "</svg>"
+    a = out.index('<ul class="guides">'); b = out.index("</ul>", a)
+    out = out[:a] + _re.sub(r'<a href="([^"]+)"><b>(.*?)</b><span>(.*?)</span></a>', lambda m: f'<a class="tc" href="{m[1]}">{CARD.icon(m[1], _svg)}<span class="tc-t"><b>{m[2]}</b><small>{m[3]}</small></span></a>', out[a:b].replace('class="guides"', 'class="tool-grid"')) + out[b:]
     if first == "pay":  # the page about payment codes: that part comes first, already open
         a = out.index('        <div class="sec sec-opt" id="stp-pay"'); b = out.index('        <div class="sec sec-opt" id="stp-notes"')
         part = out[a:b]; out = out[:a] + out[b:]
