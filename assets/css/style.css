@@ -3390,3 +3390,10 @@ body:has(#stpList) .ws .gen { background: none; }
 @media print { .pa-paid { position: static; display: inline-block; } }
 @media (min-width: 1000px) { #create .stp-dlg .ts-head, #create .stp-dlg .ts-row { grid-template-columns: 156px minmax(84px, 1fr) 132px 132px 88px 64px 60px; } }
 .page-head .ph-cta *:not(.btn):not(.btn *) { color: #22332d; }
+
+/* calculators on other sites, and the page that hands out the code */
+.embed { background: transparent; } .embed main { padding: 4px; } .embed .calc-card { margin: 0; box-shadow: 0 0 0 1px var(--line); }
+.embed-by { margin: 8px 4px 0; font-size: .84rem; color: var(--muted); } .embed-by a { color: var(--ink); font-weight: 600; }
+.wg { max-width: 760px; margin-top: 22px; padding: 22px; border-radius: 22px; background: #fff; } .wg .cf { margin-bottom: 14px; }
+.wg textarea { width: 100%; min-height: 128px; padding: 12px 14px; font: 500 .9rem/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; resize: vertical; }
+.wg-frame { padding: 14px; border-radius: 22px; background: #edf3f0; } .wg-frame iframe { display: block; border: 0; }

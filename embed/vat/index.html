@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VAT calculator</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://invoice-gen.net/vat-calculator/">
+<link rel="stylesheet" href="/assets/css/style.min.css?v=b0d4e842">
+</head>
+<body class="embed">
+<main>
+  <div class="calc-card" data-calc="vat">
+    <div class="calc-form"><div class="cf"><span class="cf-l">What do you want to do?</span><div class="seg seg-full" id="vMode" role="group" aria-label="What do you want to do?"><button type="button" data-v="add" aria-pressed="true">Add VAT</button><button type="button" data-v="remove" aria-pressed="false">Remove VAT</button></div></div><label class="cf"><span class="cf-l">Amount</span><span class="cf-in"><input class="in" id="vAmount" inputmode="decimal" value="1000" autocomplete="off"></span></label><label class="cf"><span class="cf-l">VAT rate</span><select class="in" id="vRate"><option value="20">UK 20%</option><option value="19">Germany 19%</option><option value="20">France 20%</option><option value="21">Spain / Netherlands 21%</option><option value="22">Italy 22%</option><option value="23">Ireland 23%</option><option value="5">UAE 5%</option><option value="15">Saudi Arabia / South Africa 15%</option><option value="5">UK reduced 5%</option><option value="custom">Other rate</option></select></label><label class="cf" hidden><span class="cf-l">Your rate</span><span class="cf-in"><input class="in" id="vCustom" inputmode="decimal" value="20" autocomplete="off"><em class="cf-suf">%</em></span></label></div>
+    <div class="calc-out" aria-live="polite"><div class="co-big"><span id="vMainL">Total with VAT</span><b id="vMain">–</b></div><div class="co-row"><span>Net (before VAT)</span><b id="vNet">–</b></div><div class="co-row"><span>VAT</span><b id="vVat">–</b></div><div class="co-row"><span>Gross (with VAT)</span><b id="vGross">–</b></div></div>
+  </div>
+  <p class="embed-by"><a href="https://invoice-gen.net/vat-calculator/" target="_blank" rel="noopener">VAT calculator</a> by <a href="https://invoice-gen.net/" target="_blank" rel="noopener">invoice-gen.net</a></p>
+</main>
+<script src="/assets/js/calc.js?v=b0d4e842" defer></script>
+</body>
+</html>

@@ -1246,11 +1246,86 @@ def calc_page(c):
 {FX.faq_html(c["faq"])}
 <h2>More free calculators</h2>
 <ul class="chips-links">{others}<li><a href="/currency-converter/"><b>Currency converter</b></a></li></ul>
+{'<p>Have a website? <a href="/calculator-widgets/">Add this calculator to your own page</a>, free.</p>' if c["key"] in ("vat", "gst", "stax", "late", "due", "rate", "margin") else ""}
 {share_bar(c["path"], c["h1"])}
 </article>'''
     page(c["path"], c["title"], c["desc"], main, f'<script src="/assets/js/calc.js?v={V}" defer></script>\n', [ld_app, ld_faq, crumb])
 for _c in CALC.CALCS:
     calc_page(_c)
+
+# ---------------------------------------------------------------- calculators other sites can place on their own pages
+EMBED = [("vat", 595), ("gst", 640), ("stax", 635), ("late", 930), ("due", 520), ("rate", 870), ("margin", 595)]
+_CB = {c["key"]: c for c in CALC.CALCS}
+for _k, _hgt in EMBED:
+    _c = _CB[_k]
+    _d = os.path.join(ROOT, "embed", _k); os.makedirs(_d, exist_ok=True)
+    with open(os.path.join(_d, "index.html"), "w", encoding="utf-8") as f:
+        f.write(f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{_c["name"]}</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="{SITE}{_c["path"]}">
+<link rel="stylesheet" href="/assets/css/style.min.css?v={V}">
+</head>
+<body class="embed">
+<main>
+  <div class="calc-card" data-calc="{_k}">
+    <div class="calc-form">{_c["form"]}</div>
+    <div class="calc-out" aria-live="polite">{_c["results"]}</div>
+  </div>
+  <p class="embed-by"><a href="{SITE}{_c["path"]}" target="_blank" rel="noopener">{_c["name"]}</a> by <a href="{SITE}/" target="_blank" rel="noopener">invoice-gen.net</a></p>
+</main>
+<script src="/assets/js/calc.js?v={V}" defer></script>
+</body>
+</html>
+''')
+with open(os.path.join(ROOT, "embed", ".htaccess"), "w", encoding="utf-8") as f:
+    f.write("# these small pages are made to be shown inside other sites\n<IfModule mod_headers.c>\n  Header always unset X-Frame-Options\n  Header unset X-Frame-Options\n</IfModule>\n")
+
+def _snip(k, hgt):
+    c = _CB[k]
+    return (f'<iframe src="{SITE}/embed/{k}/" title="{c["name"]}" width="100%" height="{hgt}" style="border:0;max-width:760px" loading="lazy"></iframe>\n'
+            f'<p>{c["name"]} by <a href="{SITE}{c["path"]}">invoice-gen.net</a></p>')
+_opts = "".join(f'<option value="{k}" data-h="{hgt}" data-p="{_CB[k]["path"]}">{_CB[k]["name"]}</option>' for k, hgt in EMBED)
+_wfaq = [("Does it cost anything?", "No. The widgets are free for any site, personal or business, with no account, no key and no limit on visitors."),
+         ("Will it slow my page down?", "Very little. The widget loads only when a reader scrolls near it, and it has no ads and no tracking."),
+         ("Do I need to know how to code?", "No. Copy the code and paste it where you want the calculator: a Custom HTML block in WordPress, an Embed block in Squarespace or Webflow, or an HTML box in Wix or Blogger."),
+         ("Do the tax rates stay up to date?", "Yes. The calculator is loaded from invoice-gen.net, so when we change a rate, your page shows the new one without any work."),
+         ("Do I have to keep the credit line?", "No. The last line of the code says where the calculator comes from. We are glad if you keep it, and the calculator works without it."),
+         ("Can I change the size?", "Yes. Change the height number in the code. The width follows your page, down to phone size.")]
+page("/calculator-widgets/", "Free Calculator Widgets for Your Website | invoice-gen.net",
+     "Add a free VAT, GST, sales tax, late fee, due date, hourly rate or profit margin calculator to your website. Copy one line of code. No sign-up, no ads.",
+     f'''<section class="page-head fx-head"><div class="wrap">
+    <p class="crumbs"><a href="/">Home</a> / <a href="/invoice-tools/">Tools</a> / Calculator widgets</p>
+    <h1>Free calculator widgets for your website</h1>
+    <p class="lede">Put a working tax or invoice calculator on your blog, help page or accounting site. Pick one, copy the code, paste it in. Free, with no sign-up and no ads.</p>
+    <div class="wg">
+      <label class="cf"><span class="cf-l">Calculator</span><select class="in" id="wgPick">{_opts}</select></label>
+      <label class="cf"><span class="cf-l">Code for your page</span><textarea class="in" id="wgCode" rows="6" readonly spellcheck="false">{html.escape(_snip("vat", 595))}</textarea></label>
+      <button type="button" class="btn btn-primary btn-lg" id="wgCopy">Copy the code</button>
+    </div>
+  </div></section>
+<article class="article">
+<h2>How it will look</h2>
+<div class="wg-frame"><iframe id="wgView" src="/embed/vat/" title="VAT calculator" width="100%" height="595" loading="lazy"></iframe></div>
+<h2>How to add it</h2>
+<ol><li>Choose a calculator above.</li><li>Press <b>Copy the code</b>.</li><li>Paste it into your page. In WordPress use a <b>Custom HTML</b> block; in Squarespace or Webflow use an <b>Embed</b> block; in Wix choose <b>Embed HTML</b>.</li></ol>
+<h2>Who they are for</h2>
+<p>Bookkeepers and accountants who answer the same VAT question every week, blogs that explain tax or freelancing, and shops that want buyers to see the price with tax. The reader gets the answer on your page instead of leaving it.</p>
+<h2>Questions</h2>
+{FX.faq_html(_wfaq)}
+<h2>The calculators</h2>
+<ul class="chips-links">{"".join(f'<li><a href="{_CB[k]["path"]}"><b>{_CB[k]["name"]}</b></a></li>' for k, _ in EMBED)}</ul>
+</article>''',
+     '''<script>(function(){var p=document.getElementById("wgPick"),c=document.getElementById("wgCode"),v=document.getElementById("wgView"),b=document.getElementById("wgCopy");
+function draw(){var o=p.options[p.selectedIndex],k=o.value,h=o.dataset.h,n=o.textContent,s="https://invoice-gen.net";c.value=\'<iframe src="\'+s+"/embed/"+k+\'/" title="\'+n+\'" width="100%" height="\'+h+\'" style="border:0;max-width:760px" loading="lazy"></iframe>\\n<p>\'+n+\' by <a href="\'+s+o.dataset.p+\'">invoice-gen.net</a></p>\';v.src="/embed/"+k+"/";v.title=n;v.height=h;b.textContent="Copy the code"}
+p.addEventListener("change",draw);b.addEventListener("click",function(){c.select();(navigator.clipboard?navigator.clipboard.writeText(c.value):Promise.reject()).catch(function(){document.execCommand("copy")}).then(function(){b.textContent="Copied"})})})()</script>
+''',
+     [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": x}} for q, x in _wfaq]},
+      {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Tools", "item": SITE + "/invoice-tools/"}, {"@type": "ListItem", "position": 3, "name": "Calculator widgets", "item": SITE + "/calculator-widgets/"}]}])
 
 # ---------------------------------------------------------------- blog (tools/blog_pages.py), at the old site's addresses
 import datetime as _dt
@@ -1337,7 +1412,7 @@ SITEMAP = [("/", "weekly", "1.0")] + [(u, "monthly", "0.9") for u, n, d in TOOLS
     ("/guides/", "monthly", "0.7"), ("/invoice-vs-receipt/", "monthly", "0.7"), ("/payment-terms/", "monthly", "0.7"), ("/payment-reminder/", "monthly", "0.7"), ("/about/", "yearly", "0.4"), ("/contact/", "yearly", "0.4"),
     ("/privacy/", "yearly", "0.2"), ("/terms/", "yearly", "0.2")] + [
     (x[0], "monthly", "0.8") for x in seo_pages.COUNTRY_PAGES] + [(x[0], "monthly", "0.7") for x in seo_pages.GUIDE_PAGES] + [
-    ("/currency-converter/", "daily", "0.8")] + [(x["path"], "monthly", "0.8") for x in CALC.CALCS] + [
+    ("/currency-converter/", "daily", "0.8")] + [(x["path"], "monthly", "0.8") for x in CALC.CALCS] + [("/calculator-widgets/", "monthly", "0.7"),
     ("/blog/", "weekly", "0.7")] + [("/blog/" + b["slug"] + "/", "monthly", "0.7") for b in BLOG.POSTS] + [(FX.pair_path(a, b), "daily", "0.7") for a, b in FX.PAIRS]
 with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n')
@@ -1360,7 +1435,7 @@ def _meta(u):
 _groups = [("Free generators", [u for u, n, d in TOOLS] + ["/invoice-tools/", "/invoice-template/"]),
            ("Invoices by business", [u for u, n in INDUSTRY]),
            ("Invoices by country", [x[0] for x in seo_pages.COUNTRY_PAGES]),
-           ("Calculators", [x["path"] for x in CALC.CALCS]),
+           ("Calculators", [x["path"] for x in CALC.CALCS] + ["/calculator-widgets/"]),
            ("Blog", ["/blog/"] + ["/blog/" + b["slug"] + "/" for b in BLOG.POSTS]),
            ("Currency converter", ["/currency-converter/"] + [FX.pair_path(a, b) for a, b in FX.PAIRS]),
            ("Guides", ["/how-to-make-an-invoice/", "/invoice-vs-receipt/", "/payment-terms/", "/payment-reminder/", "/guides/"] + [x[0] for x in seo_pages.GUIDE_PAGES]),

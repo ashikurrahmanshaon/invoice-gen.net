@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Late fee calculator</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://invoice-gen.net/late-fee-calculator/">
+<link rel="stylesheet" href="/assets/css/style.min.css?v=b0d4e842">
+</head>
+<body class="embed">
+<main>
+  <div class="calc-card" data-calc="late">
+    <div class="calc-form"><label class="cf"><span class="cf-l">Invoice amount</span><span class="cf-in"><input class="in" id="lAmount" inputmode="decimal" value="2000" autocomplete="off"></span></label><label class="cf"><span class="cf-l">Due date</span><input class="in" id="lDue" type="date"></label><label class="cf"><span class="cf-l">Paid on (or today)</span><input class="in" id="lPaid" type="date"></label><div class="cf"><span class="cf-l">Your late payment terms</span><div class="seg seg-full" id="lType" role="group" aria-label="Your late payment terms"><button type="button" data-v="year" aria-pressed="true">Yearly %</button><button type="button" data-v="month" aria-pressed="false">Monthly %</button><button type="button" data-v="flat" aria-pressed="false">Flat fee</button></div></div><label class="cf"><span class="cf-l">Rate or fee</span><span class="cf-in"><input class="in" id="lRate" inputmode="decimal" value="8" autocomplete="off"><em class="cf-suf">%</em></span><small class="cf-hint">Use the rate in your contract or terms.</small></label><label class="cf"><span class="cf-l">Plus fixed fee (optional)</span><span class="cf-in"><input class="in" id="lFixed" inputmode="decimal" value="0" autocomplete="off"></span></label></div>
+    <div class="calc-out" aria-live="polite"><div class="co-big"><span id="lMainL">Late charges</span><b id="lMain">–</b></div><div class="co-row"><span>Days late</span><b id="lDays">–</b></div><div class="co-row"><span>Interest or fee</span><b id="lInt">–</b></div><div class="co-row"><span>Fixed fee</span><b id="lFee">–</b></div><div class="co-row"><span>New amount due</span><b id="lTotal">–</b></div></div>
+  </div>
+  <p class="embed-by"><a href="https://invoice-gen.net/late-fee-calculator/" target="_blank" rel="noopener">Late fee calculator</a> by <a href="https://invoice-gen.net/" target="_blank" rel="noopener">invoice-gen.net</a></p>
+</main>
+<script src="/assets/js/calc.js?v=b0d4e842" defer></script>
+</body>
+</html>

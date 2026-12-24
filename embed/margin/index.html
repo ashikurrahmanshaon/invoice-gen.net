@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profit margin calculator</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://invoice-gen.net/profit-margin-calculator/">
+<link rel="stylesheet" href="/assets/css/style.min.css?v=b0d4e842">
+</head>
+<body class="embed">
+<main>
+  <div class="calc-card" data-calc="margin">
+    <div class="calc-form"><div class="cf"><span class="cf-l">What do you know?</span><div class="seg seg-full" id="mMode" role="group" aria-label="What do you know?"><button type="button" data-v="price" aria-pressed="true">Cost and price</button><button type="button" data-v="margin" aria-pressed="false">Cost and margin %</button><button type="button" data-v="markup" aria-pressed="false">Cost and markup %</button></div></div><label class="cf"><span class="cf-l">Cost</span><span class="cf-in"><input class="in" id="mCost" inputmode="decimal" value="60" autocomplete="off"></span></label><label class="cf"><span class="cf-l">Selling price</span><span class="cf-in"><input class="in" id="mPrice" inputmode="decimal" value="100" autocomplete="off"></span></label><label class="cf" hidden><span class="cf-l">Target margin</span><span class="cf-in"><input class="in" id="mPct" inputmode="decimal" value="40" autocomplete="off"><em class="cf-suf">%</em></span></label></div>
+    <div class="calc-out" aria-live="polite"><div class="co-big"><span id="mMainL">Selling price</span><b id="mMain">–</b></div><div class="co-row"><span>Profit</span><b id="mProfit">–</b></div><div class="co-row"><span>Margin</span><b id="mMargin">–</b></div><div class="co-row"><span>Markup</span><b id="mMarkup">–</b></div></div>
+  </div>
+  <p class="embed-by"><a href="https://invoice-gen.net/profit-margin-calculator/" target="_blank" rel="noopener">Profit margin calculator</a> by <a href="https://invoice-gen.net/" target="_blank" rel="noopener">invoice-gen.net</a></p>
+</main>
+<script src="/assets/js/calc.js?v=b0d4e842" defer></script>
+</body>
+</html>

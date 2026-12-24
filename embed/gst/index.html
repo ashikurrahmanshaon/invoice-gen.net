@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GST calculator</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://invoice-gen.net/gst-calculator/">
+<link rel="stylesheet" href="/assets/css/style.min.css?v=b0d4e842">
+</head>
+<body class="embed">
+<main>
+  <div class="calc-card" data-calc="gst">
+    <div class="calc-form"><div class="cf"><span class="cf-l">What do you want to do?</span><div class="seg seg-full" id="gMode" role="group" aria-label="What do you want to do?"><button type="button" data-v="add" aria-pressed="true">Add GST</button><button type="button" data-v="remove" aria-pressed="false">Remove GST</button></div></div><label class="cf"><span class="cf-l">Amount</span><span class="cf-in"><input class="in" id="gAmount" inputmode="decimal" value="1000" autocomplete="off"></span></label><label class="cf"><span class="cf-l">GST rate</span><select class="in" id="gRate"><option value="10">Australia 10%</option><option value="15">New Zealand 15%</option><option value="18">India 18%</option><option value="5">India 5% / Canada GST 5%</option><option value="40">India 40%</option><option value="9">Singapore 9%</option><option value="13">Canada HST Ontario 13%</option><option value="custom">Other rate</option></select></label><label class="cf" hidden><span class="cf-l">Your rate</span><span class="cf-in"><input class="in" id="gCustom" inputmode="decimal" value="10" autocomplete="off"><em class="cf-suf">%</em></span></label></div>
+    <div class="calc-out" aria-live="polite"><div class="co-big"><span id="gMainL">Total with GST</span><b id="gMain">–</b></div><div class="co-row"><span>Price before GST</span><b id="gNet">–</b></div><div class="co-row"><span>GST</span><b id="gTax">–</b></div><div class="co-row"><span>CGST + SGST (half each)</span><b id="gHalf">–</b></div><div class="co-row"><span>Price with GST</span><b id="gGross">–</b></div></div>
+  </div>
+  <p class="embed-by"><a href="https://invoice-gen.net/gst-calculator/" target="_blank" rel="noopener">GST calculator</a> by <a href="https://invoice-gen.net/" target="_blank" rel="noopener">invoice-gen.net</a></p>
+</main>
+<script src="/assets/js/calc.js?v=b0d4e842" defer></script>
+</body>
+</html>

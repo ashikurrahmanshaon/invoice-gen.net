@@ -51,6 +51,7 @@
 - [Profit Margin & Markup Calculator: Find Your Selling Price](https://invoice-gen.net/profit-margin-calculator/): Free profit margin calculator. Enter cost and price to get margin and markup, or enter cost and target margin to get the selling price.
 - [Invoice Email Template Generator: Send, Remind, Overdue (Free)](https://invoice-gen.net/invoice-email-template/): Free invoice email templates you can fill in and copy: send a new invoice, a friendly payment reminder, an overdue notice, a final notice or a thank-you for…
 - [Invoice Number Generator: Free Invoice Numbering Formats](https://invoice-gen.net/invoice-number-generator/): Free invoice number generator: pick a format such as INV-0001, INV-2026-0001 or a client code, set the starting number and get the next invoice numbers in…
+- [Free Calculator Widgets for Your Website | invoice-gen.net](https://invoice-gen.net/calculator-widgets/): Add a free VAT, GST, sales tax, late fee, due date, hourly rate or profit margin calculator to your website. Copy one line of code. No sign-up, no ads.
 
 ## Blog
 

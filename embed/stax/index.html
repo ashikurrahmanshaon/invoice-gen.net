@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales tax calculator</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://invoice-gen.net/sales-tax-calculator/">
+<link rel="stylesheet" href="/assets/css/style.min.css?v=b0d4e842">
+</head>
+<body class="embed">
+<main>
+  <div class="calc-card" data-calc="stax">
+    <div class="calc-form"><div class="cf"><span class="cf-l">What do you want to do?</span><div class="seg seg-full" id="sMode" role="group" aria-label="What do you want to do?"><button type="button" data-v="add" aria-pressed="true">Add sales tax</button><button type="button" data-v="remove" aria-pressed="false">Find price before tax</button></div></div><label class="cf"><span class="cf-l">Amount</span><span class="cf-in"><input class="in" id="sAmount" inputmode="decimal" value="100" autocomplete="off"></span></label><label class="cf"><span class="cf-l">Sales tax rate</span><span class="cf-in"><input class="in" id="sRate" inputmode="decimal" value="7.25" autocomplete="off"><em class="cf-suf">%</em></span><small class="cf-hint">State plus local rate, for example 7.25 for California's state base rate.</small></label></div>
+    <div class="calc-out" aria-live="polite"><div class="co-big"><span id="sMainL">Total with tax</span><b id="sMain">–</b></div><div class="co-row"><span>Price before tax</span><b id="sNet">–</b></div><div class="co-row"><span>Sales tax</span><b id="sTax">–</b></div><div class="co-row"><span>Total with tax</span><b id="sGross">–</b></div></div>
+  </div>
+  <p class="embed-by"><a href="https://invoice-gen.net/sales-tax-calculator/" target="_blank" rel="noopener">Sales tax calculator</a> by <a href="https://invoice-gen.net/" target="_blank" rel="noopener">invoice-gen.net</a></p>
+</main>
+<script src="/assets/js/calc.js?v=b0d4e842" defer></script>
+</body>
+</html>

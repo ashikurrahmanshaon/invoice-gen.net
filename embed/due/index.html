@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net 30 / due date calculator</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://invoice-gen.net/due-date-calculator/">
+<link rel="stylesheet" href="/assets/css/style.min.css?v=b0d4e842">
+</head>
+<body class="embed">
+<main>
+  <div class="calc-card" data-calc="due">
+    <div class="calc-form"><label class="cf"><span class="cf-l">Invoice date</span><input class="in" id="dDate" type="date"></label><label class="cf"><span class="cf-l">Payment terms</span><select class="in" id="dTerms"><option value="0">Due on receipt</option><option value="7">Net 7</option><option value="10">Net 10</option><option value="14">Net 14</option><option value="15">Net 15</option><option value="30" selected>Net 30</option><option value="45">Net 45</option><option value="60">Net 60</option><option value="90">Net 90</option><option value="10th">Net 10th (10th of next month)</option><option value="eom">End of month (EOM) / net monthly</option><option value="eom30">30 days after end of month</option><option value="custom">Other number of days</option></select></label><label class="cf" hidden><span class="cf-l">Number of days</span><span class="cf-in"><input class="in" id="dCustom" inputmode="decimal" value="21" autocomplete="off"></span></label><label class="cf cf-check"><input type="checkbox" id="dBiz"> Count business days only (skip weekends)</label></div>
+    <div class="calc-out" aria-live="polite"><div class="co-big"><span id="dMainL">Due date</span><b id="dMain">–</b></div><div class="co-row"><span>Days from today</span><b id="dLeft">–</b></div><div class="co-row"><span>Day of the week</span><b id="dWeek">–</b></div></div>
+  </div>
+  <p class="embed-by"><a href="https://invoice-gen.net/due-date-calculator/" target="_blank" rel="noopener">Net 30 / due date calculator</a> by <a href="https://invoice-gen.net/" target="_blank" rel="noopener">invoice-gen.net</a></p>
+</main>
+<script src="/assets/js/calc.js?v=b0d4e842" defer></script>
+</body>
+</html>
