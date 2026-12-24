@@ -186,20 +186,6 @@
   });
 
 
-  /* phones show the page's own colour when you pull past an edge: white behind the header at the top,
-     the footer's colour behind the footer at the bottom, instead of a white strip under a dark footer */
-  (function () {
-    const root = document.documentElement; let dark = false, queued = false;
-    const check = () => {
-      queued = false;
-      const foot = document.querySelector(".site-footer"); if (!foot) return;
-      const d = window.scrollY > 120 && window.scrollY + window.innerHeight > root.scrollHeight - 320;
-      if (d === dark) return;
-      dark = d; root.style.backgroundColor = d ? getComputedStyle(foot).backgroundColor : "";
-    };
-    window.addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(check); } }, { passive: true });
-  })();
-
   document.addEventListener("DOMContentLoaded", () => {
     IG.headerReady = IG.initHeader();
   });

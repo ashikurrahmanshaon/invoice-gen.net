@@ -396,8 +396,8 @@
     if (!el) return;
     if (document.documentElement.classList.contains("sheet-open")) closeOptions();
     stpOpenFor(el);
-    if (!el.closest(".stp-dlg")) el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "center" });
-    if (el.closest(".stp-dlg")) el.focus(); else setTimeout(() => el.focus({ preventScroll: true }), 250);
+    el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "center" });
+    if (el.closest(".sec")) el.focus({ preventScroll: true }); else setTimeout(() => el.focus({ preventScroll: true }), 250);
   }
   function update() {
     docLabels();
@@ -483,7 +483,7 @@
     if (has) { img.src = inv.logo; img.hidden = false; } else { img.hidden = true; img.removeAttribute("src"); }
     $("#logoDrop").hidden = !has; $("#logoDrop").classList.toggle("has-logo", has);
     $("#logoRemove").hidden = !has;
-    $("#brandWord").hidden = has; $("#addLogo").hidden = has;
+    $("#addLogo").hidden = has;
     brandName();
   }
   /* no logo: the business name stands in its place, as on most real invoices */
@@ -520,10 +520,10 @@
   function flag(el, msg) {
     if (!el) return;
     reveal(el);
-    if (!el.closest(".stp-dlg")) el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "center" });
+    el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "center" });
     el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake", "invalid");
-    if (el.closest(".stp-dlg")) el.focus(); else setTimeout(() => el.focus({ preventScroll: true }), 300);
-    const m = el.closest(".stp-dlg") && $(".stp-msg", el.closest(".stp-dlg"));
+    if (el.closest(".sec")) el.focus({ preventScroll: true }); else setTimeout(() => el.focus({ preventScroll: true }), 300);
+    const m = el.closest(".sec") && $(".stp-msg", el.closest(".sec"));
     if (m) { m.textContent = msg; m.hidden = false; } else IG.toast(msg, "err");
   }
   function checkReady() {
@@ -617,7 +617,7 @@
     fillFields();
     changed();
     const sh = STP() ? null : $("#sheet"); if (sh) sh.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" });
-    IG.toast("Example filled in. Change anything you like, or press New to start blank.", "ok");
+    IG.toast("Example filled in. Change anything you like, or choose Start a new one.", "ok");
   }
 
   /* ---------- logged-in app (/app/): title, save status, menu ---------- */
@@ -829,95 +829,86 @@
     document.documentElement.classList.remove("sheet-open");
   }
 
-  /* ---------- the simple page: three things to fill in, each in its own small window, and the invoice beside it ---------- */
-  const STP = () => !!document.getElementById("stpList");
+  /* ---------- the maker: six parts under each other, one open at a time, with the invoice beside them ---------- */
+  const STP = () => !!document.querySelector(".sec");
+  const secOpen = (d) => d.classList.contains("is-open");
+  function secSet(d, open) {
+    d.classList.toggle("is-open", open);
+    $(".sec-h", d).setAttribute("aria-expanded", String(open));
+    $(".sec-b", d).inert = !open;
+    if (open) { $(".stp-msg", d).hidden = true; $$("textarea", d).forEach(autosize); } else if (d.id === "stp-items") dropEmpty();
+  }
   function stpOpen(name) {
     const d = $("#stp-" + name); if (!d) return null;
-    if (!d.open) {
-      const other = $("#sheet dialog[open]"); if (other) stpClose(other);
-      closeOptions();
-      if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
-      document.documentElement.classList.add("stp-open");
-      const m = $(".stp-msg", d); if (m) m.hidden = true;
-      $$("textarea", d).forEach(autosize);
+    if (!secOpen(d)) {
+      $$(".sec.is-open").forEach((o) => secSet(o, false));
+      secSet(d, true);
+      // a part above may have folded away: keep this one where the eye is
+      setTimeout(() => { const y = d.getBoundingClientRect().top; if (y < 60 || y > innerHeight * 0.6) d.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" }); }, reduce() ? 0 : 230);
     }
     return d;
   }
   function stpOpenFor(el) {
-    const d = el && el.closest && el.closest("#sheet .stp-dlg");
-    if (d && !d.open) stpOpen(d.id.slice(4));
+    const d = el && el.closest && el.closest(".sec");
+    if (d && !secOpen(d)) stpOpen(d.id.slice(4));
   }
-  function stpClose(d) { if (typeof d.close === "function") d.close(); else { d.removeAttribute("open"); stpClosed(d); } }
-  function stpClosed(d) {
-    if (!$("dialog.stp-dlg[open]")) document.documentElement.classList.remove("stp-open");
-    if (d.id !== "stp-items" || isTs()) return;
-    // lines that were opened and left empty are dropped again
+  /* lines that were opened and left empty are dropped again */
+  function dropEmpty() {
+    if (isTs()) return;
     const kept = inv.items.filter((it) => String(it.desc).trim() || Number(it.rate) > 0);
     if (kept.length !== inv.items.length && !(kept.length === 0 && inv.items.length === 1)) {
       inv.items = kept.length ? kept : [{ id: IG.uid(), desc: "", qty: 1, rate: 0 }];
       renderItems(); changed();
     }
   }
-  function stpItem(i) {
-    if (!isTs() && i === "new") {
-      const last = inv.items[inv.items.length - 1];
-      if (last && (String(last.desc).trim() || Number(last.rate) > 0)) { stpOpen("items"); $("#addLine").click(); $("#stp-items .item-row:last-child").scrollIntoView({ block: "nearest" }); return; }
-      i = inv.items.length - 1;
-    }
-    stpOpen("items");
-    const f = isTs() ? (Number(inv.hourRate) > 0 ? $('[data-s="0"][data-sk="start"]') : $("#f-service")) : $('[data-i="' + i + '"][data-k="desc"]');
-    if (f) { f.focus(); f.scrollIntoView({ block: "nearest" }); }
+  function goSec(name) {
+    const d = stpOpen(name); if (!d) return;
+    const f = $$(".fi", d).find((x) => x.offsetParent);
+    if (f && !String(f.value).trim()) f.focus({ preventScroll: true }); else $(".sec-h", d).focus({ preventScroll: true });
   }
   function stpBind() {
     if (!STP()) return;
-    document.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-stp]"), c = e.target.closest("[data-stp-close]");
-      if (c) return stpClose(c.closest("dialog"));
-      if (b) {
-        if (b.dataset.stp === "items") return stpItem(b.hasAttribute("data-add") ? "new" : +b.dataset.n || 0);
-        const d = stpOpen(b.dataset.stp), f = d && $$(".fi", d).find((x) => x.offsetParent);
-        // the first empty box is ready to type in; a finished part just opens
-        if (f && !String(f.value).trim()) f.focus();
-        return;
-      }
-      if (e.target.matches("dialog.stp-dlg")) { // a tap beside the window
-        const r = e.target.getBoundingClientRect();
-        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) stpClose(e.target);
-      }
+    $("#sheet").addEventListener("click", (e) => {
+      if (e.target.closest("[data-options]")) return openOptions();
+      const h = e.target.closest(".sec-h"), n = e.target.closest("[data-next]");
+      if (n) return goSec(n.dataset.next);
+      if (!h) return;
+      const d = h.closest(".sec");
+      if (secOpen(d)) secSet(d, false); else stpOpen(h.dataset.sec);
     });
-    $$("dialog.stp-dlg").forEach((d) => d.addEventListener("close", () => stpClosed(d)));
-    // the foil shifts colour as the hand moves, like the strip on a bank note
-    const wrap = $(".paper-wrap");
-    if (wrap && window.matchMedia && matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches)
-      $("#create").addEventListener("pointermove", (e) => { wrap.style.setProperty("--hx", Math.round((e.clientX / innerWidth) * 100) + "%"); wrap.style.setProperty("--hy", Math.round((e.clientY / innerHeight) * 100) + "%"); }, { passive: true });
-    $("#mPreview").addEventListener("click", () => { $("#stpSee").showModal(); document.documentElement.classList.add("stp-open"); });
-  }
-  const PLUS = '<i class="stp-ico" aria-hidden="true"></i>';
-  function stpRow(b, done, title, sub, next) {
-    b.classList.toggle("is-done", !!done); b.classList.toggle("is-next", !!next);
-    const t = $("b", b), s = $("small", b);
-    if (t.textContent !== title) t.textContent = title;
-    if (s.textContent !== sub) s.textContent = sub;
+    const see = $("#stpSee");
+    $("#mPreview").addEventListener("click", () => { see.showModal(); document.documentElement.classList.add("sheet-open"); });
+    $("#seeClose").addEventListener("click", () => see.close());
+    see.addEventListener("close", () => document.documentElement.classList.remove("sheet-open"));
   }
   function stpDraw(t) {
     if (!STP()) return;
-    const D = IG.doc(inv.title), R = IG.R(inv), ts = isTs(), from = inv.from.name.trim(), to = inv.to.name.trim(), done = itemsDone();
+    const D = IG.doc(inv.title), R = IG.R(inv), ts = isTs(), done = itemsDone();
     const buyer = !/vendor|supplier/i.test(D.to || "");
-    stpRow($('[data-stp="from"]'), from, from || "Add your business", from ? inv.from.email || "Your business" : "Your name or company", !from);
-    stpRow($('[data-stp="to"]'), to, to || (buyer ? "Add your client" : "Add the supplier"), to ? inv.to.email || (buyer ? "Your client" : "The supplier") : buyer ? "Who is paying you" : "Who you are ordering from", from && !to);
-    $("#stp-to-h").textContent = buyer ? "Your client" : "The supplier";
-    $("#stp-items-h").textContent = ts ? "Your shifts" : "Work or products";
-    const row = (attr, cls, a, b) => '<button type="button" class="stp-row ' + cls + '" data-stp="items" ' + attr + ">" + PLUS + "<span><b>" + esc(a) + "</b><small>" + esc(b) + "</small></span><em>Edit</em></button>";
-    let h = "";
-    if (ts) h = done ? row('data-n="0"', "is-done", (inv.service || "").trim() || "Hours worked", IG.fmtHours(IG.totalHours(inv)) + " h x " + M(+inv.hourRate || 0) + " = " + M(t.lines[0] || 0)) : row("data-add", from && to ? "is-next" : "", "Add your shifts", "Hours and rate per hour");
-    else {
-      inv.items.forEach((it, i) => { if (String(it.desc).trim() || Number(it.rate) > 0) h += row('data-n="' + i + '"', "is-done", String(it.desc).trim() || "Item " + (i + 1), (it.qty || 0) + " x " + M(+it.rate || 0) + " = " + M(t.lines[i] || 0)); });
-      h += row("data-add", from && to && !done ? "is-next" : "", h ? "Add another item" : "Add work or products", "Description and price");
-    }
-    const box = $("#stpItems"); if (box.innerHTML !== h && box.dataset.h !== h) { box.innerHTML = h; box.dataset.h = h; }
-    const bl = IG.docLabels(inv.title).bal, rec = D.receipt, big = M(rec ? t.total : t.balance);
-    ["#stpTotal", "#mTotal"].forEach((x) => { $(x).textContent = big; $(x).classList.toggle("is-long", big.length > 10); });
-    ["#stpTotalL", "#mTotalL"].forEach((x) => { $(x).textContent = rec ? "Total" : bl; });
+    const put = (k, ok, text, title) => {
+      const d = $("#stp-" + k), s = $("#sum-" + k), b = $("#stp-" + k + "-t");
+      d.classList.toggle("is-done", !!ok);
+      if (s.textContent !== text) s.textContent = text;
+      if (title && b.textContent !== title) b.textContent = title;
+    };
+    const n = inv.items.filter((it) => String(it.desc).trim() || Number(it.rate) > 0).length;
+    put("from", inv.from.name.trim(), inv.from.name.trim());
+    put("to", inv.to.name.trim(), inv.to.name.trim(), buyer ? "Your client" : "The supplier");
+    const nx = $('[data-next="to"]'); if (nx) nx.textContent = buyer ? "Next: your client" : "Next: the supplier";
+    put("items", done, ts ? (done ? IG.fmtHours(IG.totalHours(inv)) + " hours, " + M(t.lines[0] || 0) : "") : n ? (n === 1 ? "1 item, " : n + " items, ") + M(t.subtotal) : "", ts ? "Your shifts" : "Work or products");
+    const ni = $('[data-next="items"]'); if (ni) ni.textContent = ts ? "Next: your shifts" : "Next: work or products";
+    put("meta", 0, inv.number + (inv.dueDate && !D.receipt ? ", " + IG.docLabels(inv.title).due.toLowerCase() + " " + IG.prettyDate(inv.dueDate) : inv.issueDate ? ", " + IG.prettyDate(inv.issueDate) : ""));
+    const bits = [];
+    if (t.tax) bits.push((inv.taxLabel || R.tax || "Tax") + " " + inv.taxRate + "%");
+    if (t.discount) bits.push("discount " + M(t.discount));
+    if (t.shipping) bits.push("shipping " + M(t.shipping));
+    if (t.paid) bits.push("paid " + M(t.paid));
+    put("totals", 0, bits.join(", ") || "None added");
+    put("notes", 0, [inv.notes, inv.terms].map((x) => String(x || "").trim().split("\n")[0]).filter(Boolean)[0] || "Payment details, thanks");
+    const look = $("#sum-look"), tp = isTs() ? "" : (inv.template || "classic"); if (look) look.textContent = (tp ? tp.charAt(0).toUpperCase() + tp.slice(1) + ", " : "") + inv.currency;
+    const rec = D.receipt, big = M(rec ? t.total : t.balance);
+    $("#mTotal").textContent = big; $("#mTotal").classList.toggle("is-long", big.length > 10);
+    $("#mTotalL").textContent = rec ? "Total" : IG.docLabels(inv.title).bal;
     stpPaper(t, D, R, ts);
   }
   /* the invoice as it will look; the same facts and words as the PDF */
@@ -949,16 +940,13 @@
     if (t.paid) sum.push([D.paid || "Amount paid", "-" + M(t.paid)]);
     const h = '<div class="pa-top"><div>' + (inv.logo ? '<img alt="Your logo" src="' + esc(inv.logo) + '">' : "") + gh(inv.from.name, "Your business") + lines([inv.from.address, inv.from.email, inv.from.phone, inv.from.taxId ? (R.taxId || "Tax ID") + ": " + inv.from.taxId : ""]) + "</div>" +
       '<div class="pa-doc"><strong>' + esc((inv.title || "").trim() || "Invoice") + "</strong><dl>" + meta.map((m) => "<dt>" + esc(m[0]) + "</dt><dd>" + esc(m[1]) + "</dd>").join("") + "</dl></div></div>" +
-      '<div class="pa-to"><div><small>' + esc($("#toWord").textContent) + "</small>" + gh(inv.to.name, "Your client") + lines([inv.to.address, inv.to.email, inv.to.phone, inv.to.taxId ? (R.clientTaxId || R.taxId || "Tax ID") + ": " + inv.to.taxId : ""]) + "</div>" + (String(inv.shipTo || "").trim() ? "<div><small>Ship to</small><p>" + nl(inv.shipTo) + "</p></div>" : "") + "</div>" +
+      '<div class="pa-to"><div><small>' + esc(D.to || "Bill to") + "</small>" + gh(inv.to.name, "Your client") + lines([inv.to.address, inv.to.email, inv.to.phone, inv.to.taxId ? (R.clientTaxId || R.taxId || "Tax ID") + ": " + inv.to.taxId : ""]) + "</div>" + (String(inv.shipTo || "").trim() ? "<div><small>Ship to</small><p>" + nl(inv.shipTo) + "</p></div>" : "") + "</div>" +
       '<table class="' + (ts ? "is-tst" : "") + '">' + tb + "</table>" +
       '<dl class="pa-sum">' + sum.map((x) => "<dt>" + esc(x[0]) + "</dt><dd>" + x[1] + "</dd>").join("") + '<dt class="big">' + esc(L.bal) + '</dt><dd class="big">' + M(t.balance) + "</dd>" + (D.deposit && t.deposit ? "<dt>Deposit " + esc(inv.deposit) + "%</dt><dd>" + M(t.deposit) + "</dd>" : "") + "</dl>" +
       (inv.status === "paid" ? '<span class="pa-paid">Paid</span>' : "") +
       '<div class="pa-end">' + ["#tWords", "#tIncl", "#tNote", "#tDocNote"].map((q) => $(q)).filter((x) => x && !x.hidden && x.textContent).map((x) => "<p>" + esc(x.textContent) + "</p>").join("") + (String(inv.notes || "").trim() ? "<small>Notes</small><p>" + nl(inv.notes) + "</p>" : "") + (String(inv.terms || "").trim() ? "<small>Terms</small><p>" + nl(inv.terms) + "</p>" : "") + (D.accept ? '<p class="pa-acc">Accepted by</p>' : "") + "</div>";
     if (h === stpLast) return;
-    $$(".paper").forEach((x) => {
-      x.innerHTML = h;
-      if (stpLast && !x.classList.contains("is-new")) { x.classList.add("is-new"); setTimeout(() => x.classList.remove("is-new"), 780); }
-    });
+    $$(".paper").forEach((x) => { x.innerHTML = h; });
     stpLast = h;
   }
 
@@ -1280,7 +1268,6 @@
     const drop = $("#logoDrop");
     drop.addEventListener("click", () => $("#logoFile").click());
     $("#addLogo").addEventListener("click", () => $("#logoFile").click());
-    $("#brandWord").addEventListener("click", () => { const f = $('[data-f="from.name"]'); f.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "center" }); setTimeout(() => f.focus({ preventScroll: true }), 250); });
     const brand = $("#shBrand");
     brand.addEventListener("dragover", (e) => { e.preventDefault(); brand.classList.add("drag"); });
     brand.addEventListener("dragleave", () => brand.classList.remove("drag"));
@@ -1392,10 +1379,10 @@
     sheet.addEventListener("keydown", (e) => {
       const el = e.target;
       if (e.key !== "Enter" || el.tagName !== "INPUT" || !el.dataset.f || e.isComposing) return;
-      const all = $$("#sheet .fi").filter((x) => x.offsetParent !== null && !x.disabled);
+      const all = $$("#sheet .fi").filter((x) => x.offsetParent !== null && !x.disabled && !x.closest("[inert]"));
       const nx = all[all.indexOf(el) + 1];
       if (nx) { e.preventDefault(); nx.focus(); }
-      else if (el.closest(".stp-dlg")) { e.preventDefault(); stpClose(el.closest(".stp-dlg")); }
+      else { const k = (el.closest(".sec") || {}).id; e.preventDefault(); if (k === "stp-from") goSec("to"); else if (k === "stp-to") goSec("items"); else if (el.closest(".sec")) secSet(el.closest(".sec"), false); }
     });
     $("#mDownload").addEventListener("click", downloadPdf);
     $("#sendBtn").addEventListener("click", openSend);

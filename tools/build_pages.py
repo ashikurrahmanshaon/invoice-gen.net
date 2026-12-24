@@ -228,7 +228,7 @@ def head(title, desc, path, extra_ld=None, noindex=False):
 {'' if path == "/404.html" else f'<link rel="canonical" href="{url}">'}
 <link rel="alternate" type="application/rss+xml" title="invoice-gen.net blog" href="{SITE}/rss.xml">
 {SPEC_JS}
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0b3a2b">
 <meta property="og:type" content="{'article' if extra_ld and any(x.get("@type") == "Article" for x in extra_ld) else 'website'}">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="invoice-gen.net">
@@ -256,8 +256,7 @@ def head(title, desc, path, extra_ld=None, noindex=False):
 <meta name="apple-mobile-web-app-title" content="invoice-gen.net">
 <meta name="msapplication-TileColor" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
-<link rel="preload" href="/assets/fonts/Figtree-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/Unbounded-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/style.min.css?v={V}">
 {SESSION_JS}
 <script src="/assets/js/consent.js?v={V}" defer></script>
@@ -1254,7 +1253,7 @@ for _c in CALC.CALCS:
     calc_page(_c)
 
 # ---------------------------------------------------------------- calculators other sites can place on their own pages
-EMBED = [("vat", 595), ("gst", 640), ("stax", 635), ("late", 930), ("due", 520), ("rate", 870), ("margin", 595)]
+EMBED = [("vat", 670), ("gst", 720), ("stax", 710), ("late", 1000), ("due", 555), ("rate", 980), ("margin", 715)]
 _CB = {c["key"]: c for c in CALC.CALCS}
 for _k, _hgt in EMBED:
     _c = _CB[_k]
@@ -1304,13 +1303,13 @@ page("/calculator-widgets/", "Free Calculator Widgets for Your Website | invoice
     <p class="lede">Put a working tax or invoice calculator on your blog, help page or accounting site. Pick one, copy the code, paste it in. Free, with no sign-up and no ads.</p>
     <div class="wg">
       <label class="cf"><span class="cf-l">Calculator</span><select class="in" id="wgPick">{_opts}</select></label>
-      <label class="cf"><span class="cf-l">Code for your page</span><textarea class="in" id="wgCode" rows="6" readonly spellcheck="false">{html.escape(_snip("vat", 595))}</textarea></label>
+      <label class="cf"><span class="cf-l">Code for your page</span><textarea class="in" id="wgCode" rows="6" readonly spellcheck="false">{html.escape(_snip("vat", 670))}</textarea></label>
       <button type="button" class="btn btn-primary btn-lg" id="wgCopy">Copy the code</button>
     </div>
   </div></section>
 <article class="article">
 <h2>How it will look</h2>
-<div class="wg-frame"><iframe id="wgView" src="/embed/vat/" title="VAT calculator" width="100%" height="595" loading="lazy"></iframe></div>
+<div class="wg-frame"><iframe id="wgView" src="/embed/vat/" title="VAT calculator" width="100%" height="670" loading="lazy"></iframe></div>
 <h2>How to add it</h2>
 <ol><li>Choose a calculator above.</li><li>Press <b>Copy the code</b>.</li><li>Paste it into your page. In WordPress use a <b>Custom HTML</b> block; in Squarespace or Webflow use an <b>Embed</b> block; in Wix choose <b>Embed HTML</b>.</li></ol>
 <h2>Who they are for</h2>
@@ -1376,7 +1375,7 @@ def blog_post(b):
     page(path, b["title"], b["desc"], main, "", [art, faq_ld, crumb])
 for _b in BLOG.POSTS:
     blog_post(_b)
-_cards = "".join(f'<li class="blog-card"><a href="/blog/{b["slug"]}/"><h2>{b["h1"]}</h2><p>{b["desc"]}</p><span>Read article →</span></a></li>' for b in BLOG.POSTS)
+_cards = "".join(f'<li class="blog-card"><a href="/blog/{b["slug"]}/"><h2>{b["h1"]}</h2><p>{b["desc"]}</p></a></li>' for b in BLOG.POSTS)
 page("/blog/", "Invoicing Blog: Guides for Freelancers & Small Businesses | invoice-gen.net",
      "Practical invoicing guides: mileage, credit notes, due dates, retainers, milestone payments, VAT and tax invoices, commercial invoices and getting paid faster.",
      f'''<section class="page-head"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Blog</p><h1>Invoicing blog</h1>

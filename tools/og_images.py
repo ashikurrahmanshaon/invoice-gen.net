@@ -63,33 +63,29 @@ PAGES["/currency-converter/"] = ("Today's rates", "Currency converter", "Convert
 for _a, _b in _FX.PAIRS:
     PAGES[_FX.pair_path(_a, _b)] = ("Today's rate", f"{_a} to {_b}", f"Convert {_FX.NAMES[_a]} to {_FX.NAMES[_b]} with today's exchange rate.", "Invoice", _b + " 1,000.00", "Daily rate")
 
+PAGES["/calculator-widgets/"] = ("Free for any website", "Calculator widgets", "Put a VAT, GST or late fee calculator on your own site. Copy one line of code.", "Invoice", "$1,200.00", "")
+
 def html(pill, h1, sub, word, total, chip):
-    big = 80 if len(h1) <= 22 else 68
+    """The site's own look: the forest band, white type, and the white invoice lying across its edge."""
+    big = 82 if len(h1) <= 22 else 68
+    rows = "".join(f'<div class="row"><i style="width:{a}px"></i><i style="width:{c}px"></i></div>' for a, c in ((190, 62), (150, 62), (172, 62)))
     return f'''<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{{font-family:J;src:url(http://localhost:8767/assets/fonts/PlusJakartaSans-Variable.woff2) format("woff2");font-weight:200 800}}
-*{{box-sizing:border-box}}body{{margin:0;width:1200px;height:630px;font-family:J;overflow:hidden;color:#0f172a;background:#ecfdf5}}
-.l{{position:absolute;left:72px;top:68px;width:610px}}
-.brand{{display:flex;align-items:center;gap:14px;font-weight:800;font-size:30px;letter-spacing:-.03em}}.brand svg{{width:58px;height:58px}}.brand em{{font-style:normal;color:#8d968f;font-weight:600}}
-.pill{{display:inline-flex;gap:10px;align-items:center;margin-top:44px;background:#fff;border-radius:999px;padding:6px 18px 6px 6px;font-size:19px;font-weight:600;color:#475569;box-shadow:inset 0 0 0 1.5px #e6e8f2}}.pill b{{background:#e8f8ef;color:#0b8a52;border-radius:999px;padding:3px 12px}}
-h1{{font-size:{big}px;line-height:1;letter-spacing:-.05em;font-weight:800;margin:20px 0 20px}}
-p{{font-size:25px;color:#475569;margin:0;line-height:1.4;max-width:30ch}}
-.inv{{position:absolute;right:70px;top:96px;width:400px;background:#fff;border-radius:22px;padding:30px 28px 34px;box-shadow:0 0 0 1px #e1e6e2,0 30px 60px -30px rgba(11,15,12,.35)}}
-.inv h2{{margin:0;text-align:right;color:#047857;font-size:{34 if len(word) < 12 else 28}px;letter-spacing:-.04em;font-weight:800}}
-.meta{{margin-top:12px;display:grid;gap:8px;justify-items:end}}.meta i{{display:block;height:8px;background:#eef0f6;border-radius:4px}}
-.th{{margin-top:30px;height:32px;background:#047857;border-radius:8px}}
-.row{{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid #f0f1f7}}.row i{{display:block;height:8px;background:#eef0f6;border-radius:4px}}
-.tot{{margin-top:22px;margin-left:auto;width:270px;display:flex;justify-content:space-between;align-items:center;background:#059669;color:#fff;border-radius:12px;padding:13px 16px;font-weight:700;font-size:17px;white-space:nowrap}}.tot b{{font-size:21px;letter-spacing:-.02em}}
-.chip{{position:absolute;right:400px;top:330px;background:#fff;border-radius:14px;padding:12px 16px;font-size:17px;font-weight:700;box-shadow:0 14px 30px -14px rgba(11,15,12,.35),0 0 0 1px #e1e6e2;display:flex;gap:10px;align-items:center}}
-.chip i{{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:18px;background:#e8f8ef;color:#0b8a52}}
-.url{{position:absolute;right:70px;bottom:44px;font-size:20px;font-weight:700;color:#047857;letter-spacing:-.01em}}
+@font-face{{font-family:G;src:url(http://localhost:8767/assets/fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900}}
+*{{box-sizing:border-box}}body{{margin:0;width:1200px;height:630px;font-family:G;overflow:hidden;color:#fff;background:#0b3a2b}}
+.l{{position:absolute;left:72px;top:64px;width:620px;height:502px;display:flex;flex-direction:column}}
+.brand{{display:flex;align-items:center;gap:14px;font-weight:600;font-size:31px;letter-spacing:-.03em}}.brand svg{{width:58px;height:58px}}.brand em{{font-style:normal;font-weight:450;opacity:.72}}
+h1{{font-size:{big}px;line-height:1.02;letter-spacing:-.045em;font-weight:600;margin:auto 0 24px;text-wrap:balance}}
+p{{font-size:27px;color:#cfe3da;margin:0;line-height:1.42;max-width:26ch}}
+.inv{{position:absolute;right:72px;top:92px;width:396px;height:600px;background:#fff;color:#0e1714;border-radius:6px;padding:36px 32px;box-shadow:0 40px 80px -30px rgba(0,0,0,.55)}}
+.inv h2{{margin:0;text-align:right;font-size:{38 if len(word) < 12 else 30}px;letter-spacing:-.035em;font-weight:600}}
+.inv i{{display:block;height:9px;background:#dfe5e2;border-radius:2px}}
+.meta{{margin:18px 0 44px;display:flex;justify-content:space-between}}.meta div{{display:grid;gap:10px}}.meta div:last-child{{justify-items:end}}
+.row{{display:flex;justify-content:space-between;padding:20px 0;border-bottom:1px solid #e2e7e4}}.row:first-of-type{{border-top:2px solid #0e1714}}
+.tot{{margin-top:26px;display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:22px;white-space:nowrap}}.tot b{{font-size:{30 if len(total) < 13 else 23}px;letter-spacing:-.03em;font-weight:600}}
 </style></head><body>
-<div class="l"><div class="brand">{mark}<div>invoice-gen<em>.net</em></div></div>
-<div class="pill"><b>Free</b>{pill}</div><h1>{h1}</h1><p>{sub}</p></div>
-<div class="inv"><h2>{word}</h2><div class="meta"><i style="width:150px"></i><i style="width:120px"></i><i style="width:135px"></i></div>
-<div class="th"></div>
-<div class="row"><i style="width:180px"></i><i style="width:60px"></i></div><div class="row"><i style="width:140px"></i><i style="width:60px"></i></div><div class="row"><i style="width:165px"></i><i style="width:60px"></i></div>
-<div class="tot"><span>Total</span><b>{total}</b></div></div><div class="chip"><i>✓</i>{chip}</div>
-<div class="url">invoice-gen.net</div>
+<div class="l"><div class="brand">{mark}<div>invoice-gen<em>.net</em></div></div><h1>{h1}</h1><p>{sub}</p></div>
+<div class="inv"><h2>{word}</h2><div class="meta"><div><i style="width:120px;background:#0e1714"></i><i style="width:96px"></i><i style="width:108px"></i></div><div><i style="width:104px"></i><i style="width:84px"></i><i style="width:94px"></i></div></div>
+<div>{rows}</div><div class="tot"><span>Total</span><b>{total}</b></div></div>
 </body></html>'''
 
 def slug(path):
