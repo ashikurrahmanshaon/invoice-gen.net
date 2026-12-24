@@ -129,7 +129,7 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
         </div>
       </div>
       <div class="ed-form" id="sheet">
-        <section class="sec is-open" id="stp-from" aria-labelledby="stp-from-t">
+        <div class="sec is-open" id="stp-from" role="group" aria-labelledby="stp-from-t">
           <button type="button" class="sec-h" data-sec="from" aria-expanded="true" aria-controls="stp-from-b"><i class="sec-n" aria-hidden="true">1</i><b id="stp-from-t">Your business</b><span class="sec-sum" id="sum-from"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <div class="sec-b" id="stp-from-b"><div class="sec-in">
           <p class="stp-msg" role="alert" hidden></p>
@@ -155,8 +155,8 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
           </div>
           <button type="button" class="btn btn-white sec-next" data-next="to">Next: your client</button>
           </div></div>
-        </section>
-        <section class="sec" id="stp-to" aria-labelledby="stp-to-t">
+        </div>
+        <div class="sec" id="stp-to" role="group" aria-labelledby="stp-to-t">
           <button type="button" class="sec-h" data-sec="to" aria-expanded="false" aria-controls="stp-to-b"><i class="sec-n" aria-hidden="true">2</i><b id="stp-to-t">Your client</b><span class="sec-sum" id="sum-to"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <div class="sec-b" id="stp-to-b" inert><div class="sec-in">
           <p class="stp-msg" role="alert" hidden></p>
@@ -174,8 +174,8 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
           </div>
           <button type="button" class="btn btn-white sec-next" data-next="items">{"Next: your shifts" if kind == "timesheet" else "Next: work or products"}</button>
           </div></div>
-        </section>
-        <section class="sec" id="stp-items" aria-labelledby="stp-items-t">
+        </div>
+        <div class="sec" id="stp-items" role="group" aria-labelledby="stp-items-t">
           <button type="button" class="sec-h" data-sec="items" aria-expanded="false" aria-controls="stp-items-b"><i class="sec-n" aria-hidden="true">3</i><b id="stp-items-t">{"Your shifts" if kind == "timesheet" else "Work or products"}</b><span class="sec-sum" id="sum-items"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <div class="sec-b" id="stp-items-b" inert><div class="sec-in">
           <p class="stp-msg" role="alert" hidden></p>
@@ -201,8 +201,8 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
           </div>
         </div>
           </div></div>
-        </section>
-        <section class="sec sec-opt" id="stp-meta" aria-labelledby="stp-meta-t">
+        </div>
+        <div class="sec sec-opt" id="stp-meta" role="group" aria-labelledby="stp-meta-t">
           <button type="button" class="sec-h" data-sec="meta" aria-expanded="false" aria-controls="stp-meta-b"><b id="stp-meta-t">Number and dates</b><span class="sec-sum" id="sum-meta"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <div class="sec-b" id="stp-meta-b" inert><div class="sec-in">
           <p class="stp-msg" role="alert" hidden></p>
@@ -225,8 +225,8 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
             <button type="button" class="add-field" id="addField">+ Add field</button>
           </div>
           </div></div>
-        </section>
-        <section class="sec sec-opt" id="stp-totals" aria-labelledby="stp-totals-t">
+        </div>
+        <div class="sec sec-opt" id="stp-totals" role="group" aria-labelledby="stp-totals-t">
           <button type="button" class="sec-h" data-sec="totals" aria-expanded="false" aria-controls="stp-totals-b"><b id="stp-totals-t">Tax, discount and payments</b><span class="sec-sum" id="sum-totals"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <div class="sec-b" id="stp-totals-b" inert><div class="sec-in">
           <p class="stp-msg" role="alert" hidden></p>
@@ -246,8 +246,8 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
             <p class="t-docnote" id="tDocNote" hidden></p>
           </div>
           </div></div>
-        </section>
-        <section class="sec sec-opt" id="stp-notes" aria-labelledby="stp-notes-t">
+        </div>
+        <div class="sec sec-opt" id="stp-notes" role="group" aria-labelledby="stp-notes-t">
           <button type="button" class="sec-h" data-sec="notes" aria-expanded="false" aria-controls="stp-notes-b"><b id="stp-notes-t">Notes and terms</b><span class="sec-sum" id="sum-notes"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <div class="sec-b" id="stp-notes-b" inert><div class="sec-in">
           <p class="stp-msg" role="alert" hidden></p>
@@ -264,7 +264,7 @@ def build(FAQ, ICON_DL, ICON_SEND, h1="Free Invoice Generator", lead="Create a p
             <div class="accept-box" id="acceptBox" hidden><span>Accepted by</span><i></i><small>Name, signature and date. This box also prints on the PDF so your client can sign and send it back.</small></div>
           </div>
           </div></div>
-        </section>
+        </div>
         <button type="button" class="sec-h sec-look" data-options aria-controls="sidePanel"><b>Design and currency</b><span class="sec-sum" id="sum-look"></span><svg class="sec-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <div class="ed-acts">
           <button class="link-btn" data-example type="button">See an example</button>
